@@ -10,6 +10,9 @@ Thư mục này giữ bản nháp lược đồ cho mọi collection bản ghi m
 `properties`, `enum`, `minLength`, `maxLength`, `pattern`, `minimum`, `maximum`, `items`,
 `format` cho `date`/`date-time`), `indexed`, `uniqueKey`, `searchable`, `sensitive`.
 
+`schemas/suite.schema.json` là JSON Schema (draft 2020-12) cho [`suite.json`](../suite.json)
+ở gốc repo — bảng phiên bản của Junctura Suite, không phải `CollectionSchemaWrite` của lõi.
+
 Quy ước chung:
 
 - `uniqueKey` là mã định danh nghiệp vụ của bản ghi (mã người bệnh, mã phiếu, mã đơn thuốc…);
