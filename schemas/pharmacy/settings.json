@@ -1,10 +1,39 @@
 {
   "schema": {
     "type": "object",
-    "properties": {}
+    "required": [
+      "lowStock",
+      "expiringDays",
+      "at"
+    ],
+    "properties": {
+      "lowStock": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 10000
+      },
+      "expiringDays": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 365
+      },
+      "by": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 160
+      },
+      "at": {
+        "type": "string",
+        "format": "date-time"
+      }
+    }
   },
-  "indexed": [],
+  "indexed": [
+    "at"
+  ],
   "uniqueKey": null,
   "searchable": [],
-  "sensitive": []
+  "sensitive": [
+    "by"
+  ]
 }

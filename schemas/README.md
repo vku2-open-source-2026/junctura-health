@@ -24,9 +24,12 @@ Quy ước chung:
   cảm dạng văn bản tự do.
 - `sensitive` gồm mọi trường định danh hoặc y tế của người (họ tên, năm sinh, số định danh,
   điện thoại, địa chỉ, chẩn đoán, dị ứng, thuốc, ghi chú khám) và các mã/tiền liên kết tới
-  hồ sơ cá nhân (mã đơn, mã phiếu, mã claim, khoản tiền của từng claim).
-- Chỉ khai báo trường thấy trong mã nguồn hoặc dữ liệu mẫu của từng app; trường chưa có
-  nguồn (ví dụ `status` của Pharmacy) được khai báo không gắn `type` hoặc bỏ hẳn.
+  hồ sơ cá nhân (mã đơn, mã phiếu, mã claim, khoản tiền của từng claim), cùng định danh
+  nhân viên ghi bản ghi (`by`, `pharmacist`, `receivedBy`, `assessor`, `createdBy`).
+- Chỉ khai báo trường thấy trong mã nguồn hoặc dữ liệu mẫu của từng app. Đường dẫn nguồn
+  nằm ở cột cuối bảng dưới đây; đường dẫn tính từ gốc repo tương ứng. Các repo app
+  (`/home/nguyen/junctura-{clinic,hospital,pharmacy,insurance,myhealth}`) chỉ được đọc.
+  Trường không có nguồn (ví dụ bảng giá dịch vụ) không được khai báo.
 
 ## Điều kiện trước khi đăng ký
 
@@ -39,35 +42,35 @@ Quy ước chung:
 - **MyHealth**: trường tùy chọn chưa khai được biểu diễn bằng chuỗi rỗng `""` (đúng dạng
   `shape()` trả về); `updatedAt` luôn có ở mọi bản ghi đã lưu.
 
-| App chủ | Collection | Mô tả | Khoá duy nhất | Trường chỉ mục | Trường nhạy cảm |
-|---|---|---|---|---|---|
-| registry | `patients` | Danh mục người bệnh dùng chung cho nhóm app Y tế | `patientId` | `patientId` | `patientId`, `subject`, `patientName`, `birthYear`, `sex`, `ward`, `phone`, `insuranceNo` |
-| registry | `icd10` | Danh mục mã bệnh ICD-10 | — | `code` | — |
-| registry | `drugs` | Danh mục thuốc (tên + hàm lượng) | — | `name` | — |
-| registry | `vaccines` | Danh mục vắc xin (mã, tên, số mũi của lịch tiêm) | `code` | `code` | — |
-| registry | `service_prices` | Bảng giá dịch vụ — chưa có nguồn, để trống | — | — | — |
-| clinic | `clinic_patients` | Hồ sơ người bệnh của trạm | `patientId` | `patientId`, `subject` | `patientId`, `subject`, `patientName`, `birthYear`, `sex`, `ward`, `phone`, `insuranceNo`, `noKnownAllergies` |
-| clinic | `clinic_allergies` | Dị ứng đã ghi nhận của người bệnh | — | `patientId` | `patientId`, `substance`, `severity`, `reaction` |
-| clinic | `clinic_conditions` | Bệnh mạn tính | — | `patientId`, `since` | `patientId`, `code`, `name`, `since` |
-| clinic | `clinic_medications` | Thuốc đang dùng / đã ngừng | — | `patientId`, `since`, `stoppedOn` | `patientId`, `name`, `dose`, `since`, `stoppedOn` |
-| clinic | `clinic_encounters` | Lần khám (lý do, chẩn đoán, sinh hiệu, đơn, dặn dò) | — | `patientId`, `date` | `patientId`, `date`, `reason`, `diagnosis`, `vitals`, `notes`, `advice`, `prescriptions`, `by` |
-| clinic | `clinic_vaccinations` | Mũi tiêm đã ghi | — | `patientId`, `code`, `date` | `patientId`, `vaccine`, `code`, `date`, `doseNumber`, `lot`, `by` |
-| clinic | `clinic_queue` | Hàng chờ khám trong ngày | — | `day`, `ticket`, `state`, `patientId`, `stationId` | `patientId`, `reason`, `by` |
-| clinic | `clinic_referrals` | Phiếu chuyển tuyến | `referralId` | `referralId`, `patientId`, `issuedAt`, `status` | `referralId`, `patientId`, `reason`, `provisionalDiagnosis`, `treatmentGiven`, `by` |
-| clinic | `clinic_settings` | Cài đặt trạm (`aiSummary`/`aiModel`, giá trị boolean) | `key` | `key` | — |
-| hospital | `hospital_admissions_v1` | Tiếp nhận người bệnh chuyển tuyến | `operationId` | `operationId`, `patientSubject`, `referralId`, `urgency` | `patientSubject`, `patientName`, `birthYear`, `sex`, `referralId`, `createdBy` |
-| hospital | `hospital_costs_v1` | Chi phí điều trị (hạng mục, tổng tiền, mã hồ sơ BHXH) | `requestId` | `requestId`, `admissionId`, `patientSubject`, `claimId` | `patientSubject`, `patientName`, `birthYear`, `sex`, `items`, `amountVnd`, `claimId`, `admissionId`, `noteId`, `createdBy` |
-| hospital | `hospital_exam_notes_v1` | Ghi chú khám (lý do, khai thác, chẩn đoán, kế hoạch) | `requestId` | `requestId`, `admissionId`, `patientSubject` | `patientSubject`, `reason`, `findings`, `diagnosis`, `plan`, `admissionId`, `createdBy` |
-| hospital | `hospital_prescriptions_v1` | Đơn thuốc bệnh viện kê | `requestId` | `requestId`, `admissionId`, `issuedAt`, `patientSubject`, `prescriptionCode` | `patientSubject`, `patientName`, `birthYear`, `sex`, `items`, `overrideReason`, `allergyReview`, `prescriptionCode`, `admissionId`, `noteId`, `createdBy` |
-| hospital | `hospital_emergency_requests_v1` | Yêu cầu truy cập cấp cứu (tóm tắt, dị ứng) | `operationId` | `operationId` | `patientSubject`, `justification`, `createdBy` |
-| pharmacy | `dispensations` | Lần phát thuốc theo mã đơn — chưa có writer làm nguồn | — | `prescriptionCode` | `prescriptionCode`, `items`, `reason` |
-| pharmacy | `settings` | Cài đặt nhà thuốc — chưa có nguồn, để trống | — | — | — |
-| pharmacy | `stock-receipts` | Phiếu nhập kho (thuốc, lô, số lượng, hạn dùng) — chưa có writer làm nguồn | — | `name`, `expiresOn` | — |
-| insurance | `insurance_claims` | Yêu cầu thanh toán chờ giám định | `claimId` | `claimId`, `subject`, `submittedAt` | `subject`, `requestedAmountVnd` |
-| insurance | `checks` | Kết quả đối chiếu có/không của từng lần kiểm | — | `claimId`, `at` | `claimId`, `assessor`, `assessorName` |
-| insurance | `decisions` | Quyết định giám định (chấp nhận, từ chối, yêu cầu giải trình) | — | `claimId`, `kind`, `at` | `claimId`, `amountVnd`, `assessor`, `assessorName`, `reason` |
-| insurance | `settlements` | Đợt chi trả các hồ sơ đã chấp nhận | `settlementId` | `settlementId`, `at` | `claimIds`, `createdBy`, `createdByName` |
-| myhealth | `myhealth_profiles` | Thông tin người bệnh tự khai (liên hệ khẩn cấp, nhóm máu, ghi chú) | `subject` | `subject` | `subject`, `contactName`, `contactPhone`, `bloodType`, `note` |
+| App chủ | Collection | Mô tả | Khoá duy nhất | Trường chỉ mục | Trường nhạy cảm | Nguồn (tệp) |
+|---|---|---|---|---|---|---|
+| registry | `patients` | Danh mục người bệnh dùng chung cho nhóm app Y tế | `patientId` | `patientId` | `patientId`, `subject`, `patientName`, `birthYear`, `sex`, `ward`, `phone`, `insuranceNo` | `seed/generate.mjs`; `junctura-clinic/server/data.mjs` (bảng `patients`) |
+| registry | `icd10` | Danh mục mã bệnh ICD-10 | — | `code` | — | `junctura-clinic/server/catalog/icd10.json`; `seed/catalog/{visits,conditions,referrals}.mjs` |
+| registry | `drugs` | Danh mục thuốc (tên + hàm lượng) | — | `name` | — | `seed/catalog/drugs.mjs` (`HOSPITAL_DRUGS`) |
+| registry | `vaccines` | Danh mục vắc xin (mã, tên, số mũi của lịch tiêm) | `code` | `code` | — | `seed/catalog/vaccines-adult.mjs`; `junctura-clinic/server/vaccines.mjs` |
+| registry | `service_prices` | Bảng giá dịch vụ — chưa có nguồn, để trống | — | — | — | — |
+| clinic | `clinic_patients` | Hồ sơ người bệnh của trạm | `patientId` | `patientId`, `subject` | `patientId`, `subject`, `patientName`, `birthYear`, `sex`, `ward`, `phone`, `insuranceNo`, `noKnownAllergies` | `junctura-clinic/server/data.mjs` (bảng `patients`, `get`, `createPatient`, `setInsurance`) |
+| clinic | `clinic_allergies` | Dị ứng đã ghi nhận của người bệnh | — | `patientId` | `patientId`, `substance`, `severity`, `reaction` | `junctura-clinic/server/data.mjs` (bảng `allergies`, `setAllergies`) |
+| clinic | `clinic_conditions` | Bệnh mạn tính | — | `patientId`, `since` | `patientId`, `code`, `name`, `since` | `junctura-clinic/server/data.mjs` (bảng `conditions`, `addCondition`) |
+| clinic | `clinic_medications` | Thuốc đang dùng / đã ngừng | — | `patientId`, `since`, `stoppedOn` | `patientId`, `name`, `dose`, `since`, `stoppedOn` | `junctura-clinic/server/data.mjs` (bảng `medications`, `addMedication`, `stopMedication`) |
+| clinic | `clinic_encounters` | Lần khám (lý do, chẩn đoán, sinh hiệu, đơn, dặn dò) | — | `patientId`, `date` | `patientId`, `date`, `reason`, `diagnosis`, `vitals`, `notes`, `advice`, `prescriptions`, `by` | `junctura-clinic/server/data.mjs` (bảng `encounters`, `addEncounter`, `encounterOf`) |
+| clinic | `clinic_vaccinations` | Mũi tiêm đã ghi | — | `patientId`, `code`, `date` | `patientId`, `vaccine`, `code`, `date`, `doseNumber`, `lot`, `by` | `junctura-clinic/server/data.mjs` (bảng `vaccinations`, `addVaccination`, `vaccinationsOf`) |
+| clinic | `clinic_queue` | Hàng chờ khám trong ngày | — | `day`, `ticket`, `state`, `patientId`, `stationId` | `patientId`, `reason`, `by` | `junctura-clinic/server/data.mjs` (bảng `queue`, `queueItem`, `enqueue`, `moveQueue`) |
+| clinic | `clinic_referrals` | Phiếu chuyển tuyến | `referralId` | `referralId`, `patientId`, `issuedAt`, `status` | `referralId`, `patientId`, `reason`, `provisionalDiagnosis`, `treatmentGiven`, `by` | `junctura-clinic/server/data.mjs` (bảng `referrals`, `addReferral`, `referralOf`, `setReferralStatus`) |
+| clinic | `clinic_settings` | Cài đặt trạm (`aiSummary`/`aiModel`, giá trị boolean) | `key` | `key` | — | `junctura-clinic/server/data.mjs` (bảng `settings`, `DEFAULTS`, `updateSettings`) |
+| hospital | `hospital_admissions_v1` | Tiếp nhận người bệnh chuyển tuyến | `operationId` | `operationId`, `patientSubject`, `referralId`, `urgency` | `patientSubject`, `patientName`, `birthYear`, `sex`, `referralId`, `createdBy` | `junctura-hospital/server/admissions.mjs` |
+| hospital | `hospital_costs_v1` | Chi phí điều trị (hạng mục, tổng tiền, mã hồ sơ BHXH) | `requestId` | `requestId`, `admissionId`, `patientSubject`, `claimId` | `patientSubject`, `patientName`, `birthYear`, `sex`, `items`, `amountVnd`, `claimId`, `admissionId`, `noteId`, `createdBy` | `junctura-hospital/server/costs.mjs` |
+| hospital | `hospital_exam_notes_v1` | Ghi chú khám (lý do, khai thác, chẩn đoán, kế hoạch) | `requestId` | `requestId`, `admissionId`, `patientSubject` | `patientSubject`, `reason`, `findings`, `diagnosis`, `plan`, `admissionId`, `createdBy` | `junctura-hospital/server/examinations.mjs` |
+| hospital | `hospital_prescriptions_v1` | Đơn thuốc bệnh viện kê | `requestId` | `requestId`, `admissionId`, `issuedAt`, `patientSubject`, `prescriptionCode` | `patientSubject`, `patientName`, `birthYear`, `sex`, `items`, `overrideReason`, `allergyReview`, `prescriptionCode`, `admissionId`, `noteId`, `createdBy` | `junctura-hospital/server/prescriptions.mjs` |
+| hospital | `hospital_emergency_requests_v1` | Yêu cầu truy cập cấp cứu (tóm tắt, dị ứng) | `operationId` | `operationId` | `patientSubject`, `justification`, `createdBy` | `junctura-hospital/server/emergency.mjs` |
+| pharmacy | `dispensations` | Lần phát thuốc hoặc từ chối theo mã đơn | — | `prescriptionCode`, `outcome`, `at` | `prescriptionCode`, `patient`, `items`, `allergyOverride`, `reason`, `pharmacist`, `pharmacistName` | `junctura-pharmacy/server/app.mjs` (`dispense`, `refuse`); `junctura-pharmacy/server/dispensing.mjs`; `junctura-pharmacy/scripts/seed-activity.mjs` (`simulated`) |
+| pharmacy | `settings` | Cài đặt nhà thuốc (ngưỡng sắp hết, số ngày sắp hết hạn) | — | `at` | `by` | `junctura-pharmacy/server/settings.mjs`; `junctura-pharmacy/server/app.mjs` (`settingsRoute`) |
+| pharmacy | `stock-receipts` | Phiếu nhập kho (thuốc, hàm lượng, lô, số lượng, hạn dùng) | — | `name`, `expiresAt` | `receivedBy` | `junctura-pharmacy/server/stock.mjs` (`receive`); `junctura-pharmacy/server/app.mjs` (`receiveStock`) |
+| insurance | `insurance_claims` | Yêu cầu thanh toán chờ giám định | `claimId` | `claimId`, `subject`, `submittedAt` | `subject`, `requestedAmountVnd` | `seed/data/insurance.json`; `junctura-insurance/server/data.mjs` (`buildInsuranceData`) |
+| insurance | `checks` | Kết quả đối chiếu có/không của từng lần kiểm | — | `claimId`, `at` | `claimId`, `assessor`, `assessorName` | `junctura-insurance/server/event-log.mjs` (`createChecks`); `junctura-insurance/server/app.mjs` (route đối chiếu) |
+| insurance | `decisions` | Quyết định giám định (chấp nhận, từ chối, yêu cầu giải trình) | — | `claimId`, `kind`, `at` | `claimId`, `amountVnd`, `assessor`, `assessorName`, `reason` | `junctura-insurance/server/event-log.mjs` (`createDecisions`); `junctura-insurance/server/app.mjs` (route quyết định) |
+| insurance | `settlements` | Đợt chi trả các hồ sơ đã chấp nhận | `settlementId` | `settlementId`, `at` | `claimIds`, `createdBy`, `createdByName` | `junctura-insurance/server/event-log.mjs` (`createSettlements`); `junctura-insurance/server/claims.mjs` (`planSettlement`) |
+| myhealth | `myhealth_profiles` | Thông tin người bệnh tự khai (liên hệ khẩn cấp, nhóm máu, ghi chú) | `subject` | `subject` | `subject`, `contactName`, `contactPhone`, `bloodType`, `note` | `junctura-myhealth/server/profile.mjs`; `junctura-myhealth/server/app.mjs` (`PUT /api/profile`) |
 
 Ghi chú khác:
 
@@ -82,20 +85,20 @@ Ghi chú khác:
   những schema mà reader kiểm tra hai trường này khi đọc.
 - `executionId` và `endedAt` của yêu cầu cấp cứu bắt đầu là `null` nên không gắn `type`;
   quy tắc UUID và ngày giờ vẫn do app kiểm tra khi đọc.
-- App Pharmacy chỉ còn thấy qua mã nguồn của repo này là lớp đọc bản ghi chung
-  (`.orchestrator/ref/schemas/pharmacy-records.mjs`); chưa có writer hay fixture cho ba
-  collection của Pharmacy trong nguồn đã chép. Ba lược đồ chỉ giữ phần có căn cứ
-  (`prescriptionCode`, tên/hàm lượng/số lượng/lô từ hợp đồng `prescription-verify` và
-  `docs/APPS.md`) và đang chờ nguồn từ repo pharmacy; `settings` để trống hoàn toàn.
+- Writer phát/từ chối của Pharmacy ghi `dispensations` đầy đủ (gồm `patient`) nhưng response
+  cho trình duyệt bỏ `patient`; script `seed-activity` ghi bản ghi giả lập không có `patient`
+  và có `simulated: true`, nên `patient` chỉ là trường tùy chọn. `items` chỉ có ở lần phát
+  thuốc, `reason` chỉ có ở lần từ chối nên hai trường này không nằm trong `required`.
+  `settings` là append-only: mỗi lần lưu là một bản ghi mới, bản ghi có `at` mới nhất đang có
+  hiệu lực. `expiresAt` của phiếu nhập kho nhận cả ngày (`YYYY-MM-DD`) lẫn date-time nên không
+  gắn `format`; app kiểm tra định dạng.
 
 ## Câu hỏi
 
-1. **Pharmacy**: nguồn thật của `dispensations`, `settings` và `stock-receipts` nằm ở repo
-   junctura-pharmacy, không có trong tài liệu đã chép. Cần writer và fixture của cả ba
-   collection để chốt: tên trường thật, bộ giá trị `status` (đã phát / đã từ chối), hình
-   dạng `settings`, các trường của phiếu nhập kho (mã phiếu nhập, người nhập, đơn giá?).
-   Chưa đặt khoá duy nhất trên `dispensations` vì cần xác minh một đơn có thể bị từ chối rồi
-   phát lại hay không trước khi dùng `prescriptionCode` làm khoá.
+1. **`pharmacy/dispensations`**: chưa đặt khoá duy nhất vì một mã đơn có thể bị từ chối rồi
+   phát sau đó, nên `prescriptionCode` lặp lại. Cần chốt có thêm mã lần phát riêng không.
+   Pharmacy còn ghi `stock-adjustments` (điều chỉnh kho) nhưng collection đó ngoài phạm vi
+   ba collection của nhiệm vụ này và chưa có lược đồ.
 2. **`registry/drugs`**: khoá tự nhiên là cặp `name` + `strength` nhưng `uniqueKey` chỉ nhận
    một trường. Hiện chưa đặt khoá duy nhất; cần chốt (thêm trường khoá tổng hợp hay chấp nhận
    trùng).

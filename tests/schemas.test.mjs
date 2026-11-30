@@ -14,6 +14,8 @@ const FORMATS = new Set(["date", "date-time"]);
 // Unique-key values must match ^[A-Za-z0-9_-]{1,128}$, so the field itself must be a string.
 const KEY_PATTERN = /^[A-Za-z0-9_-]{1,128}$/;
 const UNIQUE_TYPES = new Set(["string"]);
+// The core only indexes scalar fields and only searches string fields.
+const INDEX_TYPES = new Set(["string", "number", "integer", "boolean"]);
 
 const APPS = {
   registry: ["patients", "icd10", "drugs", "vaccines", "service_prices"],
@@ -65,6 +67,8 @@ const check = file => {
     assert.equal(new Set(body[key]).size, body[key].length, `${file}: duplicate entries in ${key}`);
     for (const field of body[key]) assert.ok(field in properties, `${file}: ${key} field "${field}" is not declared in schema.properties`);
   }
+  for (const field of body.indexed) assert.ok(INDEX_TYPES.has(properties[field].type), `${file}: indexed field "${field}" is not a scalar`);
+  for (const field of body.searchable) assert.equal(properties[field].type, "string", `${file}: searchable field "${field}" is not a string`);
   const errors = [];
   walk(schema, file, errors);
   assert.deepEqual(errors, [], `${file}: schema keywords`);
@@ -211,6 +215,57 @@ test("app record fixtures validate against their collection schema", () => {
     // The emergency record in its two states: fresh (both null) and after the updates.
     { file: "hospital/hospital_emergency_requests_v1", record: { ...emergencyBase, executionId: null, endedAt: null } },
     { file: "hospital/hospital_emergency_requests_v1", record: { ...emergencyBase, executionId: "e110e6d8-2b1a-4c3d-9e5f-6a7b8c9d0e1f", endedAt: "2026-11-20T08:05:00.000Z" } },
+    {
+      file: "pharmacy/dispensations",
+      record: {
+        prescriptionCode: "DT-2026-004521",
+        patient: subject,
+        outcome: "dispensed",
+        items: [{ name: "Clopidogrel", strength: "75 mg", quantity: 5, lot: "LOT-2026" }],
+        allergyOverride: "Người bệnh đã dùng thuốc này trước đây, theo dõi tại chỗ.",
+        pharmacist: "duocsi.nhathuoc",
+        pharmacistName: "DS. Võ Thu Trang",
+        at: "2026-11-20T08:00:00.000Z",
+      },
+    },
+    {
+      file: "pharmacy/dispensations",
+      record: {
+        prescriptionCode: "DT-2026-004521",
+        patient: subject,
+        outcome: "refused",
+        reason: "Đơn đã quá hạn sử dụng.",
+        pharmacist: "duocsi.nhathuoc",
+        pharmacistName: "DS. Võ Thu Trang",
+        at: "2026-11-20T08:05:00.000Z",
+      },
+    },
+    {
+      file: "pharmacy/dispensations",
+      record: {
+        prescriptionCode: "DT-2026-100001",
+        outcome: "dispensed",
+        items: [{ name: "Clopidogrel", strength: "75 mg", quantity: 5, lot: "LOT-2026" }],
+        pharmacist: "duocsi.nhathuoc",
+        at: "2026-11-20T08:10:00.000Z",
+        simulated: true,
+      },
+    },
+    {
+      file: "pharmacy/settings",
+      record: { lowStock: 20, expiringDays: 60, by: "duocsi.nhathuoc", at: "2026-11-20T08:00:00.000Z" },
+    },
+    {
+      file: "pharmacy/stock-receipts",
+      record: {
+        name: "Clopidogrel",
+        strength: "75 mg",
+        lot: "LOT-2026",
+        quantity: 100,
+        expiresAt: "2027-12-31",
+        receivedBy: "duocsi.nhathuoc",
+      },
+    },
   ];
   for (const { file, record } of fixtures) {
     const body = check(file);
@@ -277,7 +332,9 @@ const REQUIRED_SENSITIVE = {
   "hospital/hospital_exam_notes_v1": ["patientSubject", "reason", "findings", "diagnosis", "plan", "admissionId", "createdBy"],
   "hospital/hospital_prescriptions_v1": ["patientSubject", "patientName", "birthYear", "sex", "items", "overrideReason", "allergyReview", "prescriptionCode", "admissionId", "noteId", "createdBy"],
   "hospital/hospital_emergency_requests_v1": ["patientSubject", "justification", "createdBy"],
-  "pharmacy/dispensations": ["prescriptionCode", "items", "reason"],
+  "pharmacy/dispensations": ["prescriptionCode", "patient", "items", "allergyOverride", "reason", "pharmacist", "pharmacistName"],
+  "pharmacy/settings": ["by"],
+  "pharmacy/stock-receipts": ["receivedBy"],
   "insurance/insurance_claims": ["subject", "requestedAmountVnd"],
   "insurance/checks": ["claimId", "assessor", "assessorName"],
   "insurance/decisions": ["claimId", "amountVnd", "assessor", "assessorName", "reason"],
