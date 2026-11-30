@@ -1,23 +1,48 @@
 {
   "schema": {
     "type": "object",
+    "required": [
+      "prescriptionCode",
+      "outcome",
+      "pharmacist",
+      "at"
+    ],
     "properties": {
       "prescriptionCode": {
         "type": "string",
         "minLength": 1,
         "maxLength": 32
       },
+      "patient": {
+        "type": "string",
+        "minLength": 1
+      },
+      "outcome": {
+        "type": "string",
+        "enum": [
+          "dispensed",
+          "refused"
+        ]
+      },
       "items": {
         "type": "array",
         "items": {
           "type": "object",
+          "required": [
+            "name",
+            "strength",
+            "quantity",
+            "lot"
+          ],
           "properties": {
             "name": {
               "type": "string",
+              "minLength": 1,
               "maxLength": 160
             },
             "strength": {
               "type": "string",
+              "minLength": 1,
               "maxLength": 80
             },
             "quantity": {
@@ -25,25 +50,56 @@
               "minimum": 1
             },
             "lot": {
-              "type": "string"
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 40
             }
           }
         }
       },
-      "status": {},
+      "allergyOverride": {
+        "type": "string",
+        "minLength": 10,
+        "maxLength": 200
+      },
       "reason": {
-        "type": "string"
+        "type": "string",
+        "minLength": 3,
+        "maxLength": 200
+      },
+      "pharmacist": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 160
+      },
+      "pharmacistName": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 160
+      },
+      "at": {
+        "type": "string",
+        "format": "date-time"
+      },
+      "simulated": {
+        "type": "boolean"
       }
     }
   },
   "indexed": [
-    "prescriptionCode"
+    "prescriptionCode",
+    "outcome",
+    "at"
   ],
   "uniqueKey": null,
   "searchable": [],
   "sensitive": [
     "prescriptionCode",
+    "patient",
     "items",
-    "reason"
+    "allergyOverride",
+    "reason",
+    "pharmacist",
+    "pharmacistName"
   ]
 }

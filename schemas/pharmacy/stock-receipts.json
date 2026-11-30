@@ -1,30 +1,54 @@
 {
   "schema": {
     "type": "object",
+    "required": [
+      "name",
+      "strength",
+      "lot",
+      "quantity",
+      "expiresAt",
+      "receivedBy"
+    ],
     "properties": {
       "name": {
         "type": "string",
         "minLength": 1,
         "maxLength": 160
       },
+      "strength": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 80
+      },
       "lot": {
-        "type": "string"
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 40
       },
       "quantity": {
         "type": "integer",
-        "minimum": 0
+        "minimum": 1,
+        "maximum": 100000
       },
-      "expiresOn": {
+      "expiresAt": {
         "type": "string",
-        "format": "date"
+        "minLength": 10,
+        "maxLength": 40
+      },
+      "receivedBy": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 160
       }
     }
   },
   "indexed": [
     "name",
-    "expiresOn"
+    "expiresAt"
   ],
   "uniqueKey": null,
   "searchable": [],
-  "sensitive": []
+  "sensitive": [
+    "receivedBy"
+  ]
 }
