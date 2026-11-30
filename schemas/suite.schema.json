@@ -1,0 +1,96 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://junctura.studio/schemas/suite.schema.json",
+  "title": "Junctura Suite manifest",
+  "description": "The compatible releases of a Junctura Suite: one core, one workspace, one industry pack and its apps.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "name",
+    "version",
+    "components"
+  ],
+  "properties": {
+    "name": {
+      "const": "Junctura Suite"
+    },
+    "version": {
+      "type": "string",
+      "description": "CalVer release of the suite, YYYY.MM.",
+      "pattern": "^[0-9]{4}\\.(0[1-9]|1[0-2])$"
+    },
+    "components": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/component"
+      }
+    }
+  },
+  "$defs": {
+    "semver": {
+      "type": "string",
+      "description": "Semantic Version as used by the component repository.",
+      "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(?:-[0-9A-Za-z-]+(?:\\.[0-9A-Za-z-]+)*)?(?:\\+[0-9A-Za-z-]+(?:\\.[0-9A-Za-z-]+)*)?$"
+    },
+    "image": {
+      "oneOf": [
+        {
+          "type": "string",
+          "description": "One published container image, repository and tag.",
+          "pattern": "^[a-z0-9.-]+(?:/[a-z0-9._-]+)+:[A-Za-z0-9._-]+$"
+        },
+        {
+          "type": "object",
+          "description": "One published image per role of the same component, such as core and console.",
+          "additionalProperties": false,
+          "required": [
+            "core",
+            "console"
+          ],
+          "properties": {
+            "core": {
+              "type": "string",
+              "pattern": "^[a-z0-9.-]+(?:/[a-z0-9._-]+)+:[A-Za-z0-9._-]+$"
+            },
+            "console": {
+              "type": "string",
+              "pattern": "^[a-z0-9.-]+(?:/[a-z0-9._-]+)+:[A-Za-z0-9._-]+$"
+            }
+          }
+        }
+      ]
+    },
+    "component": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "repo",
+        "version",
+        "role"
+      ],
+      "properties": {
+        "repo": {
+          "type": "string",
+          "description": "GitHub repository in owner/name form.",
+          "pattern": "^vku2-open-source-2026/[a-z0-9]+(?:-[a-z0-9]+)*$"
+        },
+        "version": {
+          "$ref": "#/$defs/semver"
+        },
+        "role": {
+          "type": "string",
+          "enum": [
+            "core",
+            "workspace",
+            "pack",
+            "app"
+          ]
+        },
+        "image": {
+          "$ref": "#/$defs/image"
+        }
+      }
+    }
+  }
+}

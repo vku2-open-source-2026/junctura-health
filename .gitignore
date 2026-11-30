@@ -20,6 +20,8 @@ coverage/
 .env
 .env.*
 !.env.example
+# Whole-suite bundle: each service has its own env file, none is committed
+!.env.suite.example
 .junctura/
 
 # Junctura DX-OS checkout used only by CI conformance tests (never committed)

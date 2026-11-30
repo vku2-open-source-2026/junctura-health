@@ -157,7 +157,8 @@ npm run demo:setup
 
 `demo:setup` tạo 55 tài khoản demo, đăng ký 5 ứng dụng, công bố 6 năng lực và cấp quyền gọi theo bảng trên; chạy lại nhiều lần vẫn an toàn. Chi tiết, cổng và file sinh ra: [`demo/README.md`](demo/README.md). Sau đó chạy từng ứng dụng theo README của nó, ví dụ [junctura-clinic](https://github.com/vku2-open-source-2026/junctura-clinic#readme).
 
-> Chạy cả bộ bằng một lệnh `docker compose` đang được hoàn thiện, theo dõi ở [Issues](https://github.com/vku2-open-source-2026/junctura-health/issues).
+> Chạy cả bộ (Workspace với gói Y tế và năm ứng dụng) bằng một lệnh `docker compose`:
+> xem [docs/SUITE.md](docs/SUITE.md) và [`suite.json`](suite.json).
 
 ### Lệnh thường dùng
 
@@ -185,6 +186,7 @@ Thư viện bên thứ ba được khai trong `package.json` và `package-lock.j
 
 | | |
 | --- | --- |
+| [docs/SUITE.md](docs/SUITE.md) | Bộ Junctura Suite: bảng phiên bản, dựng cả bộ, luồng chuyển tuyến, nghiệm thu mức 3 |
 | [docs/new-app.md](docs/new-app.md) | Dựng một ứng dụng Tầng 3 mới, từng bước |
 | [docs/APPS.md](docs/APPS.md) | Tính năng và dữ liệu của từng ứng dụng; ranh giới phần AI |
 | [docs/DESIGN.md](docs/DESIGN.md) | Nguyên tắc thiết kế, quy tắc an toàn hiển thị |
@@ -231,7 +233,7 @@ GitHub Actions chạy cả bốn lệnh ở mỗi Pull Request.
 - [x] Thư viện giao diện dùng chung, dữ liệu mẫu và môi trường demo.
 - [x] Clinic cung cấp bốn năng lực qua Junctura.
 - [ ] Hospital, MyHealth, Pharmacy, Insurance hoàn thiện theo hợp đồng.
-- [ ] Chạy cả bộ bằng một lệnh `docker compose`.
+- [x] Chạy cả bộ bằng một lệnh `docker compose` theo [`suite.json`](suite.json).
 - [ ] Bản phát hành `v0.1.0` kèm gói `.tar.gz`.
 
 ## Đóng góp
