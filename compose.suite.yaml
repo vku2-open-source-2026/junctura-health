@@ -1,0 +1,156 @@
+# SPDX-FileCopyrightText: 2026 Junctura Contributors
+# SPDX-License-Identifier: Apache-2.0
+#
+# Junctura Suite 2026.12: the Workspace with the Health pack and the five Health
+# apps, against a Junctura DX-OS that runs separately (JUNCTURA_URL). The DX-OS
+# stack is never embedded here, and no secret lives in this file: every service
+# reads its own private env file (.env.suite.<app>, never committed).
+#
+#   cp .junctura/demo/junctura-health-portal.env .env.suite.workspace
+#   cp .junctura/demo/junctura-clinic.env        .env.suite.clinic   # and the other apps
+#   JUNCTURA_URL=http://host.docker.internal:8080 \
+#     docker compose -f compose.suite.yaml up -d --build
+#
+# See docs/SUITE.md.
+
+name: junctura-suite
+
+x-app-environment: &app-environment
+  HOST: 0.0.0.0
+  JUNCTURA_HEALTH_DIR: /junctura-health
+  JUNCTURA_URL: ${JUNCTURA_URL:-http://host.docker.internal:8080}
+  JUNCTURA_ISSUER_INTERNAL: ${JUNCTURA_ISSUER_INTERNAL:-http://host.docker.internal:8080/identity/realms/junctura}
+
+services:
+  workspace:
+    build:
+      context: ${WORKSPACE_DIR:-../junctura-workspace}
+      dockerfile: Dockerfile
+    image: junctura-workspace-portal:local
+    init: true
+    ports:
+      - "127.0.0.1:${WORKSPACE_PORT:-5180}:5180"
+    environment:
+      JUNCTURA_UPSTREAM: ${JUNCTURA_URL:-http://host.docker.internal:8080}
+      PORTAL_API_UPSTREAM: http://workspace-api:5190
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    depends_on:
+      - workspace-api
+    restart: unless-stopped
+
+  workspace-api:
+    build:
+      context: ${WORKSPACE_DIR:-../junctura-workspace}
+      dockerfile: server/Dockerfile
+    image: junctura-workspace-api:local
+    init: true
+    env_file:
+      - .env.suite.workspace
+    environment:
+      HOST: 0.0.0.0
+      PORT: "5190"
+      JUNCTURA_URL: ${JUNCTURA_URL:-http://host.docker.internal:8080}
+      OIDC_KEYS_URL: ${JUNCTURA_ISSUER_INTERNAL:-http://host.docker.internal:8080/identity/realms/junctura}
+      JUNCTURA_PACK_DIR: /packs/health
+    volumes:
+      - ./pack:/packs/health:ro
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    restart: unless-stopped
+
+  clinic:
+    build:
+      context: ../junctura-clinic
+    image: junctura-clinic:local
+    init: true
+    ports:
+      - "127.0.0.1:${CLINIC_PORT:-5181}:5181"
+    env_file:
+      - .env.suite.clinic
+    environment:
+      <<: *app-environment
+      PORT: "5181"
+    volumes:
+      - ${HEALTH_DIR:-.}:/junctura-health:ro
+      - clinic-data:/data
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    restart: unless-stopped
+
+  hospital:
+    build:
+      context: ../junctura-hospital
+    image: junctura-hospital:local
+    init: true
+    ports:
+      - "127.0.0.1:${HOSPITAL_PORT:-5182}:5182"
+    env_file:
+      - .env.suite.hospital
+    environment:
+      <<: *app-environment
+      PORT: "5182"
+    volumes:
+      - ${HEALTH_DIR:-.}:/junctura-health:ro
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    restart: unless-stopped
+
+  myhealth:
+    build:
+      context: ../junctura-myhealth
+    image: junctura-myhealth:local
+    init: true
+    ports:
+      - "127.0.0.1:${MYHEALTH_PORT:-5183}:5183"
+    env_file:
+      - .env.suite.myhealth
+    environment:
+      <<: *app-environment
+      PORT: "5183"
+    volumes:
+      - ${HEALTH_DIR:-.}:/junctura-health:ro
+      - myhealth-data:/data
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    restart: unless-stopped
+
+  pharmacy:
+    build:
+      context: ../junctura-pharmacy
+    image: junctura-pharmacy:local
+    init: true
+    ports:
+      - "127.0.0.1:${PHARMACY_PORT:-5184}:5184"
+    env_file:
+      - .env.suite.pharmacy
+    environment:
+      <<: *app-environment
+      PORT: "5184"
+    volumes:
+      - ${HEALTH_DIR:-.}:/junctura-health:ro
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    restart: unless-stopped
+
+  insurance:
+    build:
+      context: ../junctura-insurance
+    image: junctura-insurance:local
+    init: true
+    ports:
+      - "127.0.0.1:${INSURANCE_PORT:-5185}:5185"
+    env_file:
+      - .env.suite.insurance
+    environment:
+      <<: *app-environment
+      PORT: "5185"
+    volumes:
+      - ${HEALTH_DIR:-.}:/junctura-health:ro
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    restart: unless-stopped
+
+volumes:
+  clinic-data:
+  myhealth-data:
