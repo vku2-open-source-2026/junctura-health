@@ -37,6 +37,8 @@ Một người bệnh khám ở trạm y tế xã rồi được chuyển lên b
 | **Nhà thuốc** | Pharmacy (Tầng 3) | Xác minh đơn thuốc và dị ứng trước khi phát |
 | **Bảo hiểm** | Insurance (Tầng 3) | Xác minh chi phí chỉ bằng câu trả lời có/không, không nhận hồ sơ |
 
+`site/` là trang giới thiệu tĩnh tại `health.junctura.studio`, dẫn tới năm ứng dụng Tầng 3 (xem [site/README.md](site/README.md)).
+
 `portal/` trong repo là **Cổng Junctura Health cũ**, đã ngừng: vai trò Tầng 2 và chức năng điều phối đã chuyển sang **Junctura Workspace**. Mã còn lại chỉ để tham chiếu lịch sử, không phải ứng dụng đang chạy.
 
 ## Tính năng nổi bật
@@ -218,6 +220,7 @@ pack/        gói ngành Y tế cho Junctura Workspace (manifest, đơn vị m�
 schemas/     lược đồ collection cho bản ghi ở Tầng 1 (/v2/data)
 workflows/   quy trình y tế BPMN dùng chung (bản đóng gói trong pack/workflows/)
 ui/          thư viện giao diện (npm: @junctura/health-ui)
+site/        Trang giới thiệu tĩnh tại health.junctura.studio
 portal/      Cổng Junctura Health cũ, đã ngừng; đã được thay bằng Junctura Workspace (xem portal/README.md)
 seed/        bộ sinh dữ liệu mẫu giả lập, xác định theo seed
 demo/        dựng môi trường demo trên Junctura DX-OS
