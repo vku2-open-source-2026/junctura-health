@@ -4,7 +4,7 @@
 # Junctura Suite 2026.12
 
 Bộ phát hành của Junctura gồm Tầng 1 (DX-OS), Tầng 2 (Workspace), gói ngành Y tế
-(`junctura-health`) và năm ứng dụng Tầng 3. [`suite.json`](../suite.json) ghi chính xác
+(`junctura-health`, Tầng 3) và năm ứng dụng Tầng 3. [`suite.json`](../suite.json) ghi chính xác
 phiên bản từng thành phần đã kiểm chung; [`compose.suite.yaml`](../compose.suite.yaml)
 dựng Workspace cùng năm ứng dụng dựa trên tệp đó.
 
@@ -82,7 +82,7 @@ JUNCTURA_URL=http://host.docker.internal:8080 \
 
 | Dịch vụ | Địa chỉ |
 | --- | --- |
-| Workspace (Cổng Junctura Health) | <http://127.0.0.1:5180> |
+| Workspace (Tầng 2, dùng gói Y tế) | <http://127.0.0.1:5180> |
 | Clinic | <http://127.0.0.1:5181> |
 | Hospital | <http://127.0.0.1:5182> |
 | MyHealth | <http://127.0.0.1:5183> |
@@ -90,7 +90,7 @@ JUNCTURA_URL=http://host.docker.internal:8080 \
 | Insurance | <http://127.0.0.1:5185> |
 
 Workspace dùng gói Y tế tại [`../pack`](../pack) qua `JUNCTURA_PACK_DIR=/packs/health`; đổi
-gói chỉ cần đổi thư mục gắn vào `workspace-api`. Backend của Cổng và các app chỉ lắng nghe
+gói chỉ cần đổi thư mục gắn vào `workspace-api`. Backend của Workspace và các app chỉ lắng nghe
 trong mạng Compose; máy chủ chỉ công bố cổng trên loopback.
 
 Dừng bộ:
@@ -99,8 +99,8 @@ Dừng bộ:
 docker compose -f compose.suite.yaml down
 ```
 
-Thêm `-v` sẽ xoá cả volume cục bộ của Clinic/MyHealth. Với bản 0.2.0, dữ liệu nghiệp vụ nằm
-ở Tầng 1 và không bị ảnh hưởng; volume cục bộ chỉ còn dữ liệu tạm.
+Thêm `-v` sẽ xoá các volume tạm còn khai trong compose (Clinic/MyHealth). Dữ liệu nghiệp vụ nằm
+ở Tầng 1 và không bị ảnh hưởng; app Tầng 3 không dùng SQLite hay volume để lưu dữ liệu nghiệp vụ.
 
 ## Luồng chuyển tuyến để demo
 
