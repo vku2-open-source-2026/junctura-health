@@ -9,6 +9,12 @@ All notable changes to Junctura Health are recorded here. The format follows
 
 ## Unreleased
 
+## 0.2.0 - 2026-12-01
+
+Requires Junctura DX-OS 0.3.0 and Junctura Workspace 0.1.0; pins Clinic, Hospital, Pharmacy, Insurance and MyHealth 0.2.1.
+
+- **`@junctura/health-contracts` 1.1.1**: the capability list is imported statically, so the module runs in a browser bundle as well as in Node (no `node:fs`).
+
 ### Changed
 
 - **Suite manifest**: the five apps move to 0.2.1 (container images, storage kept on DX-OS) in `suite.json` and `docs/SUITE.md`.
