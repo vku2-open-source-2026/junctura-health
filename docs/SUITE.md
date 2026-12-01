@@ -15,11 +15,11 @@ dựng Workspace cùng năm ứng dụng dựa trên tệp đó.
 | Junctura DX-OS | `vku2-open-source-2026/junctura-dxos` | 0.3.0 | core | `ghcr.io/vku2-open-source-2026/junctura-core:v0.3.0`, `ghcr.io/vku2-open-source-2026/junctura-console:v0.3.0` |
 | Junctura Workspace | `vku2-open-source-2026/junctura-workspace` | 0.1.0 | workspace | dựng từ mã nguồn |
 | Gói Y tế | `vku2-open-source-2026/junctura-health` | 0.1.0 | pack | dựng từ mã nguồn |
-| Clinic | `vku2-open-source-2026/junctura-clinic` | 0.2.0 | app | dựng từ mã nguồn |
-| Hospital | `vku2-open-source-2026/junctura-hospital` | 0.2.0 | app | dựng từ mã nguồn |
-| Pharmacy | `vku2-open-source-2026/junctura-pharmacy` | 0.2.0 | app | dựng từ mã nguồn |
-| Insurance | `vku2-open-source-2026/junctura-insurance` | 0.2.0 | app | dựng từ mã nguồn |
-| MyHealth | `vku2-open-source-2026/junctura-myhealth` | 0.2.0 | app | dựng từ mã nguồn |
+| Clinic | `vku2-open-source-2026/junctura-clinic` | 0.2.1 | app | dựng từ mã nguồn |
+| Hospital | `vku2-open-source-2026/junctura-hospital` | 0.2.1 | app | dựng từ mã nguồn |
+| Pharmacy | `vku2-open-source-2026/junctura-pharmacy` | 0.2.1 | app | dựng từ mã nguồn |
+| Insurance | `vku2-open-source-2026/junctura-insurance` | 0.2.1 | app | dựng từ mã nguồn |
+| MyHealth | `vku2-open-source-2026/junctura-myhealth` | 0.2.1 | app | dựng từ mã nguồn |
 
 `suite.json` được kiểm bằng [`schemas/suite.schema.json`](../schemas/suite.schema.json)
 trong `tests/suite.test.mjs`: phiên bản bộ theo CalVer, phiên bản thành phần theo SemVer,
