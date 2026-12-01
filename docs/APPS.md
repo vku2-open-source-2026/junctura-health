@@ -8,7 +8,7 @@ Mỗi ứng dụng là một **sản phẩm làm việc** của đúng nghề đ
 ## 1. Nguyên tắc chung
 
 - **Cấu trúc:** landing → đăng nhập bằng Junctura → không gian làm việc nhiều tab.
-- **Dữ liệu riêng:** mỗi app có cơ sở dữ liệu SQLite riêng (mô-đun `node:sqlite` có sẵn của Node 24, không thêm thư viện), nạp dữ liệu mẫu ở lần chạy đầu từ `seed/` của repo này. App không đọc database của app khác.
+- **Dữ liệu riêng:** mỗi app lưu bản ghi nghiệp vụ của mình ở Tầng 1 qua `/v2/data` bằng `@junctura/server-client` (khai báo lược đồ bằng `PUT /v2/data-schemas/<collection>`, sửa bản ghi kèm `If-Match`). App không lưu cục bộ — không SQLite, không ghi tệp dữ liệu, không volume dữ liệu — và không đọc database của app khác.
 - **Nhập liệu thật:** người dùng tạo và sửa dữ liệu của nghề mình; dữ liệu mẫu chỉ là điểm khởi đầu.
 - **Qua Junctura:** muốn dữ liệu của app khác, app gọi năng lực bằng vé một lần với `context` (mục đích, người bệnh); muốn cung cấp, app đổi vé và trả đúng dữ liệu hợp đồng quy định.
 - **Vai trò:** lấy từ tài khoản Junctura (`clinic-staff`, `physician`, `pharmacist`, `claims-assessor`, `patient`); tài khoản không thuộc app thì bị từ chối.

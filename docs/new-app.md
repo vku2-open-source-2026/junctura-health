@@ -5,7 +5,7 @@
 
 Hướng dẫn cho người làm một ứng dụng Junctura Health mới (Hospital, Pharmacy, MyHealth, Insurance hoặc ứng dụng khác). Làm theo thứ tự;  mỗi bước nói rõ **dùng lại gì** và **tự viết gì**.
 
-Ứng dụng ở **Tầng 3**: giữ nghiệp vụ, dữ liệu và màn hình y tế của mình; mọi trao đổi giữa các app đi qua **Tầng 1** (`junctura-dxos`) — không app nào gọi app khác, và không có một trạm trung gian chung nào đứng giữa các app.
+Ứng dụng ở **Tầng 3**: giữ nghiệp vụ và màn hình y tế của mình; dữ liệu nghiệp vụ lưu ở **Tầng 1** (`junctura-dxos`) qua `/v2/data` bằng `@junctura/server-client`, không SQLite, không ghi tệp dữ liệu, không volume dữ liệu. Mọi trao đổi giữa các app đi qua **Tầng 1** — không app nào gọi app khác, và không có một trạm trung gian chung nào đứng giữa các app.
 
 ## 1. Nguyên tắc: dùng lại Tầng 1, không viết lại
 
@@ -18,16 +18,16 @@ Hướng dẫn cho người làm một ứng dụng Junctura Health mới (Hospi
 | Gọi năng lực của app khác, vé dùng một lần | Tầng 1 | `@junctura/server-client`: `execute`, `redeemTicket` |
 | Nhật ký không sửa được (chuỗi băm) cho các lần gọi năng lực | Tầng 1 | Tự động; xem trong Console |
 | Đăng ký ứng dụng, duyệt, công bố năng lực, cấp grant | Tầng 1 | `npm run demo:setup` ở repo này làm cho cả 5 app demo |
-| Lưu bản ghi đơn giản, tệp, quy trình duyệt (BPMN) | Tầng 1 | `createRecord`, `getRecord`, `putObject`, `startWorkflow` |
+| Lưu bản ghi, tệp, quy trình duyệt (BPMN) | Tầng 1 | `/v2/data`, `/v2/objects`, API workflow; qua `@junctura/server-client` |
 | Định nghĩa năng lực dùng chung | Repo này | `@junctura/health-contracts` |
 | Giao diện y tế dùng chung | Repo này | `@junctura/health-ui` |
 | Nghiệp vụ của app, giao diện, phân quyền theo vai trò trong app | **App tự làm** | |
-| Nhật ký thao tác nội bộ của app (ai xem, ai sửa trong app) | **App tự làm** | Khác với nhật ký trao đổi qua Junctura |
+| Nhật ký thao tác nội bộ của app (ai xem, ai sửa trong app) | Tầng 1 | `/v1/audit-events` (chuỗi băm); không lưu tệp cục bộ |
 
 Hai lưu ý:
 
 - **Không gọi thẳng app khác và không đọc database của app khác.** Mỗi app gọi thẳng Tầng 1 bằng định danh riêng của mình (`JUNCTURA_APP_ID`, client riêng): Tầng 1 kiểm consent, cấp vé dùng một lần và ghi audit cho mỗi lần gọi. Không có một trạm trung gian chung nào đứng giữa các app.
-- **Kho bản ghi của Tầng 1 (`createRecord`, `getRecord`) là kho JSON đơn giản**: mỗi bản ghi tối đa 64 KiB, danh sách tối đa 100 dòng, không lọc, không tìm kiếm. Dữ liệu đơn giản thì dùng kho này. Nếu app cần tìm, lọc, sắp xếp, đếm (ví dụ tìm người bệnh không dấu) mà phải dùng cơ sở dữ liệu riêng, hãy ghi lý do ngắn vào README của app. Clinic làm theo cách này.
+- **Kho bản ghi của Tầng 1 (`/v2/data`) là nơi duy nhất lưu dữ liệu nghiệp vụ**: khai báo lược đồ bằng `PUT /v2/data-schemas/<collection>`, đọc/ghi bằng `GET/POST/PUT/PATCH /v2/data/<collection>[/<id>]` qua `@junctura/server-client`; sửa bản ghi gửi `If-Match` theo ETag. Không dùng SQLite, không ghi tệp dữ liệu, không volume dữ liệu; mọi nhu cầu tìm, lọc, sắp xếp, đếm xử lý trên dữ liệu Tầng 1, không giữ bản sao cục bộ.
 
 ## 2. Chuẩn bị môi trường
 
@@ -160,6 +160,6 @@ const result = await junctura.waitForExecution(execution.executionId);
 - [ ] Không có bí mật (`.env`, khóa, token) trong commit; `.env.example` mô tả biến
 - [ ] Chỉ dùng dữ liệu giả lập
 - [ ] Thao tác ghi kiểm tra quyền ở máy chủ
-- [ ] Không gọi thẳng app khác, không đọc database của app khác
+- [ ] Không gọi thẳng app khác, không đọc database của app khác, không lưu dữ liệu nghiệp vụ cục bộ (không SQLite, không ghi tệp dữ liệu, không volume dữ liệu)
 - [ ] Giao diện dùng thành phần dùng chung, đúng quy tắc an toàn hiển thị
 - [ ] README và CHANGELOG đã cập nhật

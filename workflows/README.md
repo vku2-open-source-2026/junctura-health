@@ -3,11 +3,11 @@
 
 # Quy trình nghiệp vụ y tế (BPMN)
 
-Thư mục này chứa các định nghĩa quy trình y tế dùng chung của Tầng 2, viết theo BPMN 2.0 và chạy trên công cụ workflow của Tầng 1 (Flowable). Các app Tầng 3 không tự dựng quy trình: cần quy trình duyệt nào thì dùng lại hoặc đề xuất thêm tại đây.
+Thư mục này chứa các định nghĩa quy trình y tế dùng chung của **gói Y tế (Tầng 3)**, viết theo BPMN 2.0 và chạy trên công cụ workflow của Tầng 1 (Flowable). Gói được cài vào **Junctura Workspace (Tầng 2)**, và Workspace đưa định nghĩa xuống Tầng 1 để thực thi. Các app Tầng 3 không tự dựng quy trình: cần quy trình duyệt nào thì dùng lại hoặc đề xuất thêm tại đây.
 
-## Cách Tầng 1 nạp thư mục này
+## Cách định nghĩa được nạp
 
-- Junctura DX-OS đọc định nghĩa từ biến môi trường `WORKFLOW_DEFINITIONS_DIR=../junctura-health/workflows` (đặt cạnh repo này, cùng cách với các app Tầng 3); trong `docker compose` thư mục được mount vào `/definitions/business`.
+- Gói Y tế dùng các định nghĩa BPMN này; Junctura Workspace (Tầng 2) cài gói và đưa chúng xuống Tầng 1. Khi chạy Tầng 1 trực tiếp với thư mục định nghĩa, Junctura DX-OS đọc từ biến môi trường `WORKFLOW_DEFINITIONS_DIR=../junctura-health/workflows` (đặt cạnh repo này, cùng cách với các app Tầng 3); trong `docker compose` thư mục được mount vào `/definitions/business`.
 - Mỗi file `*.bpmn20.xml` phải qua **chính sách nghiêm của Tầng 1** (`definition-policy.mjs`): một process duy nhất, `isExecutable="true"`, không script, không biểu thức tùy ý, điều kiện chỉ so sánh một biến với một hằng số. File không qua chính sách sẽ bị Tầng 1 từ chối khi nạp.
 - Key process không được trùng nhau trong thư mục, và không trùng hai key lõi dành riêng (`junctura_c4a_single`, `junctura_checkpoint`).
 

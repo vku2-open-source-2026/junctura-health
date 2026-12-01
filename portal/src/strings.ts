@@ -9,7 +9,7 @@ export const strings = {
     shortName: "Junctura Health",
     tagline: "Không gian y tế liên thông",
     lead:
-      "Junctura Health là Tầng 2 của Junctura DX-OS: nơi đặt luật chơi chung để trạm y tế, bệnh viện, nhà thuốc và bảo hiểm trao đổi dữ liệu với nhau, và nơi Sở Y tế điều phối những hồ sơ đi qua nhiều cơ sở như chuyển tuyến, xác minh đơn thuốc, xác minh chi phí.",
+      "Cổng Junctura Health là bản cũ của giao diện điều phối hồ sơ liên thông. Vai trò Tầng 2 hiện do Junctura Workspace đảm nhiệm, chạy gói Y tế để các cơ sở trao đổi dữ liệu và Sở Y tế điều phối những hồ sơ đi qua nhiều cơ sở.",
     note: "Dữ liệu trong bản demo là dữ liệu giả lập, không có thông tin người thật.",
     signIn: "Vào không gian làm việc",
   },
@@ -25,11 +25,11 @@ export const strings = {
   },
   landing: {
     layersTitle: "Junctura Health nằm ở đâu",
-    layersLead: "Junctura chia làm ba tầng. Cổng này là giao diện của Tầng 2.",
+    layersLead: "Junctura chia làm ba tầng. Cổng này là bản cũ của giao diện Tầng 2; Tầng 2 hiện hành là Junctura Workspace.",
     layers: [
       { title: "Tầng 1 · Junctura DX-OS", text: "Lõi trung lập: định danh, đồng thuận, vé gọi dùng một lần, kho dữ liệu, công cụ quy trình và nhật ký. Lõi không biết gì về y tế." },
-      { title: "Tầng 2 · Junctura Health", text: "Không gian năng lực số của ngành y tế: hợp đồng dữ liệu, quy trình liên thông, giao diện chung và Cổng Junctura Health, nơi các cơ sở cùng làm việc, xử lý hồ sơ và Sở Y tế điều hành." },
-      { title: "Tầng 3 · Ứng dụng của cơ sở", text: "Phần mềm riêng của trạm y tế, bệnh viện, nhà thuốc, bảo hiểm và ứng dụng Sổ sức khỏe của người bệnh. Mỗi ứng dụng giữ dữ liệu của mình và gọi thẳng Tầng 1." },
+      { title: "Tầng 2 · Junctura Workspace", text: "Ứng dụng dùng chung, trung lập ngành, chạy theo gói ngành: nơi các cơ sở cùng xử lý hồ sơ liên thông và cơ quan điều phối theo dõi. Workspace không lưu dữ liệu riêng." },
+      { title: "Tầng 3 · Gói Y tế và ứng dụng của cơ sở", text: "Gói Y tế (hợp đồng, quy trình, lược đồ, giao diện) cùng phần mềm riêng của trạm y tế, bệnh viện, nhà thuốc, bảo hiểm và Sổ sức khỏe. Mỗi ứng dụng lưu bản ghi của mình ở Tầng 1 và gọi thẳng Tầng 1." },
     ],
     benefitsTitle: "Cổng Junctura Health có gì",
     benefitsLead: "Một nơi làm việc chung cho các cơ sở y tế và Sở Y tế, chạy trên Junctura DX-OS.",
@@ -53,7 +53,7 @@ export const strings = {
     faq: [
       { q: "Ai dùng cổng này?", a: "Phần công khai dành cho bất kỳ ai muốn biết luật chơi chung. Phần làm việc dành cho nhân viên các cơ sở tham gia và Sở Y tế, đăng nhập bằng tài khoản Junctura." },
       { q: "Người bệnh có đăng nhập ở đây không?", a: "Không. Người bệnh dùng ứng dụng Sổ sức khỏe (Tầng 3) để cấp, thu hồi đồng thuận và xem ai đã truy cập dữ liệu của mình." },
-      { q: "Tầng 2 có giữ bệnh án không?", a: "Không. Bệnh án nằm trong ứng dụng của từng cơ sở. Hồ sơ liên thông chỉ mang mã tham chiếu, thông tin điều phối và trạng thái các bước." },
+      { q: "Tầng 2 có giữ bệnh án không?", a: "Không. Bản ghi nghiệp vụ nằm ở Tầng 1 và do ứng dụng của từng cơ sở sở hữu. Hồ sơ liên thông chỉ mang mã tham chiếu, thông tin điều phối và trạng thái các bước." },
       { q: "Muốn thêm một cơ sở mới thì làm gì?", a: "Cơ sở viết ứng dụng Tầng 3 theo các hợp đồng ở đây, đăng ký với Tầng 1, rồi được Sở Y tế duyệt quyền dùng đúng những hợp đồng cần thiết." },
     ],
   },

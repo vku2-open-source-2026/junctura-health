@@ -3,13 +3,12 @@
 // What the demo environment consists of, derived from the shared contracts and the
 // synthetic accounts. Pure data and functions (no network, no files) so the plan is
 // testable; demo/setup.mjs applies it to a running Junctura stack.
-import { dirname, join, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
 import { CONTRACTS } from "../contracts/index.mjs";
 
-// Repository root, so `namesFor` can name the demo output directory. Pure path
-// arithmetic, no file access.
-export const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+// Repository root, so `namesFor` can name the demo output directory. Pure URL/path
+// arithmetic, no file access, so this module also bundles for the browser.
+export const ROOT = decodeURIComponent(new URL("..", import.meta.url).pathname).replace(/\/$/, "");
+const joinPath = (...parts) => parts.filter(Boolean).join("/").replace(/\/{2,}/g, "/");
 
 export const PROVIDER_PORT = 8443;
 const TENANT = /^[a-z][a-z0-9-]{0,62}$/;
@@ -34,9 +33,9 @@ export const appByName = name => {
   return app;
 };
 
-// The public portal of Layer 2: a browser app of this repository that staff of the
-// facilities and of the health department sign in to (PKCE, no application enrollment
-// and no backend client). Patients use the MyHealth app instead.
+// The retired public portal from when Layer 2 lived in this repository (PKCE, no application
+// enrollment and no backend client). Layer 2 is now Junctura Workspace; this entry stays for
+// the legacy portal and demo history. Patients use the MyHealth app instead.
 export const PORTAL = Object.freeze({
   name: "junctura-health-portal", key: "health", displayName: "Cổng Junctura Health", webClientId: "health-portal-web", webPort: 5180,
 });
@@ -70,7 +69,7 @@ export function namesFor({ tenant, isolated = false, root = ROOT } = {}) {
   if (tenant !== undefined && !TENANT.test(tenant)) throw new Error("Invalid --tenant");
   return {
     tenant, isolated,
-    outDir: isolated ? join(root, ".junctura", "demo", tenant) : join(root, ".junctura", "demo"),
+    outDir: joinPath(root, ".junctura", "demo", ...(isolated ? [tenant] : [])),
     username: account => isolated ? `${tenant}.${account.username}` : account.username,
     clientId: app => isolated ? `${app.clientId}-${tenant}` : app.clientId,
   };
