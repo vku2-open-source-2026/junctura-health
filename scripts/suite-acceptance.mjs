@@ -10,6 +10,7 @@ import { dirname, join, resolve } from "node:path";
 import process from "node:process";
 import { pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
+import { DEFAULT_TENANT, hospitalPrescriptionRequestId, prescriptionCode } from "../demo/seed-plan.mjs";
 
 export const RESULT_START = "<!-- suite-acceptance:results:start -->";
 export const RESULT_END = "<!-- suite-acceptance:results:end -->";
@@ -221,7 +222,7 @@ export function selectConsentOptions(options, wanted = SCENARIO_CONSENTS) {
   });
 }
 
-export function planScenario({ clinic, hospital, insurance, accounts }, { runId, now = new Date() } = {}) {
+export function planScenario({ clinic, hospital, insurance, accounts }, { runId, now = new Date(), tenant = DEFAULT_TENANT } = {}) {
   const patient = (accounts?.users ?? []).find(item => item?.username === DEMO_USERS.myhealth.username);
   const belongsToPatient = item => patient && item?.subject === patient.subject;
   const referral = (clinic?.referrals ?? []).find(item => belongsToPatient(item) && typeof item?.referralId === "string")
@@ -251,7 +252,8 @@ export function planScenario({ clinic, hospital, insurance, accounts }, { runId,
       },
     },
     hospital: { patientSubject: referral.subject, referralId: referral.referralId },
-    pharmacy: { patient: prescription.subject, prescriptionCode: prescription.prescriptionCode },
+    // Hospital verifies the record the demo seed wrote in its own schema, whose code derives from its request ID.
+    pharmacy: { patient: prescription.subject, prescriptionCode: prescriptionCode(hospitalPrescriptionRequestId(tenant, prescription.prescriptionCode)) },
     insurance: { claimId: claim.claimId },
     myhealth: { username: patient.username },
   };
@@ -642,7 +644,7 @@ async function generateEnv(args) {
     hospital: await readSeed("hospital.json"),
     insurance: await readSeed("insurance.json"),
     accounts: await readSeed("accounts.json"),
-  }, { runId: args["run-id"] });
+  }, { runId: args["run-id"], tenant: source.hospital.JUNCTURA_TENANT || DEFAULT_TENANT });
   scenario.issuer = `${args["public-url"].replace(/\/+$/, "")}/identity/realms/junctura`;
   await writeFile(join(args.evidence, "scenario.json"), `${JSON.stringify(scenario, null, 2)}\n`, { mode: 0o644 });
   console.log("environment: per-app env files and scenario plan written");

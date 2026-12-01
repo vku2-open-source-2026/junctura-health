@@ -4,7 +4,8 @@
 //   npm run demo:seed [-- --tenant production] [--dry-run]
 // Every write goes through the real v1/v2 API of the owning application, using
 // that application's own credentials from .junctura/demo/<app>.env (written by
-// demo:setup; with --isolated from .junctura/demo/<tenant>/<app>.env). Records are deduplicated by their stable `ma` field, documents
+// demo:setup; with --isolated from .junctura/demo/<tenant>/<app>.env). Records are
+// deduplicated by `ma` or `requestId` for Hospital prescriptions, documents
 // are PUT with a stable UUID and identical bytes, workflow starts carry a
 // stable idempotency key, so reruns never duplicate anything. No secret or
 // token is ever printed; no patient data is printed either, only counts.
@@ -15,10 +16,14 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { loadData, withSubjects } from "../seed/generate.mjs";
 import { namesFor, parseEnv } from "./plan.mjs";
-import { DEFAULT_TENANT, SEED_APPS, dryRunPlan, plannedDocuments, plannedRecords, plannedWorkflowItems } from "./seed-plan.mjs";
+import {
+  DEFAULT_TENANT, HOSPITAL_PRESCRIPTION_COLLECTION, SEED_APPS, demoPrescriptionCode, dryRunPlan,
+  plannedDocuments, plannedHospitalPrescriptions, plannedRecords, plannedWorkflowItems,
+} from "./seed-plan.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const TENANT_PATTERN = /^[a-z][a-z0-9-]{0,62}$/;
+const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const REQUIRED_ENV_KEYS = ["JUNCTURA_URL", "JUNCTURA_TENANT", "JUNCTURA_APP_CLIENT_ID", "JUNCTURA_APP_CLIENT_SECRET", "JUNCTURA_ISSUER"];
 const USAGE = `Cách dùng: npm run demo:seed [-- --tenant production] [--isolated] [--dry-run]
 Nạp bản ghi, tệp và hồ sơ quy trình y tế mẫu qua API thật của từng ứng dụng
@@ -114,14 +119,27 @@ export function createClient({ base, token, fetchImpl = fetch }) {
         const query = new URLSearchParams({ limit: "100" });
         if (cursor) query.set("cursor", cursor);
         const body = await (await request(`/v2/data/${collection}?${query}`)).json();
-        rows.push(...(Array.isArray(body.items) ? body.items : []));
+        if (!Array.isArray(body?.items)) throw new Error(`Phản hồi danh sách ${collection} không hợp lệ`);
+        rows.push(...body.items);
         cursor = body.nextCursor ?? null;
       } while (cursor);
       return rows;
     },
-    async createRecord(collection, data) {
+    async createRecord(collection, data, idempotencyKey) {
       return (await request(`/v2/data/${collection}`, { method: "POST",
-        headers: { "Content-Type": "application/json" }, body: JSON.stringify({ data }) })).json();
+        headers: { "Content-Type": "application/json", ...(idempotencyKey && { "Idempotency-Key": idempotencyKey }) },
+        body: JSON.stringify({ data }) })).json();
+    },
+    async replaceRecord(collection, id, update) {
+      const path = `/v2/data/${collection}/${encodeURIComponent(id)}`;
+      const response = await request(path);
+      const etag = response.headers.get("etag");
+      if (!etag?.startsWith('"') || !etag.endsWith('"') || etag.length < 3) throw new Error(`Thiếu ETag hợp lệ cho ${collection}`);
+      const data = update((await response.json()).data);
+      if (!data) return false;
+      await request(path, { method: "PATCH",
+        headers: { "Content-Type": "application/json", "If-Match": etag }, body: JSON.stringify({ data }) });
+      return true;
     },
     // 201 created, 200 replaced (identical bytes: idempotent), 422 quarantined.
     async putObject(uuid, bytes) {
@@ -153,14 +171,25 @@ export function createClient({ base, token, fetchImpl = fetch }) {
   };
 }
 
-/**
- * Applies the plan through the given application clients. Safe to run again:
- * existing records, documents and executions are detected and kept.
- */
+function refreshPrescription(existing, planned) {
+  const { issuedAt, expiresAt } = planned;
+  const oldExpiry = Date.parse(existing?.expiresAt);
+  if (existing?.kind !== planned.kind || existing.requestId !== planned.requestId
+    || existing.patientSubject !== planned.patientSubject || existing.prescriptionCode !== planned.prescriptionCode
+    || existing.createdBy?.subject !== planned.createdBy.subject || existing.dispensed !== false
+    || existing.validDays !== planned.validDays || !Number.isFinite(oldExpiry)) {
+    throw new Error("Đơn Hospital đã có không khớp với dữ liệu seed");
+  }
+  if (oldExpiry > Date.parse(issuedAt)) return null;
+  return { ...existing, issuedAt, expiresAt };
+}
+
+/** Applies the plan through the owning application clients. */
 export async function seedDemo({ tenant, datasets, clients, log = () => {} }) {
   for (const app of SEED_APPS) if (!clients[app]) throw new Error(`Thiếu client cho ${app}`);
   const stats = Object.fromEntries(SEED_APPS.map(app => [app, {
-    recordsCreated: 0, recordsExisting: 0, objectsCreated: 0, objectsExisting: 0, quarantined: 0,
+    recordsCreated: 0, recordsExisting: 0, prescriptionsCreated: 0, prescriptionsExisting: 0,
+    objectsCreated: 0, objectsExisting: 0, quarantined: 0,
     workflow: { created: 0, replayed: 0, completed: 0, cancelled: 0, running: 0 },
   }]));
 
@@ -179,6 +208,37 @@ export async function seedDemo({ tenant, datasets, clients, log = () => {} }) {
     appStats.recordsExisting += entry.records.length - created;
     log(`${entry.app} — ${entry.collection}: ${created} mới, ${entry.records.length - created} đã có`);
   }
+
+  const hospitalStats = stats["junctura-hospital"];
+  const hospital = clients["junctura-hospital"];
+  const existingPrescriptions = new Map();
+  for (const row of await hospital.listAllRecords(HOSPITAL_PRESCRIPTION_COLLECTION)) {
+    const requestId = row?.data?.requestId;
+    if (!UUID_PATTERN.test(requestId ?? "") || !UUID_PATTERN.test(row?.id ?? "")) {
+      throw new Error("Bản ghi đơn Hospital thiếu ID hợp lệ");
+    }
+    if (existingPrescriptions.has(requestId)) throw new Error("Trùng requestId trong đơn Hospital");
+    existingPrescriptions.set(requestId, row);
+  }
+  let refreshed = 0;
+  for (const record of plannedHospitalPrescriptions(datasets, tenant)) {
+    const prior = existingPrescriptions.get(record.requestId);
+    if (prior) {
+      if (refreshPrescription(prior.data, record)) {
+        const updated = await hospital.replaceRecord(HOSPITAL_PRESCRIPTION_COLLECTION, prior.id,
+          data => refreshPrescription(data, record));
+        if (updated) refreshed++;
+      }
+      hospitalStats.prescriptionsExisting++;
+    } else {
+      const created = await hospital.createRecord(HOSPITAL_PRESCRIPTION_COLLECTION, record, record.requestId);
+      existingPrescriptions.set(record.requestId, created);
+      hospitalStats.prescriptionsCreated++;
+    }
+  }
+  log(`junctura-hospital — ${HOSPITAL_PRESCRIPTION_COLLECTION}: ${hospitalStats.prescriptionsCreated} mới, ${hospitalStats.prescriptionsExisting} đã có, ${refreshed} gia hạn`);
+  const demoCode = demoPrescriptionCode(datasets, tenant);
+  if (demoCode) log(`Mã đơn demo cho bước Pharmacy: ${demoCode}`);
 
   for (const document of plannedDocuments(datasets, tenant)) {
     const appStats = stats[document.app];
@@ -234,10 +294,11 @@ export async function seedDemo({ tenant, datasets, clients, log = () => {} }) {
   return stats;
 }
 
-const columns = ["Ứng dụng", "Bản ghi (mới/đã có)", "Tệp (mới/đã có)", "Cách ly", "Quy trình (mới/lặp lại)", "Chờ/Duyệt/Từ chối"];
+const columns = ["Ứng dụng", "Bản ghi (mới/đã có)", "Đơn Hospital (mới/đã có)", "Tệp (mới/đã có)", "Cách ly", "Quy trình (mới/lặp lại)", "Chờ/Duyệt/Từ chối"];
 
 export function renderSummary(stats) {
   const rows = Object.entries(stats).map(([app, value]) => [app, `${value.recordsCreated}/${value.recordsExisting}`,
+    `${value.prescriptionsCreated ?? 0}/${value.prescriptionsExisting ?? 0}`,
     `${value.objectsCreated}/${value.objectsExisting}`, String(value.quarantined),
     `${value.workflow.created}/${value.workflow.replayed}`,
     `${value.workflow.running}/${value.workflow.completed}/${value.workflow.cancelled}`]);
@@ -257,12 +318,18 @@ async function main(argv = process.argv.slice(2)) {
   const datasets = { clinic: loadData("clinic.json"), hospital: loadData("hospital.json"), insurance: loadData("insurance.json") };
   if (options.dryRun) { printDryRun(datasets, options.tenant); return; }
 
-  const configs = readAppEnvs(names.outDir, options.tenant);
   const mapping = readSubjects(names.outDir);
+  for (const { subject } of datasets.hospital.prescriptions) {
+    const actual = mapping?.[subject];
+    if (!mapping || !Object.hasOwn(mapping, subject) || typeof actual !== "string" || !UUID_PATTERN.test(actual)) {
+      throw new Error('subjects.json thiếu subject Keycloak hợp lệ cho đơn Hospital. Chạy "npm run demo:setup" trước.');
+    }
+  }
   if (mapping) {
     console.log("• Dùng ánh xạ subject thật từ subjects.json");
     for (const [name, dataset] of Object.entries(datasets)) datasets[name] = withSubjects(dataset, mapping);
   }
+  const configs = readAppEnvs(names.outDir, options.tenant);
   const clients = {};
   for (const config of configs) {
     clients[config.app] = createClient({ base: config.base, token: await fetchClientToken(config) });

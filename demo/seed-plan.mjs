@@ -22,6 +22,25 @@ export function stableUuid(scope, ...parts) {
 export const objectUuid = (tenant, app, code) => stableUuid("object", tenant, app, code);
 export const workflowIdempotencyKey = (tenant, key) => stableUuid("workflow", tenant, key);
 
+export const HOSPITAL_PRESCRIPTION_COLLECTION = "hospital_prescriptions_v1";
+export const DEMO_PRESCRIPTION_CODE = "DT-2026-004521";
+
+/** Mirrors Hospital's own code derivation: base36 of the request UUID, upper case, 25 digits. */
+export function prescriptionCode(requestId) {
+  return `DT-${BigInt("0x" + requestId.replaceAll("-", "")).toString(36).toUpperCase().padStart(25, "0")}`;
+}
+
+export const hospitalPrescriptionRequestId = (tenant, code) => stableUuid("hospital-prescription", tenant, code);
+
+// The Hospital physician the seeded prescription is attributed to (synthetic).
+const PRESCRIBER_DISPLAY_NAME = "BS. Phạm Minh Quang";
+
+/** The code the demo Pharmacy step must verify, derived the same way Hospital would. */
+export function demoPrescriptionCode(datasets, tenant = DEFAULT_TENANT) {
+  const source = datasets.hospital?.prescriptions?.find(row => row.prescriptionCode === DEMO_PRESCRIPTION_CODE);
+  return source ? prescriptionCode(hospitalPrescriptionRequestId(tenant, source.prescriptionCode)) : null;
+}
+
 // The standard harmless antivirus test string, assembled from two halves at
 // runtime like the old seed so scanners do not flag the source file. It proves
 // the quarantine path rejects unscanned bytes; a 422 malware_detected is the
@@ -140,6 +159,43 @@ export function plannedRecords(datasets, tenant = DEFAULT_TENANT) {
   });
 }
 
+const PRESCRIPTION_VALID_DAYS = 7;
+
+/** Records in the schema Hospital reads for prescription verification. */
+export function plannedHospitalPrescriptions(datasets, tenant = DEFAULT_TENANT, issuedAt = new Date()) {
+  const patientOf = patientBySubject(datasets);
+  const stamp = issuedAt.toISOString();
+  const expiresAt = new Date(issuedAt.getTime() + PRESCRIPTION_VALID_DAYS * 86400000).toISOString();
+  return (datasets.hospital?.prescriptions ?? []).map(source => {
+    const patient = patientOf(source);
+    const requestId = hospitalPrescriptionRequestId(tenant, source.prescriptionCode);
+    return {
+      kind: "hospital-prescription/v1",
+      requestId,
+      admissionId: stableUuid("hospital-admission", tenant, source.subject),
+      noteId: stableUuid("hospital-note", tenant, source.subject),
+      items: source.items.map(item => ({
+        name: item.name, strength: item.strength, quantity: item.quantity, instructions: item.instructions,
+      })),
+      validDays: PRESCRIPTION_VALID_DAYS,
+      reviewConfirmed: true,
+      overrideReason: "",
+      patientSubject: patient.subject,
+      patientName: patient.patientName,
+      birthYear: patient.birthYear,
+      sex: patient.sex,
+      prescriptionCode: prescriptionCode(requestId),
+      issuedAt: stamp,
+      expiresAt,
+      dispensed: false,
+      createdBy: {
+        subject: stableUuid("hospital-staff", tenant, "bacsi.benhvien"),
+        displayName: PRESCRIBER_DISPLAY_NAME,
+      },
+    };
+  });
+}
+
 /** Document plan: one stable UUID and fixed bytes per (tenant, app, code). */
 export function plannedDocuments(datasets, tenant = DEFAULT_TENANT) {
   const patientOf = patientBySubject(datasets);
@@ -243,6 +299,13 @@ export function dryRunPlan(datasets, tenant = DEFAULT_TENANT) {
     for (const entry of plannedRecords(datasets, tenant).filter(entry => entry.app === app)) {
       lines.push(`  ${entry.collection}: ${entry.records.length} bản ghi (khóa theo trường ma)`);
       records += entry.records.length;
+    }
+    if (app === "junctura-hospital") {
+      const prescriptions = plannedHospitalPrescriptions(datasets, tenant);
+      lines.push(`  ${HOSPITAL_PRESCRIPTION_COLLECTION}: ${prescriptions.length} bản ghi (khóa theo requestId)`);
+      records += prescriptions.length;
+      const code = demoPrescriptionCode(datasets, tenant);
+      if (code) lines.push(`  mã đơn demo: ${code}`);
     }
     const documents = plannedDocuments(datasets, tenant).filter(document => document.app === app);
     const kinds = new Map();

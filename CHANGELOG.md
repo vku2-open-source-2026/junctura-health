@@ -9,6 +9,10 @@ All notable changes to Junctura Health are recorded here. The format follows
 
 ## Unreleased
 
+### Fixed
+
+- Seed verifiable Hospital demo prescriptions and print the code for Pharmacy.
+
 ## 0.2.0 - 2026-12-01
 
 Requires Junctura DX-OS 0.3.0 and Junctura Workspace 0.1.0; pins Clinic, Hospital, Pharmacy, Insurance and MyHealth 0.2.1.
