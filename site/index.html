@@ -1,0 +1,36 @@
+<!doctype html>
+<!-- SPDX-FileCopyrightText: 2026 Junctura Contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<html lang="vi">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Junctura Health — Ứng dụng y tế trên Junctura</title>
+<style>
+:root{color-scheme:light dark;--bg:#0f1a1f;--card:#16252c;--line:#24363f;--text:#e8f0f2;--muted:#9fb3ba;--accent:#5cc8c0}
+@media (prefers-color-scheme:light){:root{--bg:#f6f9fa;--card:#fff;--line:#dbe5e8;--text:#14232a;--muted:#55707a;--accent:#147a73}}
+*{box-sizing:border-box}body{margin:0;font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text)}
+main{max-width:1040px;margin:0 auto;padding:56px 24px 72px}
+.tag{display:inline-block;font-size:13px;color:var(--accent);border:1px solid var(--line);border-radius:999px;padding:2px 12px}
+h1{font-size:clamp(30px,5vw,46px);line-height:1.15;margin:16px 0 12px;max-width:760px}
+.lead{color:var(--muted);max-width:680px;margin:0 0 36px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+a.card{display:block;text-decoration:none;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px 22px;transition:border-color .15s,transform .15s}
+a.card:hover,a.card:focus-visible{border-color:var(--accent);transform:translateY(-2px);outline:none}
+.who{font-size:13px;color:var(--accent);margin:0}.card h2{font-size:20px;margin:4px 0 6px}.card p{margin:0;color:var(--muted)}
+.note{margin-top:40px;padding-top:20px;border-top:1px solid var(--line);color:var(--muted);font-size:14px}
+.note a{color:var(--accent)}
+</style>
+</head>
+<body><main>
+<span class="tag">Junctura Health · Ứng dụng ngành y tế</span>
+<h1>Năm ứng dụng y tế dùng chung một nền tảng dữ liệu</h1>
+<p class="lead">Trạm y tế, bệnh viện, nhà thuốc, bảo hiểm và người bệnh làm việc trên ứng dụng riêng của mình. Dữ liệu chỉ đi từ nơi này sang nơi khác khi người bệnh đồng ý, và mỗi lần đều được ghi lại.</p>
+<div class="grid">
+<a class="card" href="https://clinic.junctura.studio"><p class="who">Trạm y tế, phòng khám</p><h2>Clinic</h2><p>Hồ sơ người bệnh, dị ứng, tiêm chủng, lập phiếu chuyển tuyến.</p></a>
+<a class="card" href="https://hospital.junctura.studio"><p class="who">Bệnh viện</p><h2>Hospital</h2><p>Tiếp nhận chuyển tuyến, khám, kê đơn có kiểm tra dị ứng.</p></a>
+<a class="card" href="https://pharmacy.junctura.studio"><p class="who">Nhà thuốc</p><h2>Pharmacy</h2><p>Quét đơn, kiểm tra còn hợp lệ, cảnh báo dị ứng trước khi phát.</p></a>
+<a class="card" href="https://insurance.junctura.studio"><p class="who">Bảo hiểm y tế</p><h2>Insurance</h2><p>Đối chiếu chi phí mà không cần xem dữ liệu điều trị.</p></a>
+<a class="card" href="https://myhealth.junctura.studio"><p class="who">Người bệnh và người nhà</p><h2>MyHealth</h2><p>Cho phép, xem ai đã xem và thu hồi quyền xem dữ liệu sức khoẻ.</p></a>
+</div>
+<p class="note">Các cơ sở trao đổi hồ sơ liên thông trên <a href="https://workspace.junctura.studio">Junctura Workspace</a>. Toàn bộ dữ liệu được lưu và kiểm soát trên nền tảng <a href="https://junctura.studio">Junctura DX-OS</a>. Dữ liệu trong bản demo là dữ liệu giả lập, không có thông tin người thật.</p>
+</main></body></html>
