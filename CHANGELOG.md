@@ -11,6 +11,7 @@ All notable changes to Junctura Health are recorded here. The format follows
 
 ### Fixed
 
+- Demo setup deploys the Hospital application in `benh-vien-x` and assigns the `editor` role to seeded Hospital staff who belong to that directory unit.
 - Demo setup adds each application's backend client to its web client's token audience so delegated calls accept browser logins.
 - Seed verifiable Hospital demo prescriptions and print the code for Pharmacy.
 

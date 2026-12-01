@@ -113,6 +113,33 @@ function publicWebClient({ clientId, name }, protocolMappers, origins) {
 /** Applications that publish at least one capability, in a stable order. */
 export const providers = (contracts = CONTRACTS) => APPS.filter(app => contracts.some(c => c.provider === app.name));
 
+/**
+ * Where the Hospital application is deployed in the directory units installed by the
+ * pack (`pack/units.json`): the health authority owns it, the hospital unit carries the
+ * staff assignments that delegated token exchange checks. Editor lets a physician read
+ * and write records inside that unit.
+ */
+export const HOSPITAL_DEPLOYMENT = Object.freeze({
+  app: "junctura-hospital",
+  ownerUnit: "so-y-te-x",
+  unit: "benh-vien-x",
+  role: "editor",
+});
+
+/** Staff accounts seeded for one application; patients never get application access. */
+export const appStaff = (accounts, app) => accounts.filter(account => account.app === app && account.role !== "patient");
+
+/**
+ * Deployment units of an application: the existing ones plus the requested ones,
+ * never removed (DX-OS refuses to drop a unit that still has assignments), sorted
+ * and de-duplicated so a repeated run converges.
+ */
+export function mergeDeploymentUnits(existing, units) {
+  const values = [...(Array.isArray(existing) ? existing : []), ...(Array.isArray(units) ? units : [])]
+    .filter(unit => typeof unit === "string" && unit);
+  return [...new Set(values)].sort();
+}
+
 /** One grant per (capability, consumer) pair of the contracts. */
 export function planGrants(contracts = CONTRACTS) {
   return contracts.flatMap(contract => contract.consumers.map(consumer => ({
