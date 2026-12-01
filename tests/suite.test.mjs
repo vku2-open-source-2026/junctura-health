@@ -132,19 +132,23 @@ test("the whole-suite Compose file follows the manifest", () => {
   const appNames = suite.components.filter(item => item.role === "app").map(item => item.repo.split("/").at(-1).replace("junctura-", ""));
   assert.deepEqual([...services.keys()].sort(), ["workspace", "workspace-api", ...appNames].sort());
   assert.doesNotMatch(compose, /ghcr\.io\/[^ ]*junctura-(core|console)/, "DX-OS images are not part of this bundle");
-  assert.doesNotMatch(services.get("workspace").join("\n"), /^\s+volumes:/m, "Workspace keeps no data of its own");
+  const workspaceMounts = services.get("workspace").filter(line => /^\s+- \S+:\/\S+/.test(line));
+  for (const mount of workspaceMounts) assert.match(mount, /:ro$/, `Workspace keeps no data of its own: ${mount.trim()}`);
   const workspaceApi = services.get("workspace-api").join("\n");
   assert.match(workspaceApi, /- \.\/pack:\/packs\/health:ro/, "Workspace API mounts only the pack, read-only");
   assert.doesNotMatch(workspaceApi, /-data:/, "Workspace API keeps no local data volume");
 
   for (const name of appNames) {
     const body = services.get(name).join("\n");
-    assert.match(body, new RegExp(`context: \\.\\./junctura-${name}\\n`), `${name}: builds from its sibling repository`);
+    const upper = name.toUpperCase();
+    assert.match(body, new RegExp(`context: \\$\\{${upper}_DIR:-\\.\\./junctura-${name}\\}\\n`), `${name}: builds from its sibling repository`);
     assert.ok(body.includes(`- .env.suite.${name}`), `${name}: reads its private env file`);
-
-    const portLine = body.split("\n").findIndex(line => line.trim() === "ports:");
-    assert.ok(portLine >= 0, `${name}: publishes a loopback port`);
-    const mapping = body.split("\n")[portLine + 1]?.match(/^\s+- "([^"]+)"$/)?.[1];
-    assert.match(mapping ?? "", /^127\.0\.0\.1:\$\{[A-Z0-9_]+:-[0-9]+\}:[0-9]+$/, `${name}: port must stay on loopback: ${mapping}`);
+    // Host networking: the app talks to DX-OS on loopback (server-client refuses plain HTTP elsewhere).
+    assert.match(body, /network_mode: host/, `${name}: uses the host network`);
+    assert.match(body, new RegExp(`PORT: \\$\\{${upper}_PORT:-[0-9]+\\}`), `${name}: listens on its own configurable port`);
+    assert.doesNotMatch(body, /^\s+ports:/m, `${name}: publishes no port beside host networking`);
+    for (const mount of body.split("\n").filter(line => /^\s+- \S+:\/\S+/.test(line))) {
+      assert.match(mount, /:ro$/, `${name}: keeps no data of its own: ${mount.trim()}`);
+    }
   }
 });
