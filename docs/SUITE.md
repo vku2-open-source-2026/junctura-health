@@ -127,7 +127,11 @@ chạy đủ trạng thái.
 
 ## Chạy nghiệm thu mức 3
 
-Mức 3 bật đủ Tầng 1, Workspace với gói Y tế và năm app. Trình tự để orchestrator chạy thật:
+Mức 3 bật đủ Tầng 1, Workspace với gói Y tế và năm app. `scripts/suite-acceptance.sh`
+làm tự động trình tự dưới đây trên host tạm, dùng cổng 5280–5285 để không đụng portal
+đang chạy ở 5180–5185, ghi bằng chứng đã lọc vào `evidence/<run>/` và cập nhật
+[`SUITE-ACCEPTANCE.md`](SUITE-ACCEPTANCE.md). Chạy `bash scripts/suite-acceptance.sh
+--self-check` để kiểm cấu hình mà không cần Docker. Trình tự để orchestrator chạy thật:
 
 1. Trong `junctura-dxos`: `npm run setup`, `npm run local:up`; xác nhận Gateway trả lời ở
    `JUNCTURA_URL`.
