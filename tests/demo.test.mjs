@@ -156,6 +156,10 @@ test("an existing web client is updated in place with PUT, never recreated", asy
       calls.push(`${method} ${path}`);
       if (path === "clients?clientId=health-clinic-web") return reply(200, [stored]);
       if (path === "clients/c9" && method === "PUT") { stored = body; return reply(204); }
+      if (path === "clients/c9/protocol-mappers/models" && method === "POST") {
+        stored = { ...stored, protocolMappers: [...(stored.protocolMappers ?? []), body] };
+        return reply(201);
+      }
       throw new Error(`unexpected ${method} ${path}`);
     },
     must: async (response, expected, what) => { assert.ok(expected.includes(response.status), what); return response; },
@@ -164,7 +168,9 @@ test("an existing web client is updated in place with PUT, never recreated", asy
   assert.equal(await ensureWebClient(stack, webClient(clinic, [], appWebOrigins(clinic, "junctura.studio"))), "updated");
   assert.ok(stored.redirectUris.includes("https://clinic.junctura.studio/*"));
   assert.equal(await ensureWebClient(stack, webClient(clinic, [], appWebOrigins(clinic, "junctura.studio"))), "unchanged");
-  assert.deepEqual(calls, ["GET clients?clientId=health-clinic-web", "PUT clients/c9", "GET clients?clientId=health-clinic-web"]);
+  assert.deepEqual(calls, ["GET clients?clientId=health-clinic-web", "PUT clients/c9", "POST clients/c9/protocol-mappers/models",
+    "GET clients?clientId=health-clinic-web"]);
+  assert.equal(stored.protocolMappers.filter(mapper => mapper.name === "audience-health-clinic").length, 1);
 });
 
 function fakeIdentity({ honorIds = true, existing = {} } = {}) {
@@ -283,4 +289,14 @@ test("grants are proposed by the owner, activated by the approver, and not dupli
   await ensureGrant({ api, must }, grant, enrolled, published, [edge], { id: "o", token: "owner" }, { token: "approver" });
   assert.deepEqual(seen, []);
   assert.equal(existingGrant([{ ...edge, state: "revoked" }], edge), undefined, "a revoked grant is proposed again");
+});
+
+test("each app web client puts its backend client in the access token audience", () => {
+  for (const app of APPS) {
+    const mapper = webClient(app, [{ name: "tenant" }]).protocolMappers.find(item => item.protocolMapper === "oidc-audience-mapper");
+    assert.equal(mapper.config["included.client.audience"], app.clientId);
+    assert.equal(mapper.config["access.token.claim"], "true");
+    assert.equal(mapper.config["introspection.token.claim"], "true");
+  }
+  assert.ok(!portalClient([]).protocolMappers.some(item => item.protocolMapper === "oidc-audience-mapper"), "the portal keeps its own client");
 });
