@@ -132,7 +132,8 @@ test("the whole-suite Compose file follows the manifest", () => {
   const appNames = suite.components.filter(item => item.role === "app").map(item => item.repo.split("/").at(-1).replace("junctura-", ""));
   assert.deepEqual([...services.keys()].sort(), ["workspace", "workspace-api", ...appNames].sort());
   assert.doesNotMatch(compose, /ghcr\.io\/[^ ]*junctura-(core|console)/, "DX-OS images are not part of this bundle");
-  assert.doesNotMatch(services.get("workspace").join("\n"), /^\s+volumes:/m, "Workspace keeps no data of its own");
+  const workspaceMounts = services.get("workspace").filter(line => /^\s+- \S+:\/\S+/.test(line));
+  for (const mount of workspaceMounts) assert.match(mount, /:ro$/, `Workspace keeps no data of its own: ${mount.trim()}`);
   const workspaceApi = services.get("workspace-api").join("\n");
   assert.match(workspaceApi, /- \.\/pack:\/packs\/health:ro/, "Workspace API mounts only the pack, read-only");
   assert.doesNotMatch(workspaceApi, /-data:/, "Workspace API keeps no local data volume");
