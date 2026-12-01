@@ -23,27 +23,27 @@
     },
     {
       "repo": "vku2-open-source-2026/junctura-clinic",
-      "version": "0.2.0",
+      "version": "0.2.1",
       "role": "app"
     },
     {
       "repo": "vku2-open-source-2026/junctura-hospital",
-      "version": "0.2.0",
+      "version": "0.2.1",
       "role": "app"
     },
     {
       "repo": "vku2-open-source-2026/junctura-pharmacy",
-      "version": "0.2.0",
+      "version": "0.2.1",
       "role": "app"
     },
     {
       "repo": "vku2-open-source-2026/junctura-insurance",
-      "version": "0.2.0",
+      "version": "0.2.1",
       "role": "app"
     },
     {
       "repo": "vku2-open-source-2026/junctura-myhealth",
-      "version": "0.2.0",
+      "version": "0.2.1",
       "role": "app"
     }
   ]
