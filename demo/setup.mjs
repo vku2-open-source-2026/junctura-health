@@ -16,7 +16,7 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { CONTRACTS, buildManifest } from "../contracts/index.mjs";
 import { loadData } from "../seed/generate.mjs";
-import { APPS, appByName, appWebOrigins, existingGrant, internalOrigins, mergeWebClient, namesFor, parseArgs, parseEnv, planGrants, portalAppOrigin, PORTAL, portalClient, portalOrigins, PORTAL_APP, providers, publicOrigin, renderAppEnv, scopedApp, staffPrincipals, userRepresentation, webClient } from "./plan.mjs";
+import { APPS, appByName, appStaff, appWebOrigins, existingGrant, HOSPITAL_DEPLOYMENT, internalOrigins, mergeDeploymentUnits, mergeWebClient, namesFor, parseArgs, parseEnv, planGrants, portalAppOrigin, PORTAL, portalClient, portalOrigins, PORTAL_APP, providers, publicOrigin, renderAppEnv, scopedApp, staffPrincipals, userRepresentation, webClient } from "./plan.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const OUT = join(ROOT, ".junctura", "demo");
@@ -197,6 +197,140 @@ export async function ensurePortalClient(stack, origins = portalOrigins()) {
   return ensureWebClient(stack, portalClient(await stack.mappersFor(), origins));
 }
 
+const assignment = (item, { unit, subject, role }) =>
+  item.unit === unit && item.targetType === "subject" && item.target === subject && item.role === role;
+
+/**
+ * Puts an application in the pack's deployment units without dropping the ones it
+ * already has (DX-OS refuses to remove a unit that still has assignments). Only
+ * sends PATCH when something is actually missing, with the current If-Match. When
+ * the owning or a deployment unit is not installed in the directory, DX-OS answers
+ * `404 not_found`; the run warns and skips instead of failing the rest of the setup.
+ */
+export async function ensureDeployment(stack, appId, owner, { ownerUnit, units }) {
+  const { api, must } = stack;
+  const path = `/v1/applications/${encodeURIComponent(appId)}`;
+  for (let attempt = 1; ; attempt++) {
+    const response = await must(await api(path, owner.token), [200], `Read application ${appId}`);
+    const app = await response.json();
+    const current = app.deploymentUnits;
+    if (!Array.isArray(current)) throw new Error(`Application ${appId} returned no deployment units list`);
+    if (app.ownerUnit === ownerUnit && units.every(unit => current.includes(unit))) return app;
+
+    const etag = response.headers.get("etag");
+    if (!etag) throw new Error(`Application ${appId} returned no ETag`);
+    const deploymentUnits = mergeDeploymentUnits(current, units);
+    const patched = await api(path, owner.token, { ownerUnit, deploymentUnits }, { "If-Match": etag }, "PATCH");
+    if (patched.status === 412 && attempt < 3) continue;
+    if (patched.status === 404 && (await patched.clone().json().catch(() => null))?.error === "not_found") {
+      await must(await api(path, owner.token), [200], `Confirm application ${appId} is still accessible`);
+      console.warn(`⚠ Bỏ qua gắn đơn vị cho ${appId}: kiểm tra các đơn vị trong thư mục (${[ownerUnit, ...deploymentUnits].join(", ")}) và cài pack/units.json nếu còn thiếu`);
+      return null;
+    }
+    await must(patched, [200], `Deploy application ${appId} in ${ownerUnit}`);
+    step(`Application ${appId} deployed in ${deploymentUnits.join(", ")}`);
+    return patched.json();
+  }
+}
+
+/**
+ * Grants one member role per staff subject in a unit, skipping people who already
+ * hold the exact assignment. A pending revocation answers `409 resource_conflict`
+ * until the Core worker finishes; the same POST is retried with backoff (bounded).
+ * A missing unit or directory member answers `404 not_found`; warn and skip.
+ */
+export async function ensureAssignments(stack, appId, owner, { unit, members, role, attempts = 30, delay = 500 }) {
+  const { api, must } = stack;
+  const path = `/v1/applications/${encodeURIComponent(appId)}/assignments`;
+  const readAssignments = async () => {
+    const listed = await must(await api(path, owner.token), [200], `Read assignments of ${appId}`);
+    const { items } = await listed.json();
+    if (!Array.isArray(items)) throw new Error(`Application ${appId} returned no assignments list`);
+    return items;
+  };
+  let current = await readAssignments();
+  let created = 0;
+  for (const subject of new Set(members)) {
+    const desired = { unit, subject, role };
+    for (let attempt = 1; attempt <= attempts; attempt++) {
+      const existing = current.find(item => assignment(item, desired));
+      if (existing?.enabled === true && existing.synchronized === true) break;
+      if (existing?.enabled !== false || existing.synchronized !== false) {
+        const response = await api(path, owner.token, { unit, targetType: "subject", target: subject, role });
+        const error = [404, 409].includes(response.status) ? (await response.clone().json().catch(() => null))?.error : undefined;
+        if (response.status === 404 && error === "not_found") {
+          current = await readAssignments();
+          console.warn(`⚠ Bỏ qua phân công ${role} cho ${subject}: kiểm tra đơn vị ${unit} và tư cách thành viên trong thư mục`);
+          break;
+        }
+        if (response.status !== 409 || error !== "resource_conflict") {
+          const granted = await must(response, [200], `Assign ${role} for ${subject} in ${unit}`);
+          const item = await granted.json();
+          if (!assignment(item, desired) || item.enabled !== true || item.synchronized !== true) {
+            throw new Error(`Assignment ${role} for ${subject} in ${unit} was not confirmed`);
+          }
+          created++;
+          step(`Assigned ${role} for ${subject} in ${unit}`);
+          break;
+        }
+      }
+      if (attempt === attempts) throw new Error(`Assign ${role} for ${subject} in ${unit} stayed in resource_conflict (409) after ${attempts} attempts`);
+      await new Promise(resolve => setTimeout(resolve, delay));
+      current = await readAssignments();
+    }
+  }
+  return { created };
+}
+
+/**
+ * Adds staff subjects to a directory unit when they are not members yet. Existing
+ * members are left alone so their group assignments in the unit are kept.
+ * The same PUT answers 409 while an earlier write still reconciles; it is retried.
+ */
+export async function ensureUnitMembers(stack, operator, { unit, members, attempts = 15, delay = 2000 }) {
+  const { api, must } = stack;
+  const base = `/v1/directory/units/${encodeURIComponent(unit)}/members`;
+  const present = new Set();
+  for (let cursor = null, page = 0; page < 20; page++) {
+    const query = new URLSearchParams({ limit: "100", ...(cursor ? { cursor } : {}) });
+    const response = await api(`${base}?${query}`, operator.token);
+    if (response.status === 404) {
+      console.warn(`⚠ Bỏ qua thêm thành viên: đơn vị ${unit} chưa có trong thư mục`);
+      return { added: 0 };
+    }
+    const body = await (await must(response, [200], `Read members of ${unit}`)).json();
+    for (const item of body.items ?? []) if (typeof item?.subject === "string") present.add(item.subject);
+    cursor = body.nextCursor ?? null;
+    if (!cursor) break;
+  }
+  let added = 0;
+  for (const subject of new Set(members)) {
+    if (present.has(subject)) continue;
+    for (let attempt = 1; ; attempt++) {
+      const response = await api(`${base}/${encodeURIComponent(subject)}`, operator.token, { groups: [] }, {}, "PUT");
+      if (response.status === 409 && attempt < attempts) { await new Promise(resolve => setTimeout(resolve, delay)); continue; }
+      await must(response, [200, 201], `Add ${subject} to ${unit}`);
+      break;
+    }
+    added++;
+    step(`Added ${subject} to directory unit ${unit}`);
+  }
+  return { added };
+}
+
+export async function ensureHospitalAccess(stack, enrolled, owner, accounts, subjects, operator) {
+  const { app, ownerUnit, unit, role } = HOSPITAL_DEPLOYMENT;
+  const members = appStaff(accounts, app).map(account => {
+    const subject = subjects[account.subject];
+    if (typeof subject !== "string" || !subject) throw new Error(`Missing Keycloak subject for ${account.username}`);
+    return subject;
+  });
+  const { appId } = enrolled[app];
+  if (operator) await ensureUnitMembers(stack, operator, { unit, members });
+  const deployed = await ensureDeployment(stack, appId, owner, { ownerUnit, units: [unit] });
+  if (deployed) await ensureAssignments(stack, appId, owner, { unit, members, role });
+}
+
 async function main() {
   const options = parseArgs(process.argv.slice(2));
   if (options.help) { console.log("Usage: npm run demo:setup [-- --tenant tenant-a] [--isolated] [--domain junctura.studio]\nSee demo/README.md."); return; }
@@ -239,6 +373,12 @@ async function main() {
   const apps = APPS.map(app => scopedApp(app, names));
   const enrolled = {};
   for (const app of apps) enrolled[app.name] = await ensureApplication(stack, lib, app, owner, approver, names.outDir, options.domain);
+  // Hospital calls DX-OS on behalf of its physicians: delegated token exchange needs
+  // the app in a deployment unit and each physician assigned a role there.
+  step(`${appByName(HOSPITAL_DEPLOYMENT.app).displayName}: deployment unit and staff assignments`);
+  // Assignments target directory members only; a separate principal holds directory.write.
+  const directoryOperator = await stack.human("directory", ["directory.write"]);
+  await ensureHospitalAccess(stack, enrolled, owner, accounts, subjects, directoryOperator);
   // The portal signs staff in with the realm but is not a Junctura application.
   step(PORTAL.displayName);
   await ensurePortalClient(stack, portalOrigins(options.domain));
