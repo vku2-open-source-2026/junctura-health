@@ -9,6 +9,10 @@ All notable changes to Junctura Health are recorded here. The format follows
 
 ## Unreleased
 
+### Added
+
+- `site/`: static landing page served at `health.junctura.studio`, linking the five Layer 3 apps, Junctura Workspace and Junctura.
+
 ### Fixed
 
 - Demo setup deploys the Hospital application in `benh-vien-x` and assigns the `editor` role to seeded Hospital staff who belong to that directory unit.
