@@ -34,3 +34,6 @@ coverage/
 # Release output
 release/
 preview-dist/
+
+# Level-3 acceptance evidence (generated, reviewed through docs/SUITE-ACCEPTANCE.md)
+/evidence/
