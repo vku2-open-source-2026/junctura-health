@@ -98,7 +98,9 @@ test("the scenario plan uses the seeded records and creates safe synthetic input
   const claim = insurance.claimRequests.find(item => item.subject === patient.subject) ?? insurance.claimRequests[0];
   assert.equal(scenario.hospital.referralId, referral.referralId);
   assert.equal(scenario.hospital.patientSubject, patient.subject);
-  assert.equal(scenario.pharmacy.prescriptionCode, chosenPrescription.prescriptionCode);
+  assert.match(scenario.pharmacy.prescriptionCode, /^DT-[0-9A-Z]{25}$/);
+  assert.notEqual(scenario.pharmacy.prescriptionCode, chosenPrescription.prescriptionCode);
+  assert.equal(planScenario({ clinic, hospital, insurance, accounts }, { runId: "test-run", tenant: "production" }).pharmacy.prescriptionCode, "DT-EE4G64BXZE5HY6PT5TIZ8X4C7");
   assert.equal(scenario.pharmacy.patient, chosenPrescription.subject);
   assert.equal(scenario.insurance.claimId, claim.claimId);
   assert.equal(scenario.myhealth.username, "benhnhan.an");
