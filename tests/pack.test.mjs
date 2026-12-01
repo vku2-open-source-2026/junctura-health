@@ -36,14 +36,14 @@ const packDir = fileURLToPath(new URL("../pack/", import.meta.url));
 const manifest = JSON.parse(readFileSync(new URL("../pack/pack.json", import.meta.url), "utf8"));
 const workflowXml = workflow => readFileSync(new URL(`../pack/${workflow.bpmn}`, import.meta.url), "utf8");
 
-test("the health pack is manifest-complete and aligned with the Tier-2 contracts", () => {
+test("the health pack is manifest-complete and aligned with the Tier-3 contracts", () => {
   assert.equal(manifest.formatVersion, 1);
   assert.equal(manifest.id, "health");
   assert.equal(manifest.language, "vi");
   assert.deepEqual(manifest.workflows.map(workflow => workflow.id), ["chuyentuyen", "thanhtoan"]);
   assert.deepEqual(manifest.workflows.map(workflow => workflow.recordType), ["chuyen-tuyen", "thanh-toan"]);
   const transfer = readFileSync(new URL("../workflows/chuyen-tuyen.bpmn20.xml", import.meta.url), "utf8");
-  assert.match(transfer, /<process id="junctura_chuyen_tuyen"/, "the shared transfer definition keeps its Tier-2 key");
+  assert.match(transfer, /<process id="junctura_chuyen_tuyen"/, "the shared transfer definition keeps its health-pack key");
   for (const slug of ["referral-summary", "claim-verify"]) assert.ok(getContract(slug), `${slug}: capability contract`);
   const readme = readFileSync(new URL("../pack/README.md", import.meta.url), "utf8");
   for (const needle of ["chuyentuyen", "thanhtoan", "chuyen-tuyen", "thanh-toan", "junctura_chuyen_tuyen", WORKSPACE_REVISION]) {
