@@ -11,6 +11,7 @@ All notable changes to Junctura Health are recorded here. The format follows
 
 ### Fixed
 
+- Demo setup adds each application's backend client to its web client's token audience so delegated calls accept browser logins.
 - Seed verifiable Hospital demo prescriptions and print the code for Pharmacy.
 
 ## 0.2.0 - 2026-12-01

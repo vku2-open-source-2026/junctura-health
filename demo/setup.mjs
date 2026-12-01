@@ -177,13 +177,19 @@ export async function ensureWebClient(stack, desired) {
     return "created";
   }
   const merged = mergeWebClient(existing, desired);
-  if (!merged) {
-    step(`${desired.clientId} already present`);
-    return "unchanged";
+  if (merged) {
+    await must(await admin(`clients/${existing.id}`, merged, "PUT"), [204], `Update ${desired.clientId} origins`);
+    step(`${desired.clientId} origins updated`);
   }
-  await must(await admin(`clients/${existing.id}`, merged, "PUT"), [204], `Update ${desired.clientId} origins`);
-  step(`${desired.clientId} origins updated`);
-  return "updated";
+  // Audience mappers are added one by one; a client update does not create missing mappers.
+  const present = new Set((existing.protocolMappers ?? []).map(mapper => mapper.name));
+  const missing = (desired.protocolMappers ?? []).filter(mapper => mapper.protocolMapper === "oidc-audience-mapper" && !present.has(mapper.name));
+  for (const mapper of missing) {
+    await must(await admin(`clients/${existing.id}/protocol-mappers/models`, mapper), [201], `Add ${mapper.name} to ${desired.clientId}`);
+    step(`${desired.clientId}: ${mapper.name} added`);
+  }
+  if (!merged && !missing.length) step(`${desired.clientId} already present`);
+  return merged || missing.length ? "updated" : "unchanged";
 }
 
 /** The portal's public web client, with the tenant mapper of the realm. */
