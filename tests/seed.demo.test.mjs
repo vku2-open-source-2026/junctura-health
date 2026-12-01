@@ -1,18 +1,22 @@
 // SPDX-FileCopyrightText: 2026 Junctura Contributors
 // SPDX-License-Identifier: Apache-2.0
 import assert from "node:assert/strict";
+import { randomUUID } from "node:crypto";
 import { mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 import { APPS, renderAppEnv } from "../demo/plan.mjs";
-import { loadData } from "../seed/generate.mjs";
+import { HOSPITAL_DRUGS } from "../seed/catalog.mjs";
+import { loadData, withSubjects } from "../seed/generate.mjs";
 import {
   createClient, fetchClientToken, parseArgs, readAppEnv, readAppEnvs, readSubjects, renderSummary, seedDemo,
 } from "../demo/seed.mjs";
 import {
-  DEFAULT_TENANT, EICAR_CODE, SEED_APPS, dryRunPlan, eicarTestBytes, objectUuid, plannedDocuments,
-  plannedRecords, plannedWorkflowItems, stableUuid, workflowIdempotencyKey,
+  DEFAULT_TENANT, DEMO_PRESCRIPTION_CODE, EICAR_CODE, HOSPITAL_PRESCRIPTION_COLLECTION, SEED_APPS,
+  demoPrescriptionCode, dryRunPlan, eicarTestBytes, objectUuid,
+  plannedDocuments, plannedHospitalPrescriptions, plannedRecords, plannedWorkflowItems,
+  stableUuid, workflowIdempotencyKey,
 } from "../demo/seed-plan.mjs";
 
 const datasets = { clinic: loadData("clinic.json"), hospital: loadData("hospital.json"), insurance: loadData("insurance.json") };
@@ -84,6 +88,66 @@ test("workflow items follow the old plan with the owning application per type", 
   assert.notEqual(stableUuid("x", "a", "b"), stableUuid("y", "a", "b"));
 });
 
+// Hospital's conditions, copied from junctura-hospital/server/prescriptions.mjs
+// `checked()` and `validatePrescription()` so the seeded records are proven
+// against the same rules without importing that repository.
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+const isText = (value, max) => typeof value === "string" && value.trim().length > 0 && value.length <= max
+  && value.isWellFormed() && !/[\u0000-\u001f\u007f]/u.test(value);
+function assertHospitalRecord(row) {
+  const d = row.data;
+  assert.match(row.id, UUID_RE, "row id is a UUID");
+  assert.equal(d.kind, "hospital-prescription/v1");
+  assert.match(d.patientSubject, UUID_RE);
+  assert.match(d.requestId, UUID_RE);
+  assert.match(d.prescriptionCode, /^DT-[0-9A-Z]{25}$/);
+  // Decode independently of the seed encoder and compare the underlying UUID value.
+  const value = [...d.prescriptionCode.slice(3)].reduce((number, digit) => number * 36n + BigInt(parseInt(digit, 36)), 0n);
+  assert.equal(value, BigInt(`0x${d.requestId.replaceAll("-", "")}`));
+  assert.ok(isText(d.patientName, 160));
+  assert.ok(isText(d.createdBy?.subject, 160));
+  assert.ok(isText(d.createdBy?.displayName, 160));
+  assert.ok(Number.isFinite(Date.parse(d.issuedAt)));
+  assert.ok(Number.isFinite(Date.parse(d.expiresAt)));
+  assert.equal(d.dispensed, false);
+  assert.match(d.admissionId, UUID_RE);
+  assert.match(d.noteId, UUID_RE);
+  assert.ok(Number.isInteger(d.validDays) && d.validDays >= 1 && d.validDays <= 30);
+  assert.equal(d.reviewConfirmed, true);
+  assert.ok(d.overrideReason === "" || isText(d.overrideReason, 500));
+  assert.ok(Array.isArray(d.items) && d.items.length >= 1 && d.items.length <= 20);
+  for (const item of d.items) {
+    assert.deepEqual(Object.keys(item).sort(), ["instructions", "name", "quantity", "strength"]);
+    assert.ok(isText(item.name, 160));
+    assert.ok(isText(item.strength, 80));
+    assert.ok(isText(item.instructions, 240));
+    assert.ok(Number.isInteger(item.quantity) && item.quantity >= 1 && item.quantity <= 1000);
+    assert.ok(HOSPITAL_DRUGS.some(entry => entry.name === item.name && entry.strength === item.strength), `${item.name}: in catalog`);
+  }
+  assert.equal(new Set(d.items.map(item => `${item.name}|${item.strength}`)).size, d.items.length, "no duplicate medicine");
+}
+
+test("hospital prescriptions follow the schema prescription-verify reads", () => {
+  const issuedAt = new Date();
+  const records = plannedHospitalPrescriptions(datasets, "production", issuedAt);
+  assert.equal(records.length, datasets.hospital.prescriptions.length);
+  for (const [index, record] of records.entries()) {
+    const source = datasets.hospital.prescriptions[index];
+    const patient = datasets.clinic.patients.find(row => row.subject === source.subject);
+    assert.equal(record.patientSubject, source.subject);
+    assert.equal(record.patientName, patient.patientName);
+    assert.deepEqual(record.items, source.items);
+    assert.equal(record.issuedAt, issuedAt.toISOString());
+    assert.ok(Date.parse(record.expiresAt) > Date.now(), "expires in the future");
+    assert.equal(Date.parse(record.expiresAt), issuedAt.getTime() + record.validDays * 86400000);
+    assertHospitalRecord({ id: randomUUID(), data: record });
+  }
+  const demoIndex = datasets.hospital.prescriptions.findIndex(row => row.prescriptionCode === DEMO_PRESCRIPTION_CODE);
+  assert.equal(demoPrescriptionCode(datasets, "production"), records[demoIndex].prescriptionCode);
+  assert.deepEqual(plannedHospitalPrescriptions(datasets, "production", issuedAt), records);
+  assert.notEqual(plannedHospitalPrescriptions(datasets, "tenant-b", issuedAt)[demoIndex].requestId, records[demoIndex].requestId);
+});
+
 // An in-memory stand-in for the gateway: per-application data, object storage
 // with quarantine, and a workflow engine with idempotent starts. Data pages at
 // 40 rows so the cursor loop is exercised too.
@@ -102,7 +166,12 @@ function fakeGateway() {
       const key = match[1], rows = records.get(key) ?? [];
       if (init.method === "POST") {
         calls.recordPosts++;
-        rows.push({ id: `rec-${rows.length + 1}`, collection: key, data: JSON.parse(init.body).data });
+        const data = JSON.parse(init.body).data;
+        if (key === HOSPITAL_PRESCRIPTION_COLLECTION) {
+          assert.equal(init.headers.Authorization, "Bearer token-junctura-hospital");
+          assert.equal(init.headers["Idempotency-Key"], data.requestId);
+        }
+        rows.push({ id: randomUUID(), collection: key, data });
         records.set(key, rows);
         return new Response(JSON.stringify(rows.at(-1)), { status: 201 });
       }
@@ -110,6 +179,18 @@ function fakeGateway() {
       const page = rows.slice(start, start + limit);
       return new Response(JSON.stringify({ items: page,
         nextCursor: start + limit < rows.length ? String(start + limit) : null }), { status: 200 });
+    }
+    const recordPath = path.match(/^\/v2\/data\/hospital_prescriptions_v1\/([^/]+)$/);
+    if (recordPath) {
+      assert.equal(init.headers.Authorization, "Bearer token-junctura-hospital");
+      const row = records.get(HOSPITAL_PRESCRIPTION_COLLECTION).find(row => row.id === recordPath[1]);
+      const etag = `"${row.version ?? 1}"`;
+      if (init.method === "PATCH") {
+        assert.equal(init.headers["If-Match"], etag);
+        row.data = JSON.parse(init.body).data;
+        row.version = (row.version ?? 1) + 1;
+      }
+      return new Response(JSON.stringify(row), { headers: { ETag: etag } });
     }
     if (path.startsWith("/v2/objects/")) {
       const uuid = path.slice("/v2/objects/".length);
@@ -165,11 +246,23 @@ const clientsOf = fetchImpl => Object.fromEntries(SEED_APPS.map(app =>
 test("running the seed twice creates nothing new the second time", async () => {
   const gateway = fakeGateway(), log = [];
   const clients = clientsOf(gateway.fetchImpl);
-  const first = await seedDemo({ tenant: "production", datasets, clients, log: message => log.push(message) });
+  const legacyDemo = datasets.hospital.prescriptions.find(row => row.prescriptionCode === DEMO_PRESCRIPTION_CODE);
+  const keycloakSubject = randomUUID();
+  const mapped = Object.fromEntries(Object.entries(datasets).map(([name, dataset]) =>
+    [name, withSubjects(dataset, { [legacyDemo.subject]: keycloakSubject })]));
+  const first = await seedDemo({ tenant: "production", datasets: mapped, clients, log: message => log.push(message) });
   assert.equal(first["junctura-clinic"].recordsCreated, 62);
   assert.equal(first["junctura-clinic"].objectsCreated, 12, "12 referral documents");
   assert.equal(first["junctura-clinic"].quarantined, 1, "the EICAR file is quarantined as expected");
   assert.equal(first["junctura-hospital"].recordsCreated, 28);
+  assert.equal(first["junctura-hospital"].prescriptionsCreated, 16, "one Hospital-schema record per seeded prescription");
+  assert.equal(gateway.records.get(HOSPITAL_PRESCRIPTION_COLLECTION)?.length, 16, "written to hospital_prescriptions_v1");
+  const demoCode = demoPrescriptionCode(mapped);
+  const demo = gateway.records.get(HOSPITAL_PRESCRIPTION_COLLECTION).find(row => row.data.prescriptionCode === demoCode);
+  assertHospitalRecord(demo);
+  assert.equal(demo.data.patientSubject, keycloakSubject);
+  assert.ok(log.includes(`Mã đơn demo cho bước Pharmacy: ${demo.data.prescriptionCode}`));
+  assert.equal(gateway.records.get("don-thuoc")?.length, 16, "the demo don-thuoc collection is kept");
   assert.equal(first["junctura-hospital"].objectsCreated, 18, "16 prescriptions and 2 lab results");
   assert.equal(first["junctura-insurance"].recordsCreated, 12);
   assert.equal(first["junctura-insurance"].workflow.completed, 1);
@@ -178,11 +271,14 @@ test("running the seed twice creates nothing new the second time", async () => {
   const starts = gateway.calls.starts, completes = gateway.calls.completes, cancels = gateway.calls.cancels;
   const storedCount = gateway.executions.size;
 
-  const second = await seedDemo({ tenant: "production", datasets, clients, log: () => {} });
+  const second = await seedDemo({ tenant: "production", datasets: mapped, clients });
   for (const app of SEED_APPS) {
     assert.equal(second[app].recordsCreated, 0, `${app}: rerun creates no record`);
     assert.equal(second[app].workflow.created, 0, `${app}: rerun starts nothing new`);
   }
+  assert.equal(second["junctura-hospital"].prescriptionsCreated, 0, "rerun writes no duplicate Hospital prescription");
+  assert.equal(second["junctura-hospital"].prescriptionsExisting, 16, "existing Hospital prescriptions are kept");
+  assert.equal(demo.version, undefined, "a valid prescription is left untouched");
   assert.equal(second["junctura-clinic"].objectsCreated, 0, "identical bytes are replaced, not created");
   assert.equal(gateway.calls.starts, starts + 9, "starts replay through the idempotency key");
   assert.equal(gateway.executions.size, storedCount, "no new execution is created");
@@ -193,6 +289,19 @@ test("running the seed twice creates nothing new the second time", async () => {
   assert.equal(stored.filter(execution => execution.status === "completed").length, 4);
   assert.equal(stored.filter(execution => execution.status === "cancelled").length, 1);
   assert.equal(stored.filter(execution => execution.status === "running").length, 4);
+
+  demo.data.issuedAt = "2026-01-01T00:00:00.000Z";
+  demo.data.expiresAt = "2026-01-08T00:00:00.000Z";
+  const prior = demo.data;
+  await seedDemo({ tenant: "production", datasets: mapped, clients });
+  assert.equal(demo.version, 2);
+  assert.ok(Date.parse(demo.data.expiresAt) > Date.now());
+  assert.deepEqual({ ...demo.data, issuedAt: prior.issuedAt, expiresAt: prior.expiresAt }, prior);
+  assert.equal(gateway.records.get(HOSPITAL_PRESCRIPTION_COLLECTION).length, 16);
+
+  demo.data.patientSubject = randomUUID();
+  await assert.rejects(seedDemo({ tenant: "production", datasets: mapped, clients }), /không khớp/);
+  assert.equal(demo.version, 2, "a different patient's record is never overwritten");
 });
 
 test("a 422 malware_detected is the expected quarantine outcome, not an error", async () => {
@@ -201,6 +310,18 @@ test("a 422 malware_detected is the expected quarantine outcome, not an error", 
   assert.equal(stats["junctura-clinic"].quarantined, 1);
   assert.ok(![...gateway.objects.keys()].some(uuid => uuid === objectUuid("production", "junctura-clinic", EICAR_CODE)),
     "the quarantined file is never published");
+});
+
+test("Hospital seed never writes to a collection it could not list", async () => {
+  for (const status of [403, 200]) {
+    const gateway = fakeGateway();
+    const clients = clientsOf((url, init) => {
+      if (new URL(url).pathname !== `/v2/data/${HOSPITAL_PRESCRIPTION_COLLECTION}`) return gateway.fetchImpl(url, init);
+      assert.equal(init.method, "GET");
+      return new Response("{}", { status });
+    });
+    await assert.rejects(seedDemo({ tenant: "production", datasets, clients }), status === 403 ? /403/ : /không hợp lệ/);
+  }
 });
 
 test("secrets never appear in logs or error messages", async () => {
@@ -270,22 +391,27 @@ test("the dry-run plan is pure: counts only, no network and no patient data", ()
   assert.match(text, /chi-phi-dieu-tri: 12 bản ghi/);
   assert.match(text, /yeu-cau-thanh-toan: 12 bản ghi/);
   assert.match(text, /malware_detected/);
-  assert.match(text, /Tổng: 102 bản ghi, 43 tệp, 9 hồ sơ quy trình/);
+  assert.match(text, /hospital_prescriptions_v1: 16 bản ghi/);
+  assert.match(text, /mã đơn demo: DT-[0-9A-Z]{25}/);
+  assert.match(text, /Tổng: 118 bản ghi, 43 tệp, 9 hồ sơ quy trình/);
   assert.ok(!/\b\d+\s+VND\b/.test(text), "no amounts, no record content");
   assert.equal(DEFAULT_TENANT, "production");
 });
 
 test("the summary table reports counts per application without patient data", () => {
   const table = renderSummary({
-    "junctura-clinic": { recordsCreated: 62, recordsExisting: 0, objectsCreated: 12, objectsExisting: 0, quarantined: 1,
+    "junctura-clinic": { recordsCreated: 62, recordsExisting: 0, prescriptionsCreated: 0, prescriptionsExisting: 0,
+      objectsCreated: 12, objectsExisting: 0, quarantined: 1,
       workflow: { created: 4, replayed: 0, completed: 1, cancelled: 1, running: 2 } },
-    "junctura-hospital": { recordsCreated: 28, recordsExisting: 0, objectsCreated: 18, objectsExisting: 0, quarantined: 0,
+    "junctura-hospital": { recordsCreated: 28, recordsExisting: 0, prescriptionsCreated: 16, prescriptionsExisting: 0,
+      objectsCreated: 18, objectsExisting: 0, quarantined: 0,
       workflow: { created: 3, replayed: 0, completed: 2, cancelled: 0, running: 1 } },
-    "junctura-insurance": { recordsCreated: 12, recordsExisting: 0, objectsCreated: 12, objectsExisting: 0, quarantined: 0,
+    "junctura-insurance": { recordsCreated: 12, recordsExisting: 0, prescriptionsCreated: 0, prescriptionsExisting: 0,
+      objectsCreated: 12, objectsExisting: 0, quarantined: 0,
       workflow: { created: 2, replayed: 0, completed: 1, cancelled: 0, running: 1 } },
   });
   assert.match(table, /junctura-clinic/);
   assert.match(table, /62\/0/);
-  assert.match(table, /1/);
+  assert.match(table, /16\/0/);
   assert.ok(!/Nguyễn|Trần/.test(table), "no patient data in the summary");
 });

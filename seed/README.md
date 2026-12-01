@@ -36,7 +36,7 @@ npm run demo:seed
 
 | Tài khoản | Người bệnh | Dùng trong cảnh |
 | --- | --- | --- |
-| `benhnhan.an` | Nguyễn Văn An, 1968, dị ứng Penicillin nặng, tăng huyết áp, đái tháo đường; chuyển tuyến `CT-2026-000123`, đơn `DT-2026-004521`, hồ sơ `HS-2026-00987` | Đồng thuận, chuyển tuyến, tóm tắt trước khám, cảnh báo dị ứng khi kê Amoxicillin, nhà thuốc, bảo hiểm, thu hồi đồng thuận |
+| `benhnhan.an` | Nguyễn Văn An, 1968, dị ứng Penicillin nặng, tăng huyết áp, đái tháo đường; chuyển tuyến `CT-2026-000123`, đơn nguồn `DT-2026-004521` (Hospital cấp mã mới khi seed, xem dòng "Mã đơn demo" trong output seed), hồ sơ `HS-2026-00987` | Đồng thuận, chuyển tuyến, tóm tắt trước khám, cảnh báo dị ứng khi kê Amoxicillin, nhà thuốc, bảo hiểm, thu hồi đồng thuận |
 | `benhnhan.binh` | Trần Thị Bình, 1975, dị ứng Aspirin, hen phế quản; chưa đồng thuận | Bị chặn khi không có đồng thuận, rồi truy cập cấp cứu |
 
 Dữ liệu của An khớp với `contracts/examples/`.
