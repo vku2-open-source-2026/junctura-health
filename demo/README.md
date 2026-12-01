@@ -36,6 +36,8 @@ Cần Docker đang chạy vì lệnh dùng công cụ vận hành của Junctura
 
 Chạy lại bao nhiêu lần cũng được: cái gì đã có thì giữ nguyên.
 
+Sau khi đăng ký ứng dụng, lệnh gắn Hospital (`health-hospital`) vào đơn vị triển khai `benh-vien-x` với chủ sở hữu `so-y-te-x`, giữ các đơn vị đã gắn và cấp vai trò `editor` cho nhân viên Hospital trong seed. Cài hai đơn vị từ `pack/units.json` và thêm các nhân viên này (hiện có `bacsi.benhvien`) vào thư mục `benh-vien-x` trước. Nếu thiếu đơn vị hoặc tư cách thành viên, lệnh cảnh báo và tiếp tục các bước setup khác. Sau khi được phân công, nhân viên cần đăng nhập lại để đổi token thay mặt người dùng.
+
 ## Nạp dữ liệu demo
 
 `npm run demo:seed` nạp dữ liệu y tế mẫu (từ `seed/data/`) vào hệ thống đang chạy, sau khi `npm run demo:setup` đã xong:
