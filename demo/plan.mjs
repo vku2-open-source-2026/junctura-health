@@ -124,8 +124,17 @@ export function planGrants(contracts = CONTRACTS) {
 export const internalOrigins = (contracts = CONTRACTS, apps = providers(contracts)) => apps.map(app => app.origin);
 
 /** Public PKCE Keycloak client of an application's browser UI, for the given origins. */
+/**
+ * Puts the application's backend client in the access token audience of its browser
+ * client, so DX-OS accepts the browser login for delegated calls by that backend.
+ */
+export const audienceMapper = clientId => ({
+  name: `audience-${clientId}`, protocol: "openid-connect", protocolMapper: "oidc-audience-mapper", consentRequired: false,
+  config: { "included.client.audience": clientId, "access.token.claim": "true", "id.token.claim": "false", "introspection.token.claim": "true" },
+});
+
 export const webClient = (app, protocolMappers, origins = appWebOrigins(app)) =>
-  publicWebClient({ clientId: app.webClientId, name: `${app.displayName} (web)` }, protocolMappers, origins);
+  publicWebClient({ clientId: app.webClientId, name: `${app.displayName} (web)` }, [...protocolMappers, audienceMapper(app.clientId)], origins);
 
 /** Public PKCE Keycloak client of the portal, for the given browser origins. */
 export const portalClient = (protocolMappers, origins = portalOrigins()) =>
