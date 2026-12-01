@@ -9,6 +9,10 @@ All notable changes to Junctura Health are recorded here. The format follows
 
 ## Unreleased
 
+### Changed
+
+- **Suite manifest**: the five apps move to 0.2.1 (container images, storage kept on DX-OS) in `suite.json` and `docs/SUITE.md`.
+
 ### Added
 
 - **Level-3 suite acceptance** (`scripts/suite-acceptance.sh`, `scripts/suite-acceptance.mjs`, `docs/SUITE-ACCEPTANCE.md`): starts DX-OS in an isolated `jx-*` worktree, provisions the tenant group and operator accounts, builds the Workspace with the Health pack and the five apps on configurable loopback ports (5280–5285 by default), keeps generated env files under `.junctura/suite/<run>/` at mode 0600, runs the Clinic/Hospital/Pharmacy/Insurance/MyHealth API scenario — the patient grants Core consent before the capability calls — with explicit PASS/FAIL/SKIP reasons, recreates Clinic and MyHealth to re-read the data, and writes filtered evidence and a results page.

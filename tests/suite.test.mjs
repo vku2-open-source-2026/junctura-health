@@ -88,11 +88,11 @@ test("suite components are unique and pin the expected releases", () => {
     ["vku2-open-source-2026/junctura-dxos", { version: "0.3.0", role: "core" }],
     ["vku2-open-source-2026/junctura-workspace", { version: "0.1.0", role: "workspace" }],
     ["vku2-open-source-2026/junctura-health", { version: packageJson.version, role: "pack" }],
-    ["vku2-open-source-2026/junctura-clinic", { version: "0.2.0", role: "app" }],
-    ["vku2-open-source-2026/junctura-hospital", { version: "0.2.0", role: "app" }],
-    ["vku2-open-source-2026/junctura-pharmacy", { version: "0.2.0", role: "app" }],
-    ["vku2-open-source-2026/junctura-insurance", { version: "0.2.0", role: "app" }],
-    ["vku2-open-source-2026/junctura-myhealth", { version: "0.2.0", role: "app" }],
+    ["vku2-open-source-2026/junctura-clinic", { version: "0.2.1", role: "app" }],
+    ["vku2-open-source-2026/junctura-hospital", { version: "0.2.1", role: "app" }],
+    ["vku2-open-source-2026/junctura-pharmacy", { version: "0.2.1", role: "app" }],
+    ["vku2-open-source-2026/junctura-insurance", { version: "0.2.1", role: "app" }],
+    ["vku2-open-source-2026/junctura-myhealth", { version: "0.2.1", role: "app" }],
   ]);
 
   assert.deepEqual(new Set(repos), new Set(expected.keys()));
