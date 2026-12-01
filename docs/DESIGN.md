@@ -10,8 +10,8 @@ Tính năng từng app nằm ở [`APPS.md`](APPS.md); phân tích người dùn
 ## 1. Ranh giới ba tầng
 
 - **Tầng 1 (`junctura-dxos`)** không có nghiệp vụ y tế: định danh, đồng thuận, năng lực, vé gọi, bản ghi, lưu trữ, workflow, nhật ký, Console quản trị.
-- **Tầng 2 (repo này — `junctura-health`)** là không gian năng lực y tế dùng chung: hợp đồng năng lực, quy trình y tế BPMN (`workflows/`), thư viện giao diện `@junctura/health-ui`, dữ liệu mẫu, môi trường demo và Cổng Junctura Health (phần công khai và không gian làm việc H · Làm việc, P · Hồ sơ, D · Điều hành cho nhân viên cơ sở và Sở Y tế). Tầng 2 không giữ bệnh án và không phục vụ người bệnh.
-- **Tầng 3 (năm app Clinic, Hospital, MyHealth, Pharmacy, Insurance)** mới có người bệnh, đơn thuốc, chuyển tuyến. Mọi dữ liệu và màn hình y tế nằm ở đây. Các app không gọi nhau qua một trạm trung gian: mỗi app gọi thẳng Tầng 1 bằng định danh riêng; Tầng 1 kiểm consent, cấp vé dùng một lần và ghi audit cho mỗi lần gọi.
+- **Tầng 2 (`junctura-workspace`)** là ứng dụng dùng chung, trung lập ngành: đọc gói ngành đã cài để có loại hồ sơ, biểu mẫu, quy trình và nhãn; nhân viên các đơn vị xử lý hồ sơ liên thông, cơ quan điều phối theo dõi. Workspace không lưu dữ liệu riêng: bản ghi, tệp và quy trình nằm ở Tầng 1.
+- **Tầng 3 (repo này — gói Y tế `junctura-health`, cùng năm app Clinic, Hospital, MyHealth, Pharmacy, Insurance)** mang nghiệp vụ y tế: hợp đồng năng lực, gói ngành (pack, schemas, BPMN), thư viện `@junctura/health-ui`, dữ liệu mẫu, môi trường demo và màn hình y tế của từng app. Mỗi app lưu bản ghi nghiệp vụ của mình ở Tầng 1 qua `/v2/data` bằng `@junctura/server-client`; không SQLite, không ghi tệp dữ liệu, không volume dữ liệu. Các app không gọi nhau qua một trạm trung gian: mỗi app gọi thẳng Tầng 1 bằng định danh riêng; Tầng 1 kiểm consent, cấp vé dùng một lần và ghi audit cho mỗi lần gọi.
 - Giao diện y tế **không** được thêm vào Console. Console tự có thông tin khi các app đăng ký ứng dụng, năng lực và grant qua API của Junctura.
 
 ## 2. Người dùng và bối cảnh
@@ -23,6 +23,7 @@ Tính năng từng app nằm ở [`APPS.md`](APPS.md); phân tích người dùn
 | MyHealth | Người bệnh, người nhà, nhiều người lớn tuổi | Điện thoại là chính, ít quen công nghệ | Hiểu mình đã đồng ý điều gì, ai đã xem, thu hồi dễ | Chữ lớn, ngôn ngữ đời thường, hành động rõ, bố cục một cột trên điện thoại |
 | Pharmacy | Dược sĩ | Quầy thuốc, thao tác nhanh, đôi khi máy tính bảng | Biết đơn có hợp lệ, còn hạn, đã phát chưa, có dị ứng không | Kết quả xác minh nhìn một lần là hiểu, nút to, ít nhập liệu |
 | Insurance | Giám định viên | Máy tính, xử lý nhiều hồ sơ liên tiếp | Đối chiếu nhanh, ghi quyết định có lý do | Bảng dày thông tin, duyệt bằng bàn phím, chỉ nhận câu trả lời có/không |
+| Workspace (Tầng 2) | Nhân viên cơ sở, Sở Y tế | Máy tính để bàn | Xử lý hồ sơ liên thông, theo dõi hồ sơ đang chờ ở đâu | Nhãn và biểu mẫu lấy từ gói Y tế; không hiển thị nội dung bệnh án ngoài hồ sơ điều phối |
 | Console (Tầng 1) | Quản trị hệ thống | Máy tính | Quản lý ứng dụng, grant, kiểm toán | Đã có sẵn; là chuẩn thị giác cho các app trên |
 
 ## 3. Nguyên tắc

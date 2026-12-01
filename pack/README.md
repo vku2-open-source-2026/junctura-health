@@ -3,7 +3,7 @@
 
 # Gói Y tế cho Junctura Workspace
 
-Thư mục này là gói ngành thật của Junctura Health theo [đặc tả gói v1 của Junctura Workspace](https://github.com/vku2-open-source-2026/junctura-workspace/blob/main/docs/PACK_FORMAT.md): `pack.json` (kê khai nhóm, loại đơn vị, loại hồ sơ, quy trình, cách mở hồ sơ và bước xử lý), `units.json` (đơn vị mẫu) và `workflows/*.bpmn20.xml` (một quy trình một tệp, có luồng nối đầy đủ từ start đến end). Workspace đọc gói qua bộ đọc gói (`readPack`) và cài qua `pack:install`; nhóm vai trò trong gói trở thành nhóm Keycloak ở Directory.
+Thư mục này là gói ngành thật của **Junctura Health — gói Y tế ở Tầng 3**, cài vào **Junctura Workspace (Tầng 2)**, theo [đặc tả gói v1 của Junctura Workspace](https://github.com/vku2-open-source-2026/junctura-workspace/blob/main/docs/PACK_FORMAT.md): `pack.json` (kê khai nhóm, loại đơn vị, loại hồ sơ, quy trình, cách mở hồ sơ và bước xử lý), `units.json` (đơn vị mẫu) và `workflows/*.bpmn20.xml` (một quy trình một tệp, có luồng nối đầy đủ từ start đến end). Workspace đọc gói qua bộ đọc gói (`readPack`) và cài qua `pack:install`; nhóm vai trò trong gói trở thành nhóm Keycloak ở Directory.
 
 Toàn bộ dữ liệu là **tổng hợp**: "Sở Y tế Tỉnh X", "Bệnh viện X", "Trạm Y tế xã Y" không phải đơn vị thật.
 
@@ -11,7 +11,7 @@ Toàn bộ dữ liệu là **tổng hợp**: "Sở Y tế Tỉnh X", "Bệnh vi�
 
 ID quy trình trong gói là ổn định vĩnh viễn. Nơi một ID trùng với cấu hình Y tế đã có của repo này, hai bên mô tả cùng một nghiệp vụ và phải giữ aligned:
 
-| Quy trình của gói | Định nghĩa BPMN Tầng 2 sẵn có (`workflows/`) | Hợp đồng năng lực (`contracts/`) | Bản ghi lược đồ (`schemas/`) |
+| Quy trình của gói | Định nghĩa BPMN Y tế sẵn có (`workflows/`, Tầng 3) | Hợp đồng năng lực (`contracts/`) | Bản ghi lược đồ (`schemas/`) |
 | --- | --- | --- | --- |
 | `chuyentuyen` | `junctura_chuyen_tuyen` — `workflows/chuyen-tuyen.bpmn20.xml`, cùng chiều trạm y tế gửi — bệnh viện duyệt — hoàn tất | `referral-summary` | `clinic/clinic_referrals`, `hospital/hospital_admissions_v1` |
 | `thanhtoan` | *(mới — không trùng `junctura_xac_minh_chi_phi`, quy trình đó là bảo hiểm xác minh chi phí, không phải duyệt chi)* | `claim-verify` (cùng mảnh chi phí điều trị) | `hospital/hospital_costs_v1`, `insurance/insurance_claims` |

@@ -35,7 +35,8 @@ function Splash() {
 }
 
 /**
- * Root of Cổng Junctura Health, the GUI of Layer 2. Public pages explain the shared health
+ * Root of the retired Cổng Junctura Health (legacy Layer 2 GUI), kept for reference. Layer 2
+ * is now Junctura Workspace, which runs the Health pack. Public pages explain the shared health
  * space. The signed-in workspace, in the order of the brief, is H (#/lam-viec: today, notices,
  * directory), P (#/ho-so: cross-facility cases) and D (#/dieu-hanh: live figures for the health
  * department); it signs facility staff in with Junctura and works on Layer 1. Patients never sign in here:

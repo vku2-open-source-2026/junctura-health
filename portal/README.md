@@ -1,11 +1,13 @@
 <!-- SPDX-FileCopyrightText: 2026 Junctura Contributors -->
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 
-# Cổng Junctura Health (portal)
+# Cổng Junctura Health cũ (portal)
 
-Ứng dụng giao diện của **Tầng 2**, không gian y tế liên thông do Sở Y tế điều phối. Gồm hai phần:
+> **Trạng thái: đã ngừng.** Cổng này từng là giao diện của **Tầng 2**. Từ khi **Junctura Workspace** ra đời, vai trò Tầng 2 thuộc về `junctura-workspace` (ứng dụng dùng chung, trung lập ngành, chạy theo gói ngành); Cổng Junctura Health đã được thay bằng Junctura Workspace với gói Y tế tại [`../pack`](../pack/README.md). Mã trong thư mục này còn để tham chiếu lịch sử, không phải Tầng 2 hiện hành và không dùng cho triển khai mới.
 
-- **Phần công khai** (`#/`, `#/hop-dong`, `#/quy-trinh`, `#/co-so`): Tầng 2 là gì, hợp đồng dữ liệu, quy trình liên thông và các cơ sở tham gia. Dữ liệu lấy lúc build từ `contracts/`, `workflows/` và `demo/plan.mjs`, không gọi API.
+Mô tả bản cũ: ứng dụng giao diện điều phối hồ sơ liên thông giữa các cơ sở (tiền thân của Junctura Workspace). Gồm hai phần:
+
+- **Phần công khai** (`#/`, `#/hop-dong`, `#/quy-trinh`, `#/co-so`): mô hình ba tầng của bản cũ, hợp đồng dữ liệu, quy trình liên thông và các cơ sở tham gia. Dữ liệu lấy lúc build từ `contracts/`, `workflows/` và `demo/plan.mjs`, không gọi API.
 - **Không gian làm việc** (cần đăng nhập Junctura, OIDC + PKCE, client `health-portal-web`), theo thứ tự H → P → D của đề OLP:
   - **H · Con người số, Làm việc** (`#/lam-viec`): việc hôm nay của cơ sở, bảng tin của Sở Y tế, danh bạ liên thông (`/v1/directory`).
   - **P · Quy trình số, Hồ sơ** (`#/ho-so`): mở hồ sơ liên thông (chuyển tuyến, xác minh đơn thuốc, xác minh chi phí) kèm biểu mẫu điều phối (mức khẩn, cơ sở nhận, ghi chú), hoàn tất bước của cơ sở mình, trao đổi và tệp đính kèm. Chạy trên API workflow của Tầng 1; hồ sơ không chứa bệnh án.

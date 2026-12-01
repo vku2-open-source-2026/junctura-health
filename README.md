@@ -7,7 +7,7 @@
 
 # Junctura Health
 
-**Không gian y tế liên thông: luật chơi chung để trạm y tế, bệnh viện, nhà thuốc và bảo hiểm trao đổi dữ liệu (chỉ khi người bệnh đồng ý, chỉ phần cần thiết, mọi lần truy cập đều để lại dấu vết), và Cổng Junctura Health, nơi các cơ sở cùng làm việc, xử lý hồ sơ liên thông và Sở Y tế điều hành.**
+**Không gian y tế liên thông: luật chơi chung để trạm y tế, bệnh viện, nhà thuốc và bảo hiểm trao đổi dữ liệu (chỉ khi người bệnh đồng ý, chỉ phần cần thiết, mọi lần truy cập đều để lại dấu vết), và Junctura Workspace chạy gói Y tế, nơi các cơ sở cùng làm việc và Sở Y tế điều hành.**
 
 [![Checks](https://github.com/vku2-open-source-2026/junctura-health/actions/workflows/ci.yml/badge.svg)](https://github.com/vku2-open-source-2026/junctura-health/actions/workflows/ci.yml)
 [![npm](https://img.shields.io/npm/v/@junctura/health-contracts?label=health-contracts&color=176B80)](https://www.npmjs.com/package/@junctura/health-contracts)
@@ -24,18 +24,20 @@
 
 Một người bệnh khám ở trạm y tế xã rồi được chuyển lên bệnh viện. Bệnh viện hỏi lại tiền sử, dị ứng, tiêm chủng; giấy chuyển tuyến đi bằng tay; nhà thuốc không biết đơn có xung đột dị ứng hay không; bảo hiểm phải xin cả hồ sơ để kiểm tra một khoản chi. Dữ liệu nằm rải rác, hoặc bị chia sẻ nhiều hơn mức cần thiết.
 
-**Junctura Health** là **Tầng 2** trong mô hình ba tầng của Junctura: [Junctura DX-OS](https://github.com/vku2-open-source-2026/junctura-dxos) là **Tầng 1**, lõi trung lập giữ định danh, đồng thuận, vé gọi, bản ghi, lưu trữ, workflow, nhật ký và Console quản trị; Tầng 2 là **không gian y tế liên thông** do Sở Y tế điều phối: đặt luật chơi chung (hợp đồng năng lực, quy trình liên thông BPMN, thư viện giao diện, dữ liệu mẫu, môi trường demo) và chạy **Cổng Junctura Health**, nơi nhân viên các cơ sở mở và xử lý hồ sơ liên thông như chuyển tuyến, xác minh đơn thuốc, xác minh chi phí, còn Sở Y tế theo dõi hồ sơ đang chờ ở đâu. Tầng 2 không giữ bệnh án và không phục vụ người bệnh; **Tầng 3** là năm ứng dụng Clinic, Hospital, Pharmacy, Insurance, MyHealth. Mỗi bên giữ dữ liệu của mình và chỉ trả lời khi được hỏi, theo một **hợp đồng năng lực** định nghĩa trước dữ liệu vào, dữ liệu ra, bên được gọi và mục đích được phép. Các ứng dụng không gọi nhau qua một trạm trung gian: mỗi app gọi thẳng Tầng 1 bằng định danh riêng của mình; Tầng 1 kiểm tra đồng thuận, cấp vé dùng một lần và ghi audit cho mỗi lần gọi.
+**Junctura Health** là **gói ngành Y tế ở Tầng 3** trong mô hình ba tầng của Junctura. **Tầng 1** là [Junctura DX-OS](https://github.com/vku2-open-source-2026/junctura-dxos), lõi trung lập giữ định danh, đồng thuận, vé gọi, bản ghi, lưu trữ, workflow, nhật ký và Console quản trị. **Tầng 2** là [Junctura Workspace](https://github.com/vku2-open-source-2026/junctura-workspace), ứng dụng dùng chung trung lập ngành: nó đọc gói ngành đã cài để có loại hồ sơ, biểu mẫu và quy trình, rồi cho nhân viên các cơ sở xử lý hồ sơ liên thông như chuyển tuyến, xác minh đơn thuốc, xác minh chi phí, còn Sở Y tế theo dõi hồ sơ đang chờ ở đâu. **Tầng 3** là gói Y tế này (hợp đồng năng lực, pack, schemas, thư viện `@junctura/health-ui`, dữ liệu mẫu, môi trường demo) cùng năm ứng dụng Clinic, Hospital, Pharmacy, Insurance, MyHealth. Mỗi ứng dụng lưu bản ghi nghiệp vụ của mình ở Tầng 1 qua `/v2/data` bằng `@junctura/server-client` — không SQLite, không ghi tệp dữ liệu, không volume dữ liệu — và chỉ trả lời khi được hỏi, theo một **hợp đồng năng lực** định nghĩa trước dữ liệu vào, dữ liệu ra, bên được gọi và mục đích được phép. Các ứng dụng không gọi nhau qua một trạm trung gian: mỗi app gọi thẳng Tầng 1 bằng định danh riêng của mình; Tầng 1 kiểm tra đồng thuận, cấp vé dùng một lần và ghi audit cho mỗi lần gọi.
 
 ### Ai làm gì trong luồng này
 
-| Bối cảnh | Ứng dụng | Junctura Health giúp gì |
+| Bối cảnh | Ứng dụng | Thành phần Junctura giúp gì |
 | --- | --- | --- |
-| **Sở Y tế** | Cổng Junctura Health (Tầng 2) | Điều phối hồ sơ liên thông giữa các cơ sở, duyệt quyền dùng hợp đồng trong Console |
-| **Trạm y tế xã** | Clinic | Giữ hồ sơ ban đầu, tiêm chủng, lập phiếu chuyển tuyến; chỉ trả lời khi người bệnh đồng ý |
-| **Bệnh viện** | Hospital | Tiếp nhận chuyển tuyến với hồ sơ tóm tắt và cảnh báo dị ứng; truy cập cấp cứu có ghi lý do và hậu kiểm |
-| **Người bệnh** | MyHealth | Cấp và thu hồi đồng thuận, xem ai đã truy cập dữ liệu của mình |
-| **Nhà thuốc** | Pharmacy | Xác minh đơn thuốc và dị ứng trước khi phát |
-| **Bảo hiểm** | Insurance | Xác minh chi phí chỉ bằng câu trả lời có/không, không nhận hồ sơ |
+| **Sở Y tế** | Junctura Workspace (Tầng 2) với gói Y tế | Điều phối hồ sơ liên thông giữa các cơ sở, duyệt quyền dùng hợp đồng trong Console |
+| **Trạm y tế xã** | Clinic (Tầng 3) | Giữ hồ sơ ban đầu, tiêm chủng, lập phiếu chuyển tuyến; chỉ trả lời khi người bệnh đồng ý |
+| **Bệnh viện** | Hospital (Tầng 3) | Tiếp nhận chuyển tuyến với hồ sơ tóm tắt và cảnh báo dị ứng; truy cập cấp cứu có ghi lý do và hậu kiểm |
+| **Người bệnh** | MyHealth (Tầng 3) | Cấp và thu hồi đồng thuận, xem ai đã truy cập dữ liệu của mình |
+| **Nhà thuốc** | Pharmacy (Tầng 3) | Xác minh đơn thuốc và dị ứng trước khi phát |
+| **Bảo hiểm** | Insurance (Tầng 3) | Xác minh chi phí chỉ bằng câu trả lời có/không, không nhận hồ sơ |
+
+`portal/` trong repo là **Cổng Junctura Health cũ**, đã ngừng: vai trò Tầng 2 và chức năng điều phối đã chuyển sang **Junctura Workspace**. Mã còn lại chỉ để tham chiếu lịch sử, không phải ứng dụng đang chạy.
 
 ## Tính năng nổi bật
 
@@ -47,9 +49,10 @@ Một người bệnh khám ở trạm y tế xã rồi được chuyển lên b
 - **An toàn khi hiển thị:** danh sách dị ứng rỗng luôn hiện là "chưa ghi nhận", không bao giờ là "không dị ứng" (trường `allergyState`).
 
 **Trong repo này**
+- Gói ngành Y tế cài được vào Junctura Workspace tại [`pack/`](pack/README.md) (manifest, đơn vị mẫu, BPMN); [`schemas/`](schemas/README.md) khai báo lược đồ bản ghi cho `/v2/data` của Tầng 1.
 - Sáu hợp đồng năng lực, phát hành trên npm thành [`@junctura/health-contracts`](https://www.npmjs.com/package/@junctura/health-contracts).
 - Thư viện giao diện React dùng chung cho cả năm ứng dụng, phát hành thành [`@junctura/health-ui`](https://www.npmjs.com/package/@junctura/health-ui).
-- Quy trình y tế BPMN dùng chung trong [`workflows/`](workflows/README.md): chuyển tuyến, xác minh đơn thuốc, xác minh chi phí — Tầng 1 nạp và thực thi qua chính sách nghiêm của nó.
+- Quy trình y tế BPMN dùng chung trong [`workflows/`](workflows/README.md) và bản đóng gói trong `pack/workflows/`: chuyển tuyến, xác minh đơn thuốc, xác minh chi phí — Workspace cài gói và Tầng 1 thực thi qua chính sách nghiêm của nó.
 - Bộ sinh dữ liệu mẫu: 50 người bệnh giả lập ở Đà Nẵng, cùng seed luôn cho cùng kết quả.
 - Công cụ dựng môi trường demo: một lệnh tạo 55 tài khoản, đăng ký 5 ứng dụng, công bố 6 năng lực và cấp quyền.
 
@@ -57,30 +60,37 @@ Một người bệnh khám ở trạm y tế xã rồi được chuyển lên b
 
 ```mermaid
 flowchart TB
-  subgraph APPS["Ứng dụng Tầng 3"]
-    CL["Clinic<br/>trạm y tế"]
-    HO["Hospital<br/>bệnh viện"]
-    MH["MyHealth<br/>người bệnh"]
-    PH["Pharmacy<br/>nhà thuốc"]
-    IN["Insurance<br/>bảo hiểm"]
+  subgraph T3["Tầng 3 · nghiệp vụ Y tế"]
+    subgraph PACK["Gói Y tế · repo này (junctura-health)"]
+      CT["contracts<br/>hợp đồng năng lực"]
+      WF["pack · workflows<br/>nhãn, biểu mẫu, quy trình"]
+      UI["ui<br/>thư viện giao diện"]
+      SD["seed · demo<br/>dữ liệu mẫu, dựng demo"]
+      SC["schemas<br/>lược đồ bản ghi Tầng 1"]
+    end
+
+    subgraph APPS["Ứng dụng ngành"]
+      CL["Clinic<br/>trạm y tế"]
+      HO["Hospital<br/>bệnh viện"]
+      MH["MyHealth<br/>người bệnh"]
+      PH["Pharmacy<br/>nhà thuốc"]
+      IN["Insurance<br/>bảo hiểm"]
+    end
   end
 
-  subgraph SHARED["Tầng 2 · repo này: junctura-health"]
-    CT["contracts<br/>hợp đồng năng lực"]
-    WF["workflows<br/>quy trình y tế BPMN"]
-    UI["ui<br/>thư viện giao diện"]
-    SD["seed · demo<br/>dữ liệu mẫu, dựng demo"]
-  end
-
-  J["Junctura DX-OS · Tầng 1<br/>định danh · đồng thuận · vé gọi dùng một lần · nhật ký chuỗi băm"]
+  WS["Tầng 2 · Junctura Workspace<br/>ứng dụng dùng chung, trung lập ngành<br/>chạy theo gói ngành"]
+  J["Junctura DX-OS · Tầng 1<br/>định danh · đồng thuận · vé gọi dùng một lần · nhật ký chuỗi băm · kho bản ghi /v2/data"]
 
   CL & HO & MH & PH & IN --> J
-  CT -. định nghĩa .-> J
+  WS --> J
+  CT -. định nghĩa .-> APPS
+  WF -. cài gói .-> WS
+  SC -. đăng ký .-> J
   UI -. dùng chung .-> APPS
   SD -. nạp dữ liệu .-> APPS
 ```
 
-Các ứng dụng (Tầng 3) không gọi thẳng nhau và không đọc cơ sở dữ liệu của nhau; cũng không có một trạm trung gian chung nào đứng giữa chúng. Mỗi app gọi thẳng Tầng 1 bằng định danh riêng của mình: Tầng 1 kiểm tra đồng thuận, cấp vé dùng một lần và ghi audit; bên cung cấp đổi vé, kiểm tra mục đích và người bệnh, rồi mới trả dữ liệu.
+Các ứng dụng (Tầng 3) lưu bản ghi nghiệp vụ của mình ở Tầng 1 qua `/v2/data` bằng `@junctura/server-client`; chúng không lưu cục bộ, không gọi thẳng nhau và không đọc cơ sở dữ liệu của nhau. Không có một trạm trung gian chung nào đứng giữa chúng: mỗi app gọi thẳng Tầng 1 bằng định danh riêng của mình, Tầng 1 kiểm tra đồng thuận, cấp vé dùng một lần và ghi audit; bên cung cấp đổi vé, kiểm tra mục đích và người bệnh, rồi mới trả dữ liệu. Junctura Workspace (Tầng 2) không giữ dữ liệu riêng: nó đọc gói ngành đã cài, gọi Tầng 1 thay mặt người dùng và hiển thị hồ sơ liên thông.
 
 ### Một lần chia sẻ dữ liệu diễn ra thế nào
 
@@ -105,9 +115,10 @@ sequenceDiagram
 
 | Repo | Vai trò |
 | --- | --- |
-| [junctura-dxos](https://github.com/vku2-open-source-2026/junctura-dxos) | Tầng 1: định danh, đồng thuận, vé gọi, nhật ký chuỗi băm, Console quản trị |
-| **junctura-health** (repo này) | Tầng 2: hợp đồng năng lực, quy trình y tế BPMN, thư viện giao diện, dữ liệu mẫu, môi trường demo |
-| `portal/` của repo này | Tầng 2 — Cổng Junctura Health: phần công khai (hợp đồng, quy trình, cơ sở tham gia) và không gian làm việc theo H-P-D-I của đề (H · Làm việc, P · Hồ sơ, D · Điều hành; I làm sau) cho nhân viên cơ sở và Sở Y tế, đăng nhập bằng Junctura, có backend riêng lưu bảng tin, ghi chú và tệp qua Tầng 1 |
+| [junctura-dxos](https://github.com/vku2-open-source-2026/junctura-dxos) | Tầng 1: định danh, đồng thuận, vé gọi, bản ghi `/v2/data`, nhật ký chuỗi băm, Console quản trị |
+| [junctura-workspace](https://github.com/vku2-open-source-2026/junctura-workspace) | Tầng 2: ứng dụng dùng chung, trung lập ngành, chạy theo gói ngành; không lưu dữ liệu riêng |
+| **junctura-health** (repo này) | Tầng 3 — gói ngành Y tế: `pack/`, `schemas/`, hợp đồng năng lực, `@junctura/health-ui`, dữ liệu mẫu, môi trường demo |
+| `portal/` của repo này | **Đã ngừng** — Cổng Junctura Health cũ (từng là giao diện Tầng 2), đã được thay bằng Junctura Workspace; mã còn trong repo để tham chiếu, không phải Tầng 2 hiện hành |
 | [junctura-clinic](https://github.com/vku2-open-source-2026/junctura-clinic) | Tầng 3 — Trạm y tế xã: hồ sơ, hàng chờ khám, tiêm chủng, chuyển tuyến |
 | [junctura-hospital](https://github.com/vku2-open-source-2026/junctura-hospital) | Tầng 3 — Bệnh viện: tiếp nhận chuyển tuyến, cảnh báo dị ứng, truy cập cấp cứu |
 | [junctura-myhealth](https://github.com/vku2-open-source-2026/junctura-myhealth) | Tầng 3 — Sổ sức khỏe: cấp và thu hồi đồng thuận, xem ai đã truy cập |
@@ -203,9 +214,11 @@ Thư viện bên thứ ba được khai trong `package.json` và `package-lock.j
 
 ```text
 contracts/   hợp đồng năng lực (npm: @junctura/health-contracts)
-workflows/   quy trình y tế BPMN (chuyển tuyến, xác minh đơn thuốc, xác minh chi phí)
+pack/        gói ngành Y tế cho Junctura Workspace (manifest, đơn vị mẫu, BPMN)
+schemas/     lược đồ collection cho bản ghi ở Tầng 1 (/v2/data)
+workflows/   quy trình y tế BPMN dùng chung (bản đóng gói trong pack/workflows/)
 ui/          thư viện giao diện (npm: @junctura/health-ui)
-portal/      Cổng Junctura Health, GUI của Tầng 2 (xem portal/README.md)
+portal/      Cổng Junctura Health cũ, đã ngừng; đã được thay bằng Junctura Workspace (xem portal/README.md)
 seed/        bộ sinh dữ liệu mẫu giả lập, xác định theo seed
 demo/        dựng môi trường demo trên Junctura DX-OS
 docs/        thiết kế, UX, tính năng từng ứng dụng, hướng dẫn dựng app mới
