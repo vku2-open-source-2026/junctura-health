@@ -78,6 +78,16 @@ describe("CommandSearch", () => {
     await userEvent.type(screen.getByRole("combobox"), "zz");
     expect(await screen.findByText("Không tìm thấy kết quả")).toBeTruthy();
   });
+  it("ignores a slow response after clearing input below 2 characters", async () => {
+    let release: (value: { id: string; title: string }[]) => void = () => {};
+    const slow = new Promise<{ id: string; title: string }[]>(resolve => { release = resolve; });
+    render(<CommandSearch open onClose={() => {}} onSearch={() => slow} onSelect={() => {}} />);
+    await userEvent.type(screen.getByRole("combobox"), "ab");
+    await userEvent.keyboard("{Backspace}");
+    release([{ id: "old", title: "Kết quả trễ" }]);
+    await Promise.resolve();
+    expect(screen.queryByText("Kết quả trễ")).toBeNull();
+  });
 });
 
 describe("Popover", () => {
@@ -113,6 +123,10 @@ describe("QueueList", () => {
     render(<QueueList label="Hàng" items={[]} empty="Chưa có ai chờ." />);
     expect(screen.getByText("Chưa có ai chờ.")).toBeTruthy();
   });
+  it("omits empty subtitle paragraph when meta and note are absent", () => {
+    const { container } = render(<QueueList label="Hàng" items={[{ id: "1", ticket: "A01", name: "Nguyễn A" }]} />);
+    expect(Array.from(container.querySelectorAll("p")).some(p => p.textContent === "")).toBe(false);
+  });
 });
 
 describe("ActionList and SegmentedControl", () => {
@@ -124,10 +138,18 @@ describe("ActionList and SegmentedControl", () => {
   });
   it("selects exactly one option", async () => {
     const onChange = vi.fn();
-    render(<SegmentedControl label="Lọc" value="a" onChange={onChange} options={[{ value: "a", label: "Tất cả" }, { value: "b", label: "Dị ứng" }]} />);
-    expect(screen.getByRole("radio", { name: "Tất cả" }).getAttribute("aria-checked")).toBe("true");
+    render(<SegmentedControl label="Lọc" value="a" onChange={onChange} options={[{ value: "a", label: "Tất cả" }, { value: "b", label: "Dị ứng" }, { value: "c", label: "Khẩn" }]} />);
+    const first = screen.getByRole("radio", { name: "Tất cả" });
+    expect(first.getAttribute("aria-checked")).toBe("true");
+    expect(first.getAttribute("tabindex")).toBe("0");
+    expect(screen.getByRole("radio", { name: "Dị ứng" }).getAttribute("tabindex")).toBe("-1");
+    first.focus();
+    await userEvent.keyboard("{ArrowRight}");
+    expect(onChange).toHaveBeenLastCalledWith("b");
+    await userEvent.keyboard("{End}");
+    expect(onChange).toHaveBeenLastCalledWith("c");
     await userEvent.click(screen.getByRole("radio", { name: "Dị ứng" }));
-    expect(onChange).toHaveBeenCalledWith("b");
+    expect(onChange).toHaveBeenLastCalledWith("b");
   });
 });
 

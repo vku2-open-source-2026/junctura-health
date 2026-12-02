@@ -47,12 +47,13 @@ export const minutesWaiting = (since: string | undefined, now: Date = new Date()
 
 /** People in line as action rows, not a table: ticket, who, why they matter, how long, one button. */
 export function QueueList({ items, label, onCall, onOpen, callLabel = "Gọi vào", openLabel = "Mở hồ sơ", warnAfter = 30, now, empty, compact = false }: QueueListProps) {
-  if (items.length === 0) return <p className="rounded-lg border border-dashed border-line px-4 py-6 text-center text-sm text-muted">{empty ?? "Không có ai trong hàng."}</p>;
+  if (items.length === 0) return <p className="rounded-xl border border-dashed border-line px-4 py-6 text-center text-sm text-muted">{empty ?? "Không có ai trong hàng."}</p>;
   return (
-    <ul aria-label={label} className="divide-y divide-line rounded-lg border border-line bg-surface">
+    <ul aria-label={label} className="divide-y divide-line rounded-xl border border-line bg-surface">
       {items.map(item => {
         const waited = minutesWaiting(item.since, now);
         const slow = waited !== null && waited >= warnAfter;
+        const subtitle = [item.meta, item.note].filter(Boolean).join(" · ");
         return (
           <li key={item.id} className={cn("px-4 py-3", compact ? "space-y-1.5" : "flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-4")}>
             <div className={cn("flex min-w-0 items-center gap-3", !compact && "flex-1")}>
@@ -63,7 +64,7 @@ export function QueueList({ items, label, onCall, onOpen, callLabel = "Gọi và
                   {item.priority && <Badge tone={PRIORITY[item.priority].tone}>{PRIORITY[item.priority].label}</Badge>}
                   {item.flags}
                 </p>
-                <p className="text-sm text-muted">{[item.meta, item.note].filter(Boolean).join(" · ")}</p>
+                {subtitle && <p className="text-sm text-muted">{subtitle}</p>}
               </div>
             </div>
             {waited !== null && (
@@ -93,13 +94,13 @@ export function ActionList({ items, label, empty = "Không có việc tồn đ�
   return (
     <ul aria-label={label} className="space-y-2">
       {items.map(item => (
-        <li key={item.id} className="flex items-stretch gap-3 rounded-lg border border-line bg-surface">
-          <span aria-hidden className={cn("w-1 shrink-0 rounded-l-lg", BAR[item.tone])} />
+        <li key={item.id} className="flex items-stretch gap-3 rounded-xl border border-line bg-surface">
+          <span aria-hidden className={cn("w-1 shrink-0 rounded-l-xl", BAR[item.tone])} />
           <div className="min-w-0 flex-1 py-2">
             <p className="font-medium text-ink">{item.title}</p>
             {item.detail && <p className="text-sm text-muted">{item.detail}</p>}
           </div>
-          {item.actionLabel && <button type="button" onClick={item.onAction} className="self-center px-3 text-sm font-medium text-brand underline underline-offset-2">{item.actionLabel}</button>}
+          {item.actionLabel && <button type="button" onClick={item.onAction} className="min-h-9 shrink-0 cursor-pointer self-center px-3 text-sm font-medium text-brand underline underline-offset-2 transition-colors hover:text-brand-hover">{item.actionLabel}</button>}
         </li>
       ))}
     </ul>
