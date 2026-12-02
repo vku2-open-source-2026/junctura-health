@@ -126,6 +126,8 @@ test("web clients gain the subdomain origin of --domain", () => {
   assert.deepEqual(client.redirectUris, ["http://localhost:5181/*", "http://127.0.0.1:5181/*", "https://clinic.junctura.studio/*"]);
   assert.equal(client.attributes["post.logout.redirect.uris"], "http://localhost:5181/*##http://127.0.0.1:5181/*##https://clinic.junctura.studio/*");
   assert.deepEqual(webClient(clinic, []).webOrigins, ["http://localhost:5181", "http://127.0.0.1:5181"], "local only without a domain");
+  assert.equal(client.baseUrl, "https://clinic.junctura.studio/", "Keycloak links back to the public origin");
+  assert.equal(webClient(clinic, []).baseUrl, "http://127.0.0.1:5181/");
 });
 
 test("merging a web client only adds what is missing and keeps everything else", () => {
@@ -142,6 +144,8 @@ test("merging a web client only adds what is missing and keeps everything else",
   assert.equal(merged.attributes["post.logout.redirect.uris"],
     "http://localhost:5181/*##https://old.example.org/*##http://127.0.0.1:5181/*##https://clinic.junctura.studio/*");
   assert.equal(merged.attributes.other, "x");
+  assert.equal(merged.baseUrl, "https://clinic.junctura.studio/", "a missing base URL is added");
+  assert.equal(mergeWebClient({ ...merged, baseUrl: "https://kept.example.org/" }, desired), null, "an existing base URL is kept");
   assert.equal(merged.id, "c1");
   assert.deepEqual(merged.protocolMappers, [{ name: "kept" }], "mappers of an existing client are left alone");
   assert.equal(mergeWebClient(merged, desired), null, "nothing missing the second time");
