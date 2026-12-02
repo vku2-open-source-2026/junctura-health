@@ -104,6 +104,8 @@ function publicWebClient({ clientId, name }, protocolMappers, origins) {
   const bases = origins.map(origin => origin.replace(/\/+$/, ""));
   return {
     clientId, name, enabled: true, protocol: "openid-connect", publicClient: true,
+    // The public origin when there is one: Keycloak links back to it from its error page.
+    baseUrl: `${bases.at(-1)}/`,
     standardFlowEnabled: true, directAccessGrantsEnabled: false, redirectUris: bases.map(base => `${base}/*`), webOrigins: bases,
     attributes: { "pkce.code.challenge.method": "S256", [LOGOUT_URIS]: bases.map(base => `${base}/*`).join("##") },
     protocolMappers,
@@ -197,8 +199,10 @@ export function mergeWebClient(existing, desired) {
   const redirectUris = union(existing.redirectUris, desired.redirectUris);
   const webOrigins = union(existing.webOrigins, desired.webOrigins);
   const logoutUris = union(logout(existing), logout(desired));
+  const baseUrl = existing.baseUrl || desired.baseUrl;
+  if (baseUrl !== existing.baseUrl) changed = true;
   if (!changed) return null;
-  return { ...existing, redirectUris, webOrigins, attributes: { ...existing.attributes, [LOGOUT_URIS]: logoutUris.join("##") } };
+  return { ...existing, ...(baseUrl ? { baseUrl } : {}), redirectUris, webOrigins, attributes: { ...existing.attributes, [LOGOUT_URIS]: logoutUris.join("##") } };
 }
 
 // "BS. Phạm Minh Quang" -> first name "Quang", last name "BS. Phạm Minh" (Vietnamese order).
