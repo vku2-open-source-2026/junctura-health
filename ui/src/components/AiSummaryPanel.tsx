@@ -28,12 +28,14 @@ export function AiSummaryPanel({ enabled, kind = "ai", summary, sourceHref, sour
         <p className="text-sm text-muted">Tóm tắt AI đang tắt tại đơn vị này. Quản trị viên có thể bật trong phần cài đặt.</p>
       ) : (
         <div className="space-y-3">
-          {summary ? <div className="text-ink">{summary}</div> : <p className="text-sm text-muted">Chưa có bản tóm tắt.</p>}
+          {summary ? <div className="whitespace-pre-line text-ink">{summary}</div> : <p className="text-sm text-muted">Chưa có bản tóm tắt.</p>}
           {kind === "ai" && summary && <p className="text-sm font-medium text-warn">{AI_LABEL}</p>}
-          <div className="flex flex-wrap items-center gap-3">
-            {onGenerate && <Button variant="secondary" loading={loading} onClick={onGenerate}>{summary ? "Tạo lại bản tóm tắt" : "Tạo bản tóm tắt"}</Button>}
-            {sourceHref && <a className="text-sm font-medium text-brand underline underline-offset-2" href={sourceHref}>{sourceLabel}</a>}
-          </div>
+          {(onGenerate || sourceHref) && (
+            <div className="flex flex-wrap items-center gap-3">
+              {onGenerate && <Button variant="secondary" loading={loading} onClick={onGenerate}>{summary ? "Tạo lại bản tóm tắt" : "Tạo bản tóm tắt"}</Button>}
+              {sourceHref && <a className="text-sm font-medium text-brand underline underline-offset-2" href={sourceHref}>{sourceLabel}</a>}
+            </div>
+          )}
         </div>
       )}
     </Card>

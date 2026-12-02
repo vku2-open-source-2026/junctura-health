@@ -23,7 +23,7 @@ export function HealthFrame({ product, nav, current, onNavigate, patient, user, 
   return (
     <AppShell product={product} nav={nav} current={current} onNavigate={onNavigate} user={user}>
       {patient && <PatientBanner {...patient} />}
-      <main>{children}</main>
+      <div>{children}</div>
     </AppShell>
   );
 }
