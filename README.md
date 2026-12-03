@@ -225,7 +225,6 @@ portal/      Cổng Junctura Health cũ, đã ngừng; đã được thay bằng
 seed/        bộ sinh dữ liệu mẫu giả lập, xác định theo seed
 demo/        dựng môi trường demo trên Junctura DX-OS
 docs/        thiết kế, UX, tính năng từng ứng dụng, hướng dẫn dựng app mới
-skills/      skill thiết kế giao diện cho người và Claude Code
 tests/       kiểm thử hợp đồng, dữ liệu mẫu, demo
 scripts/     kiểm tra cú pháp và tuân thủ REUSE
 ```

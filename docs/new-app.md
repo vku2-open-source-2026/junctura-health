@@ -134,7 +134,6 @@ const result = await junctura.waitForExecution(execution.executionId);
 
 - Dùng `@junctura/health-ui` cho khung ứng dụng, thanh người bệnh, cảnh báo dị ứng, bảng, form, hộp thoại. Đọc [`docs/DESIGN.md`](DESIGN.md) (quy tắc an toàn hiển thị) và [`docs/UX.md`](UX.md); tính năng từng app ở [`docs/APPS.md`](APPS.md).
 - Xem thử mọi thành phần: `npm run ui:preview` trong repo này. Màn hình thật tham khảo ở `junctura-clinic/web/src`.
-- Skill [`junctura-health-design`](../skills/junctura-health-design/SKILL.md) giúp Claude Code làm đúng chuẩn.
 - Dữ liệu y tế: danh sách dị ứng rỗng hiển thị "chưa ghi nhận dị ứng", **không bao giờ** là "không dị ứng".
 
 ## 8. Kiểm thử và tài liệu
