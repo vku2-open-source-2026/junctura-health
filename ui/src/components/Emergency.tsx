@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Junctura Contributors
 // SPDX-License-Identifier: Apache-2.0
 import { Siren } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Button } from "./Button";
 import { Dialog } from "./Dialog";
 import { TextAreaField } from "./Fields";
@@ -25,6 +25,7 @@ export function EmergencyDialog({ open, patientLabel, onConfirm, onCancel }: { o
   const [reason, setReason] = useState("");
   const [error, setError] = useState<string>();
   const reset = () => { setStep(1); setReason(""); setError(undefined); };
+  useEffect(() => { if (!open) reset(); }, [open]);
   const cancel = () => { reset(); onCancel(); };
   const next = () => {
     if (reason.trim().length < MIN_REASON) return setError(`Nhập lý do ít nhất ${MIN_REASON} ký tự.`);

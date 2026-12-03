@@ -44,9 +44,9 @@ const initials = (name: string) => name.split(/\s+/).filter(Boolean).slice(-2).m
 function NavButton({ item, active, collapsed, onClick }: { item: NavItem; active: boolean; collapsed: boolean; onClick: () => void }) {
   return (
     <button type="button" aria-current={active ? "page" : undefined} onClick={onClick} title={collapsed ? item.label : undefined}
-      className={cn("relative flex min-h-10 w-full items-center gap-3 rounded-lg px-3 text-left text-sm font-medium", collapsed && "justify-center px-0",
-        active ? "bg-brand-soft font-semibold text-brand before:absolute before:inset-y-1.5 before:left-0 before:w-0.5 before:rounded-full before:bg-brand before:content-['']" : "text-ink-2 hover:bg-brand-soft/60")}>
-      {item.icon && <span aria-hidden className="shrink-0">{item.icon}</span>}
+      className={cn("relative flex min-h-9 w-full cursor-pointer items-center gap-3 rounded-lg px-3 text-left text-sm font-medium transition-colors duration-150", collapsed && "justify-center px-0",
+        active ? "bg-brand-soft font-semibold text-brand before:absolute before:inset-y-1.5 before:left-0 before:w-0.5 before:rounded-full before:bg-brand before:content-['']" : "text-ink-2 hover:bg-surface-2 hover:text-ink")}>
+      {item.icon && <span aria-hidden className={cn("shrink-0", active ? "text-brand" : "text-muted")}>{item.icon}</span>}
       <span className={cn("min-w-0 flex-1 truncate", collapsed && "sr-only")}>{item.label}</span>
       {item.count !== undefined && item.count > 0 && <span className={cn("rounded-full bg-surface-2 px-1.5 text-xs tabular-nums", collapsed && "sr-only")}>{item.count}</span>}
     </button>
@@ -68,14 +68,14 @@ function StationSwitcher({ unit, collapsed }: { unit: NonNullable<AppShellProps[
   if (stations.length <= 1) return <div className="flex items-center gap-2.5 rounded-lg px-2 py-1.5">{body}</div>;
   return (
     <Popover label="Chọn trạm làm việc" triggerLabel={`Trạm đang làm việc: ${current?.name}. Đổi trạm`} panelClassName="w-64"
-      triggerClassName="flex w-full items-center gap-2.5 rounded-lg border border-line bg-surface px-2 py-1.5 hover:bg-surface-2"
+      triggerClassName="flex w-full cursor-pointer items-center gap-2.5 rounded-lg border border-line bg-surface px-2 py-1.5 transition-colors hover:bg-surface-2"
       trigger={<>{body}<ChevronsUpDown aria-hidden className={cn("size-4 shrink-0 text-muted", collapsed && "hidden")} /></>}>
       {close => (
         <ul className="space-y-0.5">
           {stations.map(station => (
             <li key={station.id}>
               <button type="button" aria-current={station.id === current?.id ? "true" : undefined} onClick={() => { unit.onStationChange?.(station.id); close(); }}
-                className={cn("w-full rounded-lg px-3 py-2 text-left text-sm hover:bg-surface-2", station.id === current?.id && "bg-brand-soft")}>
+                className={cn("w-full cursor-pointer rounded-lg px-3 py-2 text-left text-sm transition-colors hover:bg-surface-2", station.id === current?.id && "bg-brand-soft")}>
                 <span className="block font-medium text-ink">{station.name}</span>
                 {station.detail && <span className="block text-xs text-muted">{station.detail}</span>}
               </button>
@@ -90,9 +90,9 @@ function StationSwitcher({ unit, collapsed }: { unit: NonNullable<AppShellProps[
 function UserMenu({ user, onSignOut, collapsed, side }: { user: NonNullable<AppShellProps["user"]>; onSignOut?: () => void; collapsed?: boolean; side: "top" | "bottom" }) {
   return (
     <Popover label="Tài khoản và hiển thị" side={side} align={side === "top" ? "start" : "end"} panelClassName="w-72" triggerLabel={`Tài khoản ${user.name}`}
-      triggerClassName="flex w-full items-center gap-2.5 rounded-lg px-2 py-1.5 text-left hover:bg-surface-2"
+      triggerClassName="flex w-full cursor-pointer items-center gap-2.5 rounded-lg px-2 py-1.5 text-left transition-colors hover:bg-surface-2"
       trigger={<>
-        <span aria-hidden className="grid size-8 shrink-0 place-items-center rounded-full bg-surface-2 text-xs font-semibold text-ink-2">{initials(user.name)}</span>
+        <span aria-hidden className="grid size-8 shrink-0 place-items-center rounded-full bg-brand-soft text-xs font-semibold text-brand">{initials(user.name)}</span>
         <span className={cn("min-w-0 flex-1", collapsed && "sr-only")}>
           <span className="block truncate text-sm font-medium text-ink">{user.name}</span>
           <span className="block truncate text-xs text-muted">{[user.role, user.unit].filter(Boolean).join(" · ")}</span>
@@ -113,13 +113,13 @@ function UserMenu({ user, onSignOut, collapsed, side }: { user: NonNullable<AppS
 function Notifications({ items }: { items: ShellNotification[] }) {
   return (
     <Popover label="Thông báo" align="end" panelClassName="w-80" triggerLabel={`Thông báo, ${items.length} mục`}
-      triggerClassName="relative grid size-9 place-items-center rounded-full border border-line bg-surface hover:border-brand"
+      triggerClassName="relative grid size-9 cursor-pointer place-items-center rounded-full border border-line bg-surface transition-colors hover:border-brand"
       trigger={<><Bell aria-hidden className="size-4" />{items.length > 0 && <span aria-hidden className="absolute -right-1 -top-1 grid min-w-4 place-items-center rounded-full bg-danger px-1 text-[10px] font-semibold text-on-danger">{items.length}</span>}</>}>
       {close => items.length === 0 ? <p className="p-3 text-sm text-muted">Không có thông báo mới.</p> : (
         <ul className="max-h-80 divide-y divide-line overflow-y-auto">
           {items.map(item => (
             <li key={item.id}>
-              <button type="button" onClick={() => { item.onClick?.(); close(); }} className="w-full px-3 py-2 text-left hover:bg-surface-2">
+              <button type="button" onClick={() => { item.onClick?.(); close(); }} className="w-full cursor-pointer px-3 py-2 text-left transition-colors hover:bg-surface-2">
                 <span className="flex items-center gap-2 text-sm font-medium text-ink">{item.tone && item.tone !== "neutral" && <Badge tone={item.tone}>{item.tone === "danger" ? "Quan trọng" : "Lưu ý"}</Badge>}{item.title}</span>
                 {item.detail && <span className="block text-sm text-muted">{item.detail}</span>}
                 {item.time && <span className="block text-xs text-muted">{item.time}</span>}
@@ -161,22 +161,21 @@ export function AppShell({ product, nav, current, onNavigate, unit, user, onSign
   const section = groups.find(group => group.items.some(item => item.id === current));
   const currentItem = flat.find(item => item.id === current);
   const trail = [section?.label, currentItem?.label, ...(breadcrumbs ?? [])].filter((part, index, all): part is string => Boolean(part) && part !== all[index - 1]);
-  const pill = "inline-flex h-9 items-center gap-2 whitespace-nowrap rounded-full border border-line bg-surface px-3 text-sm text-ink hover:border-brand";
+  const pill = "inline-flex h-9 cursor-pointer items-center gap-2 whitespace-nowrap rounded-full border border-line bg-surface px-3 text-sm text-ink transition-colors hover:border-brand";
 
   return (
     <div className="min-h-dvh bg-app text-ink" style={{ "--jh-topbar": "3.5rem" } as React.CSSProperties}>
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded-lg focus:bg-brand focus:px-3 focus:py-2 focus:text-on-brand">Bỏ qua điều hướng</a>
-      {banner}
-      <div className="hidden md:block">
-        <aside aria-label="Điều hướng" className={cn("fixed inset-y-3 left-3 z-40 flex select-none flex-col rounded-lg border border-line bg-surface shadow-pop transition-[width] duration-300", collapsed ? "w-[4.5rem]" : "w-64")}>
-          <div className={cn("flex items-center border-b border-line p-3", collapsed ? "justify-center" : "justify-between")}>
+      <div className="hidden md:block print:hidden">
+        <aside aria-label="Điều hướng" className={cn("fixed inset-y-3 left-3 z-40 flex select-none flex-col rounded-xl border border-line bg-surface shadow-card transition-[width] duration-200", collapsed ? "w-[4.5rem]" : "w-64")}>
+          <div className={cn("flex items-center border-b border-line px-3 py-3", collapsed ? "justify-center" : "justify-between")}>
             <JuncturaMark product={product} size={30} showText={!collapsed} />
           </div>
-          <nav aria-label="Chức năng chính" className="flex-1 space-y-4 overflow-y-auto p-2">
-            {unit && <StationSwitcher unit={unit} collapsed={collapsed} />}
+          {unit && <div className="border-b border-line p-2"><StationSwitcher unit={unit} collapsed={collapsed} /></div>}
+          <nav aria-label="Chức năng chính" className="flex-1 space-y-3 overflow-y-auto px-2 py-2.5">
             {groups.map((group, index) => (
               <div key={group.label ?? index} className="space-y-0.5">
-                {group.label && !collapsed && <p className="px-3 pb-1 pt-1 text-xs font-semibold uppercase tracking-wider text-muted">{group.label}</p>}
+                {group.label && !collapsed && <p className="px-3 pb-1 pt-1.5 text-[11px] font-semibold uppercase tracking-wider text-muted">{group.label}</p>}
                 {group.items.map(item => <NavButton key={item.id} item={item} active={item.id === current} collapsed={collapsed} onClick={() => onNavigate(item.id)} />)}
               </div>
             ))}
@@ -184,7 +183,7 @@ export function AppShell({ product, nav, current, onNavigate, unit, user, onSign
           <div className="space-y-1 border-t border-line p-2">
             {user && <UserMenu user={user} onSignOut={onSignOut} collapsed={collapsed} side="top" />}
             <button type="button" onClick={() => setCollapsed(value => !value)} aria-pressed={collapsed} title={collapsed ? "Mở rộng thanh bên" : "Thu gọn thanh bên"}
-              className="flex min-h-9 w-full items-center gap-3 rounded-lg px-3 text-sm text-muted hover:bg-surface-2">
+              className="flex min-h-9 w-full cursor-pointer items-center gap-3 rounded-lg px-3 text-sm text-muted transition-colors hover:bg-surface-2 hover:text-ink">
               {collapsed ? <PanelLeftOpen aria-hidden className="mx-auto size-4" /> : <><PanelLeftClose aria-hidden className="size-4" /><span>Thu gọn</span></>}
               <span className="sr-only">{collapsed ? "Mở rộng thanh bên" : "Thu gọn thanh bên"}</span>
             </button>
@@ -192,8 +191,10 @@ export function AppShell({ product, nav, current, onNavigate, unit, user, onSign
         </aside>
       </div>
 
-      <div className={cn("min-w-0 transition-[padding] duration-300", collapsed ? "md:pl-[5.5rem]" : "md:pl-[17.5rem]")}>
-        <header className="sticky top-0 z-30 flex h-14 items-center gap-3 bg-app/90 px-4 backdrop-blur-sm md:px-8">
+      <div className={cn("min-w-0 transition-[padding] duration-200 print:pl-0", collapsed ? "md:pl-[5.5rem]" : "md:pl-[17.5rem]")}>
+        <div className="sticky top-0 z-30">
+          {banner}
+          <header className="flex h-14 items-center gap-3 border-b border-line/70 bg-app/90 px-4 backdrop-blur-sm md:px-8 print:hidden">
           <span className="md:hidden"><JuncturaMark size={28} showText={false} product={product} /></span>
           <nav aria-label="Vị trí hiện tại" className="hidden min-w-0 flex-1 items-center gap-1.5 overflow-hidden text-sm text-muted md:flex">
             <span className="truncate">{product}</span>
@@ -217,19 +218,20 @@ export function AppShell({ product, nav, current, onNavigate, unit, user, onSign
             <div className="hidden md:block"><ThemeToggle /></div>
             {user && <div className="md:hidden"><UserMenu user={user} onSignOut={onSignOut} collapsed side="bottom" /></div>}
           </div>
-        </header>
-        <main id="main" tabIndex={-1} className="mx-auto w-full max-w-7xl px-4 pb-24 pt-3 md:px-8 md:pb-10 md:pt-4">{children}</main>
+          </header>
+        </div>
+        <main id="main" tabIndex={-1} className="mx-auto w-full max-w-7xl px-4 pb-24 pt-3 md:px-8 md:pb-10 md:pt-4 print:pb-0">{children}</main>
       </div>
 
-      <nav aria-label="Chức năng chính (điện thoại)" className="fixed inset-x-0 bottom-0 z-30 flex border-t border-line bg-surface md:hidden">
+      <nav aria-label="Chức năng chính (điện thoại)" className="fixed inset-x-0 bottom-0 z-30 flex border-t border-line bg-surface md:hidden print:hidden">
         {mobile.map(item => (
           <button key={item.id} type="button" aria-current={item.id === current ? "page" : undefined} onClick={() => go(item.id)}
-            className={cn("flex min-h-14 flex-1 flex-col items-center justify-center gap-0.5 px-1 text-xs font-medium", item.id === current ? "text-brand" : "text-ink-2")}>
-            {item.icon && <span aria-hidden>{item.icon}</span>}<span className="truncate">{item.label}</span>
+            className={cn("flex min-h-14 min-w-0 flex-1 cursor-pointer flex-col items-center justify-center gap-0.5 px-1 text-xs font-medium", item.id === current ? "text-brand" : "text-ink-2")}>
+            {item.icon && <span aria-hidden>{item.icon}</span>}<span className="max-w-full truncate">{item.label}</span>
           </button>
         ))}
         {rest.length > 0 && (
-          <button type="button" onClick={() => setMoreOpen(true)} className="flex min-h-14 flex-1 flex-col items-center justify-center gap-0.5 px-1 text-xs font-medium text-ink-2">
+          <button type="button" onClick={() => setMoreOpen(true)} className="flex min-h-14 min-w-0 flex-1 cursor-pointer flex-col items-center justify-center gap-0.5 px-1 text-xs font-medium text-ink-2">
             <Ellipsis aria-hidden className="size-5" /><span>Thêm</span>
           </button>
         )}
