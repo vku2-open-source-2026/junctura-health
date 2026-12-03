@@ -19,6 +19,7 @@
   "scripts": {
     "check": "node scripts/check.mjs",
     "check:reuse": "node scripts/check-reuse.mjs",
+    "check:hygiene": "node scripts/check-commit-hygiene.mjs",
     "check:ui-compat": "node scripts/check-ui-compat.mjs",
     "acceptance:suite": "bash scripts/suite-acceptance.sh",
     "acceptance:suite:self-check": "bash scripts/suite-acceptance.sh --self-check",

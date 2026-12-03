@@ -9,6 +9,8 @@ All notable changes to Junctura Health are recorded here. The format follows
 
 ## Unreleased
 
+- Add `check:hygiene` to CI: it refuses bot or tool identities, co-author trailers and attribution text in commits and pull request text. Remove the design-skill directory and its references.
+
 - Give every web client a base URL (its public origin when `--domain` is set) so the Keycloak refusal page can link back to the application.
 ### Added
 
@@ -68,7 +70,7 @@ Requires Junctura DX-OS 0.3.0 and Junctura Workspace 0.1.0; pins Clinic, Hospita
 - The preview gallery now includes real Clinic screens (today's work, patient list, patient record with exam form and in-flow allergy warning) in light, dark and phone widths.
 
 - **Shared UI library** (`ui/`, `@junctura/health-ui` 0.1.0): React components for all five apps, built on the design guide: app shell, landing page, patient banner, four-state allergy status, four alert levels, source/freshness/consent badges, emergency access (reason + two-step confirm), confirm dialog, tabs, sortable table, form fields, timeline, toasts, empty/error/permission/loading states and the summary-only AI panel (off by default, mandatory "cần kiểm tra lại" label). Tailwind 4 tokens from Junctura Console with text tones darkened to meet WCAG 2.2 AA (contrast test for every pair, light and dark), text size 16 / 17.5 / 19 px, light and dark theme, axe accessibility tests, a preview gallery (`npm run ui:preview`) and tag-triggered npm publishing with provenance (`ui-vX.Y.Z`). Fonts (Inter, JetBrains Mono) are dependencies, not bundled files.
-- **Design guide and app specs** (`docs/DESIGN.md`, `docs/APPS.md`): user analysis for the five apps, safe-display rules (patient banner, four allergy states, alert levels, source and freshness of shared data, emergency access), visual identity aligned with Junctura Console, accessibility and Vietnamese content rules, the shared component list, and the features, tabs and data of each app including the boundary of the AI summary feature. A `junctura-health-design` skill (`skills/`) keeps new screens consistent.
+- **Design guide and app specs** (`docs/DESIGN.md`, `docs/APPS.md`): user analysis for the five apps, safe-display rules (patient banner, four allergy states, alert levels, source and freshness of shared data, emergency access), visual identity aligned with Junctura Console, accessibility and Vietnamese content rules, the shared component list, and the features, tabs and data of each app including the boundary of the AI summary feature.
 - **Demo environment** (`npm run demo:setup`, `demo/`): prepares a running Junctura
   DX-OS stack for the health scenario through the real Gateway: 55 demo accounts that
   keep their seeded subjects, five applications with backend and browser (PKCE)
