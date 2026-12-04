@@ -154,6 +154,11 @@ test("the pack contract reads the sender and receiver units from pack/", () => {
   assert.equal(contract.workflowId, PACK_WORKFLOW_ID);
   assert.equal(contract.senderUnit, "tram-y-te-y");
   assert.equal(contract.receiverUnit, "benh-vien-x");
+  assert.deepEqual(resolvePackContract({ pack, units, workflowId: "thanhtoan" }), {
+    workflowId: "thanhtoan",
+    senderUnit: "benh-vien-x",
+    receiverUnit: "so-y-te-x",
+  });
   assert.equal(pack.workflows.find(item => item.id === PACK_WORKFLOW_ID).senderUnitTypes.length, 1);
   assert.throws(() => resolvePackContract({ pack, units, workflowId: "khong-co" }), /no workflow/);
   assert.throws(() => resolvePackContract({ pack, units: { units: [] } }), /sender type/);

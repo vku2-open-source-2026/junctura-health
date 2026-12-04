@@ -1,7 +1,7 @@
 {
   "formatVersion": 1,
   "id": "health",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "name": "Gói Y tế",
   "description": "Gói ngành Y tế của Junctura Health: quy trình chuyển tuyến giữa trạm y tế và bệnh viện, và quy trình thanh toán giữa bệnh viện với sở y tế. Toàn bộ đơn vị và dữ liệu chỉ mang tính tổng hợp, không phải người hay đơn vị thật.",
   "language": "vi",
@@ -26,6 +26,16 @@
       "id": "lanh-dao",
       "name": "Lãnh đạo đơn vị",
       "description": "Duyệt quyết định và chi tiêu."
+    },
+    {
+      "id": "duoc-si",
+      "name": "Dược sĩ",
+      "description": "Bán và đối chiếu thuốc theo đơn."
+    },
+    {
+      "id": "giam-dinh",
+      "name": "Giám định viên",
+      "description": "Đối chiếu và duyệt hồ sơ thanh toán bảo hiểm."
     }
   ],
   "unitTypes": [
@@ -40,6 +50,14 @@
     {
       "id": "tram-y-te",
       "name": "Trạm Y tế"
+    },
+    {
+      "id": "nha-thuoc",
+      "name": "Nhà thuốc"
+    },
+    {
+      "id": "bao-hiem",
+      "name": "Cơ quan bảo hiểm"
     }
   ],
   "recordTypes": [
