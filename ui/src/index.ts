@@ -18,6 +18,7 @@ export * from "./components/LandingPage";
 export * from "./components/Layout";
 export * from "./components/PatientBanner";
 export * from "./components/PreviewFrame";
+export * from "./components/ProvenanceLink";
 export * from "./components/SignInPage";
 export * from "./components/Popover";
 export * from "./components/QueueList";
