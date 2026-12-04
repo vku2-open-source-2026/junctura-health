@@ -17,6 +17,18 @@
       "unitType": "tram-y-te",
       "name": "Trạm Y tế xã Y",
       "parent": "so-y-te-x"
+    },
+    {
+      "id": "nha-thuoc-x",
+      "unitType": "nha-thuoc",
+      "name": "Nhà thuốc X",
+      "parent": "so-y-te-x"
+    },
+    {
+      "id": "bao-hiem-x",
+      "unitType": "bao-hiem",
+      "name": "Cơ quan bảo hiểm X",
+      "parent": "so-y-te-x"
     }
   ]
 }

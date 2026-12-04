@@ -39,7 +39,10 @@ const workflowXml = workflow => readFileSync(new URL(`../pack/${workflow.bpmn}`,
 test("the health pack is manifest-complete and aligned with the Tier-3 contracts", () => {
   assert.equal(manifest.formatVersion, 1);
   assert.equal(manifest.id, "health");
+  assert.equal(manifest.version, "0.2.0");
   assert.equal(manifest.language, "vi");
+  assert.deepEqual(manifest.groups.map(group => group.id), ["y-ta", "bac-si", "tai-chinh", "lanh-dao", "duoc-si", "giam-dinh"]);
+  assert.deepEqual(manifest.unitTypes.map(type => type.id), ["so-y-te", "benh-vien", "tram-y-te", "nha-thuoc", "bao-hiem"]);
   assert.deepEqual(manifest.workflows.map(workflow => workflow.id), ["chuyentuyen", "thanhtoan"]);
   assert.deepEqual(manifest.workflows.map(workflow => workflow.recordType), ["chuyen-tuyen", "thanh-toan"]);
   const transfer = readFileSync(new URL("../workflows/chuyen-tuyen.bpmn20.xml", import.meta.url), "utf8");
@@ -67,8 +70,12 @@ test("pack/ passes the pack reader of the supported Workspace revision", { skip 
   assert.deepEqual(read.workflows.map(workflow => workflow.recordType), ["chuyen-tuyen", "thanh-toan"]);
 
   // Sample units: synthetic, one tree, one root.
-  assert.deepEqual(units.units.map(unit => unit.id).sort(), ["benh-vien-x", "so-y-te-x", "tram-y-te-y"]);
+  assert.deepEqual(units.units.map(unit => unit.id).sort(), ["bao-hiem-x", "benh-vien-x", "nha-thuoc-x", "so-y-te-x", "tram-y-te-y"]);
   assert.deepEqual(units.units.filter(unit => unit.parent == null).map(unit => unit.id), ["so-y-te-x"]);
+  assert.deepEqual(units.units.filter(unit => ["nha-thuoc-x", "bao-hiem-x"].includes(unit.id)), [
+    { id: "nha-thuoc-x", unitType: "nha-thuoc", name: "Nhà thuốc X", parent: "so-y-te-x" },
+    { id: "bao-hiem-x", unitType: "bao-hiem", name: "Cơ quan bảo hiểm X", parent: "so-y-te-x" },
+  ]);
 
   for (const workflow of workflows) {
     const declared = read.workflows.find(item => item.id === workflow.id);
