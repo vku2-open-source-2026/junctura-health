@@ -16,7 +16,7 @@
 set -euo pipefail
 
 ROOT=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
-DXOS_DIR=${DXOS_DIR:-/home/nguyen/jx-acc-dxos}
+DXOS_DIR=${DXOS_DIR:-$HOME/jx-acc-dxos}
 DXOS_PORT=${DXOS_PORT:-18080}
 WORKSPACE_DIR=${WORKSPACE_DIR:-$HOME/junctura-workspace}
 HEALTH_DIR=${HEALTH_DIR:-$ROOT}
@@ -109,7 +109,7 @@ require_command docker
 require_command flock
 [[ -d "$DXOS_DIR" ]] || die "DXOS_DIR does not exist: $DXOS_DIR"
 [[ "$(basename "$DXOS_DIR")" == jx-* ]] || die "DXOS_DIR must be a jx-* disposable worktree"
-[[ "$(cd "$DXOS_DIR" && pwd -P)" != "/home/nguyen/junctura-dxos" ]] || die "refusing to touch /home/nguyen/junctura-dxos"
+[[ "$(cd "$DXOS_DIR" && pwd -P)" != "$(cd "$HOME/junctura-dxos" 2>/dev/null && pwd -P)" ]] || die "refusing to touch $HOME/junctura-dxos"
 [[ -d "$WORKSPACE_DIR" ]] || die "WORKSPACE_DIR does not exist: $WORKSPACE_DIR"
 for pair in "CLINIC_DIR:$CLINIC_DIR" "HOSPITAL_DIR:$HOSPITAL_DIR" "MYHEALTH_DIR:$MYHEALTH_DIR" "PHARMACY_DIR:$PHARMACY_DIR" "INSURANCE_DIR:$INSURANCE_DIR"; do
   [[ -d "${pair#*:}" ]] || die "${pair%%:*} does not exist: ${pair#*:}"
