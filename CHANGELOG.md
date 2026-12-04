@@ -14,6 +14,7 @@ All notable changes to Junctura Health are recorded here. The format follows
 - Give every web client a base URL (its public origin when `--domain` is set) so the Keycloak refusal page can link back to the application.
 ### Added
 
+- Add `ProvenanceLink` and `provenanceHref` to `@junctura/health-ui` for record lineage.
 - `site/`: static landing page served at `health.junctura.studio`, linking the five Layer 3 apps, Junctura Workspace and Junctura.
 
 ### Fixed

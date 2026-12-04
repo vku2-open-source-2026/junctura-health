@@ -46,6 +46,8 @@ Bọc ứng dụng trong `DisplayPrefsProvider` (cỡ chữ 16 / 17,5 / 19 px, c
 | Trạng thái | `EmptyState`, `ErrorState`, `PermissionState`, `Skeleton`, `ToastProvider` |
 | AI | `AiSummaryPanel`: chỉ tóm tắt, mặc định tắt, luôn kèm nhãn "Tóm tắt do AI tạo, cần kiểm tra lại với hồ sơ gốc" |
 
+`ProvenanceLink` nhận `consoleUrl`, `ownerAppId`, `collection` và `recordId` để mở màn Nguồn gốc của bản ghi trong tab mới. Liên kết tự ẩn khi cấu hình hoặc thông tin bản ghi không hợp lệ. Dùng `provenanceHref` với `id` thay cho `recordId` nếu chỉ cần URL.
+
 Điều thư viện bảo đảm: "chưa ghi nhận dị ứng" và "không có dị ứng đã biết" là hai trạng thái khác nhau; mức cảnh báo luôn có chữ và biểu tượng, không chỉ màu; truy cập khẩn cấp bắt buộc có lý do và hai bước xác nhận.
 
 ## Phát triển
