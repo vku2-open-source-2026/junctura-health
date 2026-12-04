@@ -41,7 +41,7 @@ Trình tự của một lần chạy:
 
 | Biến | Mặc định | Ý nghĩa |
 | --- | --- | --- |
-| `DXOS_DIR` | `/home/nguyen/jx-acc-dxos` | Worktree DX-OS `jx-*` tạm |
+| `DXOS_DIR` | `~/jx-acc-dxos` | Worktree DX-OS `jx-*` tạm |
 | `DXOS_PORT` | `18080` | Cổng Gateway của DX-OS |
 | `WORKSPACE_DIR` | `~/junctura-workspace` | Checkout Workspace |
 | `CLINIC_DIR` … `INSURANCE_DIR` | `~/junctura-<app>` | Năm checkout ứng dụng |

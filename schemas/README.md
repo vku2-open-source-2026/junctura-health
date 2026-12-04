@@ -31,7 +31,7 @@ Quy ước chung:
   nhân viên ghi bản ghi (`by`, `pharmacist`, `receivedBy`, `assessor`, `createdBy`).
 - Chỉ khai báo trường thấy trong mã nguồn hoặc dữ liệu mẫu của từng app. Đường dẫn nguồn
   nằm ở cột cuối bảng dưới đây; đường dẫn tính từ gốc repo tương ứng. Các repo app
-  (`/home/nguyen/junctura-{clinic,hospital,pharmacy,insurance,myhealth}`) chỉ được đọc.
+  (`~/junctura-{clinic,hospital,pharmacy,insurance,myhealth}`) chỉ được đọc.
   Trường không có nguồn (ví dụ bảng giá dịch vụ) không được khai báo.
 
 ## Điều kiện trước khi đăng ký
