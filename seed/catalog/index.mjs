@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Junctura Contributors
 // SPDX-License-Identifier: Apache-2.0
 // Vocabulary for the synthetic patients. Written by the team for this project;
-// diagnosis codes are ICD-10 (WHO), vaccine codes CVX. No real person is described.
+// demo diagnosis codes are defined in diagnoses.json. Vaccine codes follow CVX.
 
 export * from "./names.mjs";
 export * from "./wards.mjs";

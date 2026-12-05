@@ -48,7 +48,7 @@ Quy ước chung:
 | App chủ | Collection | Mô tả | Khoá duy nhất | Trường chỉ mục | Trường nhạy cảm | Nguồn (tệp) |
 |---|---|---|---|---|---|---|
 | registry | `patients` | Danh mục người bệnh dùng chung cho nhóm app Y tế | `patientId` | `patientId` | `patientId`, `subject`, `patientName`, `birthYear`, `sex`, `ward`, `phone`, `insuranceNo` | `seed/generate.mjs`; `junctura-clinic/server/data.mjs` (bảng `patients`) |
-| registry | `icd10` | Danh mục mã bệnh ICD-10 | — | `code` | — | `junctura-clinic/server/catalog/icd10.json`; `seed/catalog/{visits,conditions,referrals}.mjs` |
+| registry | `icd10` | Danh mục mã bệnh ICD-10 | — | `code` | — | Bộ mã ICD-10 được xác minh quyền sử dụng theo cấu hình triển khai. Mã `DEMO-` dùng `seed/catalog/diagnoses.json` và không thuộc collection này. |
 | registry | `drugs` | Danh mục thuốc (tên + hàm lượng) | — | `name` | — | `seed/catalog/drugs.mjs` (`HOSPITAL_DRUGS`) |
 | registry | `vaccines` | Danh mục vắc xin (mã, tên, số mũi của lịch tiêm) | `code` | `code` | — | `seed/catalog/vaccines-adult.mjs`; `junctura-clinic/server/vaccines.mjs` |
 | registry | `service_prices` | Bảng giá dịch vụ — chưa có nguồn, để trống | — | — | — | — |

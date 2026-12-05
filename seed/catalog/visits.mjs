@@ -1,11 +1,12 @@
 // SPDX-FileCopyrightText: 2026 Junctura Contributors
 // SPDX-License-Identifier: Apache-2.0
+import diagnoses from "./diagnoses.json" with { type: "json" };
 
 export const VISITS = [
-  { reason: "Sốt, ho, đau họng", diagnosis: { code: "J06.9", name: "Nhiễm trùng đường hô hấp trên cấp" } },
-  { reason: "Đi ngoài phân lỏng nhiều lần", diagnosis: { code: "A09", name: "Tiêu chảy và viêm dạ dày ruột" } },
-  { reason: "Đau thượng vị sau ăn", diagnosis: { code: "K29.7", name: "Viêm dạ dày" } },
-  { reason: "Đau thắt lưng khi mang vác", diagnosis: { code: "M54.5", name: "Đau vùng thắt lưng" } },
-  { reason: "Đau đầu, chóng mặt", diagnosis: { code: "R51", name: "Đau đầu" } },
+  { reason: "Sốt, ho, đau họng", diagnosis: diagnoses.coldSymptoms },
+  { reason: "Đi ngoài phân lỏng nhiều lần", diagnosis: diagnoses.diarrhea },
+  { reason: "Đau thượng vị sau ăn", diagnosis: diagnoses.stomachPain },
+  { reason: "Đau thắt lưng khi mang vác", diagnosis: diagnoses.backPain },
+  { reason: "Đau đầu, chóng mặt", diagnosis: diagnoses.headache },
   { reason: "Tái khám định kỳ", diagnosis: null },
 ];

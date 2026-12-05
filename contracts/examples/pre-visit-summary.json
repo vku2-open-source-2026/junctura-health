@@ -14,13 +14,13 @@
     "allergyState": "recorded",
     "chronicConditions": [
       {
-        "code": "I10",
-        "name": "Tăng huyết áp vô căn",
+        "code": "DEMO-001",
+        "name": "Huyết áp thường cao khi đo lại",
         "since": "2019-03-12"
       },
       {
-        "code": "E11",
-        "name": "Đái tháo đường type 2",
+        "code": "DEMO-002",
+        "name": "Theo dõi đường huyết tăng kéo dài",
         "since": "2021-08-02"
       }
     ],
@@ -41,8 +41,8 @@
         "date": "2026-10-28",
         "reason": "Đau ngực, khó thở khi gắng sức",
         "diagnosis": {
-          "code": "I20.9",
-          "name": "Cơn đau thắt ngực"
+          "code": "DEMO-013",
+          "name": "Tức ngực khi đi nhanh"
         }
       }
     ],

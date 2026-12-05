@@ -11,6 +11,7 @@ import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { claimCode, stableUuid } from "../demo/seed-plan.mjs";
 import { ALLERGIES, CLINIC, CONDITIONS, FAMILY, GIVEN, HOSPITAL, HOSPITAL_DRUGS, MIDDLE, REFERRALS, VACCINES, VISITS, WARDS } from "./catalog/index.mjs";
+import diagnoses from "./catalog/diagnoses.json" with { type: "json" };
 import { AN, BINH } from "./scenario.mjs";
 
 export const SEED = "junctura-health/v1";
@@ -19,7 +20,8 @@ export const PATIENTS = 50;
 const DATA = new URL("./data/", import.meta.url);
 const DAY = 86_400_000;
 
-// sfc32, seeded from SHA-256 of the seed string.
+// sfc32 by Chris Doty-Humphrey (PractRand), seeded from SHA-256.
+// JavaScript reference: https://github.com/bryc/code/blob/master/jshash/PRNGs.md#sfc32
 function random(seed) {
   const h = createHash("sha256").update(seed).digest();
   let [a, b, c, d] = [0, 4, 8, 12].map(i => h.readUInt32LE(i));
@@ -103,7 +105,7 @@ function randomPatient(r, index) {
   };
 }
 
-const DRUGS_FOR = { "I20.9": [0, 1], "E11.6": [2], "J44.1": [3], "M17.1": [4] };
+const DRUGS_FOR = { [diagnoses.chestPain.code]: [0, 1], [diagnoses.uncontrolledGlucose.code]: [2], [diagnoses.worseningBreathing.code]: [3], [diagnoses.persistentKneePain.code]: [4] };
 const PENICILLINS = new Set(["Amoxicillin"]);
 
 function claimIdentifiers(claimNo) {
@@ -129,8 +131,8 @@ export function generate() {
   let referralNo = 124, prescriptionNo = 4522;
   for (const patient of patients.slice(2)) {
     const codes = new Set(patient.chronicConditions.map(c => c.code));
-    const fit = REFERRALS.filter(t => (t.diagnosis.code === "I20.9" && (codes.has("I10") || codes.has("E78"))) ||
-      (t.diagnosis.code === "E11.6" && codes.has("E11")) || (t.diagnosis.code === "J44.1" && codes.has("J44")) || (t.diagnosis.code === "M17.1" && codes.has("M17")));
+    const fit = REFERRALS.filter(t => (t.diagnosis.code === diagnoses.chestPain.code && (codes.has(diagnoses.bloodPressure.code) || codes.has(diagnoses.lipids.code))) ||
+      (t.diagnosis.code === diagnoses.uncontrolledGlucose.code && codes.has(diagnoses.glucose.code)) || (t.diagnosis.code === diagnoses.worseningBreathing.code && codes.has(diagnoses.breathing.code)) || (t.diagnosis.code === diagnoses.persistentKneePain.code && codes.has(diagnoses.kneePain.code)));
     if (fit.length && r.chance(0.45)) {
       const template = r.pick(fit);
       const issuedAt = at(day(-r.int(2, 150)), r.int(1, 9), r.int(0, 59));

@@ -10,8 +10,8 @@
     "urgency": "urgent",
     "reason": "Đau ngực tái diễn, cần đánh giá tim mạch chuyên sâu",
     "provisionalDiagnosis": {
-      "code": "I20.9",
-      "name": "Cơn đau thắt ngực"
+      "code": "DEMO-013",
+      "name": "Tức ngực khi đi nhanh"
     },
     "treatmentGiven": "Nitroglycerin ngậm dưới lưỡi 0,5 mg; theo dõi huyết áp 30 phút"
   }

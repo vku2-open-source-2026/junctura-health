@@ -12,6 +12,8 @@ All notable changes to Junctura Health are recorded here. The format follows
 ## 0.6.0
 
 - Use the shared Junctura Suite version for the component release.
+- Include full browser dependency and font license notices in the built application and verify them in the runtime image.
+- Credit the public-domain `sfc32` algorithm and use the shared synthetic diagnosis catalog for the sample cases.
 
 ## 0.3.0
 

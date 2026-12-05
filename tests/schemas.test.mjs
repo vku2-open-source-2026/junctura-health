@@ -309,13 +309,10 @@ test("dotted ICD-10 codes stay legal, so icd10 keeps no unique key", () => {
   const body = check("registry/icd10");
   assert.equal(body.uniqueKey, null);
   assert.ok(body.indexed.includes("code"));
-  const codes = [...VISITS, ...REFERRALS].map(item => item.diagnosis?.code).filter(Boolean);
-  assert.ok(codes.some(code => code.includes(".")), "seed holds dotted ICD-10 codes");
-  for (const code of codes) {
-    if (code.includes(".")) assert.ok(!KEY_PATTERN.test(code), "dotted codes cannot be core unique-key values");
-  }
+  const externalCode = "J06.9";
+  assert.ok(!KEY_PATTERN.test(externalCode), "dotted codes cannot be core unique-key values");
   const errors = [];
-  validateNode(body.schema, { code: "J06.9", name: "Nhiễm trùng đường hô hấp trên cấp" }, "registry/icd10", errors);
+  validateNode(body.schema, { code: externalCode, name: "Mục kiểm tra cú pháp mã" }, "registry/icd10", errors);
   assert.deepEqual(errors, [], "dotted code passes the icd10 schema");
 });
 
