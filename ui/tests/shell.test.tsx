@@ -1,6 +1,6 @@
 // SPDX-FileCopyrightText: 2026 Junctura Contributors
 // SPDX-License-Identifier: Apache-2.0
-import { render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import axe from "axe-core";
 import { describe, expect, it, vi } from "vitest";
@@ -52,6 +52,23 @@ describe("AppShell", () => {
 });
 
 describe("CommandSearch", () => {
+  it("waits for typing to pause and searches only the latest query", async () => {
+    vi.useFakeTimers();
+    try {
+      const onSearch = vi.fn(() => []);
+      render(<CommandSearch open onClose={() => {}} onSearch={onSearch} onSelect={() => {}} />);
+      const input = screen.getByRole("combobox");
+      fireEvent.change(input, { target: { value: "ab" } });
+      await act(() => vi.advanceTimersByTimeAsync(200));
+      fireEvent.change(input, { target: { value: "abc" } });
+      await act(() => vi.advanceTimersByTimeAsync(200));
+      expect(onSearch).not.toHaveBeenCalled();
+      await act(() => vi.advanceTimersByTimeAsync(50));
+      expect(onSearch).toHaveBeenCalledExactlyOnceWith("abc");
+    } finally {
+      vi.useRealTimers();
+    }
+  });
   it("searches, moves with arrows and selects with Enter", async () => {
     const onSelect = vi.fn();
     const onSearch = vi.fn((query: string) => [{ id: "1", title: `An ${query}` }, { id: "2", title: "Bình" }]);
@@ -67,25 +84,48 @@ describe("CommandSearch", () => {
     const onSearch = vi.fn((query: string) => (query === "ab" ? slow : [{ id: "n", title: "Mới" }]));
     render(<CommandSearch open onClose={() => {}} onSearch={onSearch} onSelect={() => {}} />);
     await userEvent.type(screen.getByRole("combobox"), "ab");
+    await waitFor(() => expect(onSearch).toHaveBeenCalledWith("ab"));
     await userEvent.type(screen.getByRole("combobox"), "c");
     await waitFor(() => expect(screen.getByText("Mới")).toBeTruthy());
-    release([{ id: "o", title: "Cũ" }]);
-    await Promise.resolve();
+    await act(async () => { release([{ id: "o", title: "Cũ" }]); });
     expect(screen.queryByText("Cũ")).toBeNull();
+    expect(screen.getByText("Mới")).toBeTruthy();
+  });
+  it("hides previous results immediately and prevents selecting them with Enter", async () => {
+    const onSelect = vi.fn();
+    const onSearch = vi.fn((query: string) => [{ id: query, title: query }]);
+    render(<CommandSearch open onClose={() => {}} onSearch={onSearch} onSelect={onSelect} />);
+    const input = screen.getByRole("combobox");
+    await userEvent.type(input, "ab");
+    expect(await screen.findByRole("option", { name: "ab" })).toBeTruthy();
+    fireEvent.change(input, { target: { value: "abc" } });
+    fireEvent.keyDown(input, { key: "Enter" });
+    expect(screen.queryByRole("option")).toBeNull();
+    expect(onSelect).not.toHaveBeenCalled();
+    expect(await screen.findByRole("option", { name: "abc" })).toBeTruthy();
   });
   it("says so when nothing is found", async () => {
     render(<CommandSearch open onClose={() => {}} onSearch={() => []} onSelect={() => {}} />);
     await userEvent.type(screen.getByRole("combobox"), "zz");
     expect(await screen.findByText("Không tìm thấy kết quả")).toBeTruthy();
   });
+  it("shows a connection error when the search fails", async () => {
+    const onSearch = vi.fn().mockRejectedValue(new Error("ECONNRESET"));
+    render(<CommandSearch open onClose={() => {}} onSearch={onSearch} onSelect={() => {}} />);
+    await userEvent.type(screen.getByRole("combobox"), "ab");
+    expect(await screen.findByText("Không thể tìm kiếm lúc này. Vui lòng kiểm tra kết nối và thử lại.")).toBeTruthy();
+    expect(screen.queryByText("Không tìm thấy kết quả")).toBeNull();
+    expect(screen.queryByText("ECONNRESET")).toBeNull();
+  });
   it("ignores a slow response after clearing input below 2 characters", async () => {
     let release: (value: { id: string; title: string }[]) => void = () => {};
     const slow = new Promise<{ id: string; title: string }[]>(resolve => { release = resolve; });
-    render(<CommandSearch open onClose={() => {}} onSearch={() => slow} onSelect={() => {}} />);
+    const onSearch = vi.fn(() => slow);
+    render(<CommandSearch open onClose={() => {}} onSearch={onSearch} onSelect={() => {}} />);
     await userEvent.type(screen.getByRole("combobox"), "ab");
+    await waitFor(() => expect(onSearch).toHaveBeenCalledWith("ab"));
     await userEvent.keyboard("{Backspace}");
-    release([{ id: "old", title: "Kết quả trễ" }]);
-    await Promise.resolve();
+    await act(async () => { release([{ id: "old", title: "Kết quả trễ" }]); });
     expect(screen.queryByText("Kết quả trễ")).toBeNull();
   });
 });

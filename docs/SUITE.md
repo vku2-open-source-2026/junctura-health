@@ -5,15 +5,15 @@
 
 Bộ phát hành của Junctura gồm Tầng 1 (DX-OS), Tầng 2 (Workspace), gói ngành Y tế
 (`junctura-health`, Tầng 3) và năm ứng dụng Tầng 3. [`suite.json`](../suite.json) ghi chính xác
-phiên bản từng thành phần đã kiểm chung; [`compose.suite.yaml`](../compose.suite.yaml)
-dựng Workspace cùng năm ứng dụng dựa trên tệp đó.
+phiên bản từng thành phần. [`compose.suite.yaml`](../compose.suite.yaml) dựng Workspace cùng
+năm ứng dụng từ các checkout tương ứng.
 
 ## Phiên bản
 
 | Thành phần | Repo | Phiên bản | Vai trò | Ảnh |
 | --- | --- | --- | --- | --- |
-| Junctura DX-OS | `vku2-open-source-2026/junctura-dxos` | 0.3.0 | core | `ghcr.io/vku2-open-source-2026/junctura-core:v0.3.0`, `ghcr.io/vku2-open-source-2026/junctura-console:v0.3.0` |
-| Junctura Workspace | `vku2-open-source-2026/junctura-workspace` | 0.1.0 | workspace | dựng từ mã nguồn |
+| Junctura DX-OS | `vku2-open-source-2026/junctura-dxos` | 0.5.0 | core | `ghcr.io/vku2-open-source-2026/junctura-core:v0.5.0`, `ghcr.io/vku2-open-source-2026/junctura-console:v0.5.0` |
+| Junctura Workspace | `vku2-open-source-2026/junctura-workspace` | 0.2.0 | workspace | dựng từ mã nguồn |
 | Gói Y tế | `vku2-open-source-2026/junctura-health` | 0.2.0 | pack | dựng từ mã nguồn |
 | Clinic | `vku2-open-source-2026/junctura-clinic` | 0.2.1 | app | dựng từ mã nguồn |
 | Hospital | `vku2-open-source-2026/junctura-hospital` | 0.2.1 | app | dựng từ mã nguồn |
@@ -30,6 +30,9 @@ không trùng repo, và các ảnh GHCR của DX-OS đúng tag phát hành.
 ### Chuẩn bị
 
 - Node.js 24, Docker và Docker Compose.
+- `network_mode: host` yêu cầu Docker Engine trên Linux hoặc Docker Desktop 4.34 trở lên
+  chạy container Linux và bật **Settings → Resources → Network → Enable host networking**.
+  [Tài liệu Docker](https://docs.docker.com/engine/network/drivers/host/)
 - Các repo `junctura-dxos`, `junctura-workspace` và năm repo ứng dụng nằm **cạnh** repo này.
   Riêng Workspace có thể trỏ chỗ khác bằng `WORKSPACE_DIR`.
 - Năm repo ứng dụng có `Dockerfile` ở gốc; kiểm tra trước khi build.
@@ -46,13 +49,14 @@ npm run demo:setup
 npm run demo:seed
 ```
 
+Cả hai lệnh mặc định dùng tenant `production`. Khi dùng tenant khác, truyền cùng `--tenant` cho cả hai.
+
 ### Tệp môi trường riêng
 
 Không có bí mật nào trong `compose.suite.yaml`. Mỗi service đọc một tệp riêng, không commit:
 `.env.suite.workspace`, `.env.suite.clinic`, `.env.suite.hospital`, `.env.suite.myhealth`,
 `.env.suite.pharmacy`, `.env.suite.insurance`. Thiếu tệp nào, Compose dừng trước khi dựng.
-[`../.env.suite.example`](../.env.suite.example)
-mô tả mọi biến; cách nhanh nhất là chép tệp `demo:setup` đã sinh:
+Chép các tệp do `demo:setup` sinh:
 
 ```sh
 cp .junctura/demo/junctura-health-portal.env .env.suite.workspace
@@ -63,21 +67,26 @@ cp .junctura/demo/junctura-pharmacy.env      .env.suite.pharmacy
 cp .junctura/demo/junctura-insurance.env     .env.suite.insurance
 ```
 
+Workspace API đọc `OIDC_WEB_CLIENT_ID=health-portal-web` và dùng `JUNCTURA_ISSUER` làm
+địa chỉ xác thực. Compose gắn `.junctura/demo/workspace.config.json` vào Workspace để trình
+duyệt dùng cùng client và địa chỉ xác thực. Nếu đã chuẩn bị demo trước đó, chạy lại
+`npm run demo:setup` với đúng tenant rồi chép lại tệp môi trường.
+
 Biến chung đặt trên dòng lệnh (hoặc trong `.env` của Compose), không đặt trong tệp riêng:
 
 | Biến | Mặc định | Ý nghĩa |
 | --- | --- | --- |
-| `JUNCTURA_URL` | `http://host.docker.internal:8080` | Gateway Tầng 1 mà container gọi tới |
-| `JUNCTURA_ISSUER_INTERNAL` | `http://host.docker.internal:8080/identity/realms/junctura` | Nơi container lấy khoá xác thực token; đặt cùng `JUNCTURA_URL` khi Gateway ở địa chỉ khác |
+| `DXOS_PORT` | `8080` | Cổng Gateway Tầng 1 trên `127.0.0.1` mà Workspace và các app gọi tới |
 | `WORKSPACE_DIR` | `../junctura-workspace` | Checkout Workspace để build |
+| `WORKSPACE_CONFIG` | `./.junctura/demo/workspace.config.json` | Cấu hình trình duyệt do `demo:setup` tạo. Với demo `--isolated`, trỏ tới tệp trong `.junctura/demo/<tenant>/` |
+| `WORKSPACE_API_PORT` | `5190` | Cổng Workspace API trên loopback |
 | `HEALTH_DIR` | `.` (repo này) | Thư mục `junctura-health` gắn chỉ đọc cho các app hiện tại |
-| `*_PORT` | 5180–5185 | Cổng công bố, luôn trên `127.0.0.1` |
+| `CLINIC_PORT`, `HOSPITAL_PORT`, `MYHEALTH_PORT`, `PHARMACY_PORT`, `INSURANCE_PORT` | 5181–5185 | Cổng của năm ứng dụng trên loopback |
 
 ### Lệnh
 
 ```sh
-JUNCTURA_URL=http://host.docker.internal:8080 \
-  docker compose -f compose.suite.yaml up -d --build
+docker compose -f compose.suite.yaml up -d --build
 ```
 
 | Dịch vụ | Địa chỉ |
@@ -90,8 +99,8 @@ JUNCTURA_URL=http://host.docker.internal:8080 \
 | Insurance | <http://127.0.0.1:5185> |
 
 Workspace dùng gói Y tế tại [`../pack`](../pack) qua `JUNCTURA_PACK_DIR=/packs/health`; đổi
-gói chỉ cần đổi thư mục gắn vào `workspace-api`. Backend của Workspace và các app chỉ lắng nghe
-trong mạng Compose; máy chủ chỉ công bố cổng trên loopback.
+gói chỉ cần đổi thư mục gắn vào `workspace-api`. Workspace API và các ứng dụng được cấu hình
+lắng nghe trên loopback của mạng host. Caddy của Workspace dùng cổng 5180 theo mặc định.
 
 Dừng bộ:
 
@@ -107,31 +116,37 @@ Thêm `-v` sẽ xoá các volume tạm còn khai trong compose (Clinic/MyHealth)
 Mở năm ứng dụng ở các cổng trên; mật khẩu demo nằm trong `.junctura/demo/accounts.env`
 (không commit, không dán vào tài liệu).
 
+Sau khi chạy `demo:setup`, triển khai quy trình tiếp nhận `junctura_hospital_intake_v1`
+trên DX-OS local bằng lệnh sau trong thư mục `junctura-hospital`:
+
+```sh
+npm run workflow:setup
+```
+
+Lệnh dùng cấu hình Hospital do demo sinh. Đặt `JUNCTURA_HEALTH_DIR` nếu repo Health ở vị trí khác.
+Sau khi lệnh in mã định nghĩa, người vận hành gắn chính sách cho đúng phiên bản định nghĩa,
+gồm đơn vị mặc định, các đơn vị được phép và nhóm bác sĩ `hospital-physicians`.
+
 1. **MyHealth** (`benhnhan.an`): cấp đồng thuận cho Bệnh viện xem hồ sơ với mục đích điều trị.
 2. **Clinic** (`ysi.tramyte`): mở hồ sơ người bệnh An, tạo phiếu chuyển tuyến; Clinic ghi
-   `clinic_referrals` và gọi Workspace mở hồ sơ `chuyen-tuyen`.
-3. **Hospital** (`bacsi.benhvien`): nhận thông báo tức thời và thấy hồ sơ trong việc của nhóm
-   `benh-vien` trên Workspace.
-4. Hospital xin vé `referral-summary`; Tầng 1 kiểm đồng thuận và ghi nhật ký, Clinic đổi vé
-   rồi trả dữ liệu tối thiểu. Cần bật phần cung cấp năng lực của Clinic/Hospital (PKI và
-   `C4A_ENABLED` theo [`demo/README.md`](../demo/README.md)); nếu chưa bật, luồng vẫn mở và
-   hoàn tất hồ sơ được nhưng bước tóm tắt dữ liệu bị bỏ qua.
-5. Hospital chọn **Nhận** (hoặc **Trả lại** kèm lý do): hoàn tất bước trên Workspace, hồ sơ
-   ghi nhận tiếp nhận; trả lại thì hồ sơ về trạm.
-6. **Workspace** với tài khoản Sở Y tế: xem Điều hành, đối soát nhật ký chuỗi băm, hậu kiểm
-   truy cập khẩn cấp.
-7. **MyHealth**: người bệnh xem ai đã xem dữ liệu, đánh dấu lượt lạ và phản hồi lần cấp cứu.
+   phiếu vào `clinic_referrals` trên DX-OS, cập nhật hồ sơ người bệnh và ghi nhật ký.
+3. **Hospital** (`bacsi.benhvien`): vào **Tiếp nhận** và tra cứu mã phiếu theo người bệnh.
+   Hospital gọi năng lực `referral-summary` của Clinic qua DX-OS. DX-OS kiểm tra đồng thuận
+   và ghi nhật ký. Bước này cần bật PKI và `C4A_ENABLED` theo [hướng dẫn demo](../demo/README.md).
+4. **Hospital**: đối chiếu thông tin, xác nhận danh tính và tiếp nhận người bệnh. Hospital
+   khởi chạy quy trình tiếp nhận trên DX-OS.
+5. **MyHealth**: người bệnh xem ai đã xem dữ liệu, đánh dấu lượt lạ và phản hồi lần cấp cứu.
 
-Tắt Clinic và Hospital: bước 2, 3 và 5 làm thẳng trong Workspace, bước 4 bỏ qua; hồ sơ vẫn
-chạy đủ trạng thái.
+Gói Y tế có quy trình `chuyen-tuyen` riêng. Để trình diễn quy trình này, tạo hồ sơ trực tiếp
+trong **Workspace**. Phiếu tạo ở Clinic chỉ được ghi vào DX-OS.
 
 ## Chạy nghiệm thu mức 3
 
 Mức 3 bật đủ Tầng 1, Workspace với gói Y tế và năm app. `scripts/suite-acceptance.sh`
-làm tự động trình tự dưới đây trên host tạm, dùng cổng 5280–5285 để không đụng portal
-đang chạy ở 5180–5185, ghi bằng chứng đã lọc vào `evidence/<run>/` và cập nhật
+kiểm liên thông qua API trên host tạm, dùng cổng 5280–5285, ghi bằng chứng đã lọc vào
+`evidence/<run>/` và cập nhật
 [`SUITE-ACCEPTANCE.md`](SUITE-ACCEPTANCE.md). Chạy `bash scripts/suite-acceptance.sh
---self-check` để kiểm cấu hình mà không cần Docker. Trình tự để orchestrator chạy thật:
+--self-check` để kiểm cấu hình mà không cần Docker. Trình tự nghiệm thu thủ công:
 
 1. Trong `junctura-dxos`: `npm run setup`, `npm run local:up`; xác nhận Gateway trả lời ở
    `JUNCTURA_URL`.
@@ -151,7 +166,7 @@ làm tự động trình tự dưới đây trên host tạm, dùng cổng 5280�
    nghiệp vụ vẫn còn vì nằm ở Tầng 1.
 8. Chạy lại `npm test` (gồm kiểm `suite.json`) và `npm run check`.
 
-Phần cung cấp năng lực (bước 4 của luồng) cần thêm chứng chỉ PKI và `C4A_ENABLED` như
+Phần cung cấp năng lực (bước 3 của luồng) cần thêm chứng chỉ PKI và `C4A_ENABLED` như
 [`demo/README.md`](../demo/README.md) hướng dẫn; đây là cấu hình của DX-OS, không phải bí mật
 trong compose.
 

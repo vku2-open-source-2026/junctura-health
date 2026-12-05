@@ -17,9 +17,11 @@
 2. Trong repo này:
 
    ```sh
-   npm run demo:setup -- --tenant production
+   npm run demo:setup
    npm run demo:seed
    ```
+
+Cả hai lệnh mặc định dùng tenant `production`. Nếu dùng `--tenant`, truyền cùng giá trị cho cả hai lệnh.
 
 Cần Docker đang chạy vì lệnh dùng công cụ vận hành của Junctura DX-OS (`scripts/lib/demo-stack.mjs`) từ thư mục bên cạnh; không có mã nào được chép sang repo này.
 

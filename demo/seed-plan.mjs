@@ -7,8 +7,9 @@
 // `requestId`. Documents use UUIDs derived from tenant, app and code.
 // Workflow starts use stable idempotency keys scoped to the tenant.
 import { createHash } from "node:crypto";
+import { DEFAULT_TENANT } from "./plan.mjs";
 
-export const DEFAULT_TENANT = "production";
+export { DEFAULT_TENANT };
 
 // The applications that own seeded data; pharmacy already keeps its own data.
 export const SEED_APPS = Object.freeze(["junctura-clinic", "junctura-hospital", "junctura-insurance"]);
