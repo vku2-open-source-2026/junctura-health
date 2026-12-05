@@ -145,7 +145,7 @@ const lineOf = (key, value) => {
 
 export function appEnvText(source, { publicUrl, issuerInternal } = {}) {
   const lines = [];
-  for (const key of ["JUNCTURA_URL", "JUNCTURA_TENANT", "JUNCTURA_APP_ID", "JUNCTURA_APP_CLIENT_ID", "JUNCTURA_APP_CLIENT_SECRET", "JUNCTURA_WEB_CLIENT_ID", "JUNCTURA_ISSUER", "PROVIDER_HOST", "PROVIDER_PORT"]) {
+  for (const key of ["JUNCTURA_URL", "JUNCTURA_TENANT", "JUNCTURA_APP_ID", "JUNCTURA_APP_CLIENT_ID", "JUNCTURA_APP_CLIENT_SECRET", "JUNCTURA_WEB_CLIENT_ID", "JUNCTURA_ISSUER", "JUNCTURA_UNIT", "PROVIDER_HOST", "PROVIDER_PORT"]) {
     if (key === "JUNCTURA_URL" && publicUrl) continue;
     if (source[key] !== undefined) lines.push(lineOf(key, source[key]));
   }

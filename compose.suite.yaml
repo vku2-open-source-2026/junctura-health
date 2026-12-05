@@ -102,6 +102,7 @@ services:
       PORT: ${HOSPITAL_PORT:-5182}
     volumes:
       - ${HEALTH_DIR:-.}:/junctura-health:ro
+      - ${DEMO_APP_DIRECTORY:-${HEALTH_DIR:-.}/.junctura/demo/app-ids}:/junctura-health/.junctura:ro
     restart: unless-stopped
 
   myhealth:
@@ -117,6 +118,7 @@ services:
       PORT: ${MYHEALTH_PORT:-5183}
     volumes:
       - ${HEALTH_DIR:-.}:/junctura-health:ro
+      - ${DEMO_APP_DIRECTORY:-${HEALTH_DIR:-.}/.junctura/demo/app-ids}:/junctura-health/.junctura:ro
     restart: unless-stopped
 
   pharmacy:

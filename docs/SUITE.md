@@ -52,6 +52,7 @@ trong `tests/suite.test.mjs`. Bài test xác nhận phiên bản Suite và tám 
 # Trong junctura-dxos: dựng Tầng 1
 npm run setup
 npm run local:up
+npm run directory:provision
 
 # Trong repo này: tạo tài khoản, ứng dụng, hợp đồng và dữ liệu mẫu
 npm run demo:setup
@@ -95,6 +96,7 @@ Biến chung đặt trên dòng lệnh (hoặc trong `.env` của Compose), khô
 | `WORKSPACE_CONFIG` | `./.junctura/demo/workspace.config.json` | Cấu hình trình duyệt do `demo:setup` tạo. Với demo `--isolated`, trỏ tới tệp trong `.junctura/demo/<tenant>/` |
 | `WORKSPACE_API_PORT` | `5190` | Cổng Workspace API trên loopback |
 | `HEALTH_DIR` | `.` (repo này) | Thư mục `junctura-health` gắn chỉ đọc cho các app hiện tại |
+| `DEMO_APP_DIRECTORY` | `$HEALTH_DIR/.junctura/demo/app-ids` | Thư mục `demo:setup` sinh cho Hospital và MyHealth với thư mục con `demo/`, chứa ID ứng dụng và ánh xạ định danh demo. Với `--isolated`, chọn thư mục trong tenant tương ứng. |
 | `CLINIC_PORT`, `HOSPITAL_PORT`, `MYHEALTH_PORT`, `PHARMACY_PORT`, `INSURANCE_PORT` | 5181–5185 | Cổng của năm ứng dụng trên loopback |
 
 ### Lệnh

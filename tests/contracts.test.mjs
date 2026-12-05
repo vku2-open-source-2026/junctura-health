@@ -85,6 +85,13 @@ test("built manifests have the provider's identifiers", () => {
   assert.ok(!("extra" in getContract("referral-summary").inputSchema.properties), "manifests are copies");
 });
 
+test("referral-summary 1.0.0 keeps the manifest description used by released consumers", () => {
+  const manifest = buildManifest("referral-summary", PROVIDER);
+  assert.equal(manifest.version, "1.0.0");
+  assert.equal(manifest.outputSchema.properties.provisionalDiagnosis.properties.code.description, "Mã ICD-10.");
+  assert.match(example("referral-summary").output.provisionalDiagnosis.code, /^DEMO-/);
+});
+
 test("built manifests pass Junctura's own manifest validator", { skip: dxos ? false : "junctura-dxos checkout not found (set JUNCTURA_DXOS_DIR)" }, async () => {
   const { validateManifest } = await import(pathToFileURL(dxos).href);
   for (const c of CONTRACTS) assert.deepEqual(validateManifest(buildManifest(c, PROVIDER)), [], c.slug);

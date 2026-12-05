@@ -72,8 +72,11 @@ Tất cả nằm trong `.junctura/demo/`, đã được `.gitignore`:
 | `<repo-app>.env` | Thông tin kết nối riêng của từng ứng dụng gồm `JUNCTURA_URL`, `JUNCTURA_APP_ID`, client backend và secret, client web, cổng. Tệp `junctura-hospital.env` có thêm `JUNCTURA_UNIT=benh-vien-x`. |
 | `accounts.env` | Mật khẩu demo dùng chung, sinh ngẫu nhiên một lần nếu không đặt `DEMO_PASSWORD` |
 | `subjects.json` | Ánh xạ `subject` trong dữ liệu mẫu sang `subject` thật do Keycloak cấp |
+| `app-ids/` | ID ứng dụng và ánh xạ định danh demo cho container Hospital và MyHealth, không chứa client secret |
 
 Lệnh yêu cầu Keycloak giữ đúng `subject` của dữ liệu mẫu. Nếu Keycloak cấp `subject` khác, lệnh sẽ báo, và ứng dụng nạp dữ liệu bằng `withSubjects(dataset, mapping)` từ `seed/generate.mjs`.
+
+Chạy `npm run directory:provision` trong Core trước khi nạp demo. Sau đó, `demo:setup` liên kết từng tài khoản người bệnh giả lập với một định danh đã xác minh riêng để MyHealth đọc nhật ký truy cập của đúng người.
 
 ## Cổng và địa chỉ
 
