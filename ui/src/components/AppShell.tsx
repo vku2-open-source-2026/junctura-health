@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Junctura Contributors
 // SPDX-License-Identifier: Apache-2.0
 import { Bell, Building2, ChevronRight, ChevronsUpDown, Ellipsis, LogOut, PanelLeftClose, PanelLeftOpen, Search } from "lucide-react";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { cn } from "../lib/cn";
 import { Badge, type Tone } from "./Badge";
 import { Button } from "./Button";
@@ -142,6 +142,22 @@ export function AppShell({ product, nav, current, onNavigate, unit, user, onSign
   const [collapsed, setCollapsed] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
+  const shellRef = useRef<HTMLDivElement>(null);
+  const stickyHeaderRef = useRef<HTMLDivElement>(null);
+
+  useLayoutEffect(() => {
+    const shell = shellRef.current;
+    const stickyHeader = stickyHeaderRef.current;
+    if (!shell || !stickyHeader) return;
+
+    // The banner slot can appear or wrap while content is already scrolled.
+    const updateOffset = () => shell.style.setProperty("--jh-topbar", `${stickyHeader.getBoundingClientRect().height}px`);
+    updateOffset();
+    if (typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(updateOffset);
+    observer.observe(stickyHeader, { box: "border-box" });
+    return () => observer.disconnect();
+  }, []);
 
   useEffect(() => {
     if (!search) return;
@@ -164,7 +180,7 @@ export function AppShell({ product, nav, current, onNavigate, unit, user, onSign
   const pill = "inline-flex h-9 cursor-pointer items-center gap-2 whitespace-nowrap rounded-full border border-line bg-surface px-3 text-sm text-ink transition-colors hover:border-brand";
 
   return (
-    <div className="min-h-dvh bg-app text-ink" style={{ "--jh-topbar": "3.5rem" } as React.CSSProperties}>
+    <div ref={shellRef} className="min-h-dvh bg-app text-ink" style={{ "--jh-topbar": "3.5rem" } as React.CSSProperties}>
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded-lg focus:bg-brand focus:px-3 focus:py-2 focus:text-on-brand">Bỏ qua điều hướng</a>
       <div className="hidden md:block print:hidden">
         <aside aria-label="Điều hướng" className={cn("fixed inset-y-3 left-3 z-40 flex select-none flex-col rounded-xl border border-line bg-surface shadow-card transition-[width] duration-200", collapsed ? "w-[4.5rem]" : "w-64")}>
@@ -192,7 +208,7 @@ export function AppShell({ product, nav, current, onNavigate, unit, user, onSign
       </div>
 
       <div className={cn("min-w-0 transition-[padding] duration-200 print:pl-0", collapsed ? "md:pl-[5.5rem]" : "md:pl-[17.5rem]")}>
-        <div className="sticky top-0 z-30">
+        <div ref={stickyHeaderRef} className="sticky top-0 z-30">
           {banner}
           <header className="flex h-14 items-center gap-3 border-b border-line/70 bg-app/90 px-4 backdrop-blur-sm md:px-8 print:hidden">
           <span className="md:hidden"><JuncturaMark size={28} showText={false} product={product} /></span>
