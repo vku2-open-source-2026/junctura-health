@@ -1,31 +1,32 @@
 <!-- SPDX-FileCopyrightText: 2026 Junctura Contributors -->
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 
-# Junctura Suite 2026.12
+# Junctura Suite v0.6.0
 
 Bộ phát hành của Junctura gồm Tầng 1 (DX-OS), Tầng 2 (Workspace), gói ngành Y tế
 (`junctura-health`, Tầng 3) và năm ứng dụng Tầng 3. [`suite.json`](../suite.json) ghi chính xác
 phiên bản từng thành phần. [`compose.suite.yaml`](../compose.suite.yaml) dựng Workspace cùng
 năm ứng dụng từ các checkout tương ứng.
 
-Bảng dưới đây ghim bộ phiên bản cho đợt nộp. Dùng tag `v` cộng phiên bản của mỗi thành phần, hoặc archive và tệp `.sha256` từ trang Releases của repo đó. Sau khi kiểm checksum và giải nén, đặt các thư mục cạnh nhau với tên repo như `junctura-dxos` và `junctura-workspace` để Compose tìm được các đường dẫn mặc định. Repo Health `0.3.0` đi cùng pack `health@0.2.0` trong `pack/`.
+Từ `v0.6.0`, cả tám repo dùng một số phiên bản nguồn chung cho mỗi đợt phát hành Junctura Suite. Bảng dưới đây ghi cùng một phiên bản và tag `v0.6.0` cho Core, Workspace, Health và năm ứng dụng. Pack `health@0.2.0` trong `pack/` và các thư viện npm phát hành riêng có phiên bản của chúng. [Suite 2026.12](https://github.com/vku2-open-source-2026/junctura-health/releases/tag/v0.3.0) giữ bộ tag đã công bố trước đó.
+
+Khi đã phát hành đủ các thành phần, tải archive và tệp `.sha256` từ trang Releases của từng repo. Sau khi kiểm checksum và giải nén, đặt các thư mục cạnh nhau với tên repo như `junctura-dxos` và `junctura-workspace` để Compose tìm được các đường dẫn mặc định.
 
 ## Phiên bản
 
 | Thành phần | Repo | Phiên bản | Vai trò | Ảnh |
 | --- | --- | --- | --- | --- |
-| Junctura DX-OS | `vku2-open-source-2026/junctura-dxos` | 0.5.1 | core | `ghcr.io/vku2-open-source-2026/junctura-core:v0.5.1`, `ghcr.io/vku2-open-source-2026/junctura-console:v0.5.1` |
-| Junctura Workspace | `vku2-open-source-2026/junctura-workspace` | 0.2.1 | workspace | dựng từ mã nguồn |
-| Gói Y tế | `vku2-open-source-2026/junctura-health` | 0.3.0 | pack | dựng từ mã nguồn |
-| Clinic | `vku2-open-source-2026/junctura-clinic` | 0.3.1 | app | dựng từ mã nguồn |
-| Hospital | `vku2-open-source-2026/junctura-hospital` | 0.3.1 | app | dựng từ mã nguồn |
-| Pharmacy | `vku2-open-source-2026/junctura-pharmacy` | 0.3.1 | app | dựng từ mã nguồn |
-| Insurance | `vku2-open-source-2026/junctura-insurance` | 0.3.1 | app | dựng từ mã nguồn |
-| MyHealth | `vku2-open-source-2026/junctura-myhealth` | 0.3.1 | app | dựng từ mã nguồn |
+| Junctura DX-OS | `vku2-open-source-2026/junctura-dxos` | 0.6.0 | core | `ghcr.io/vku2-open-source-2026/junctura-core:v0.6.0`, `ghcr.io/vku2-open-source-2026/junctura-console:v0.6.0` |
+| Junctura Workspace | `vku2-open-source-2026/junctura-workspace` | 0.6.0 | workspace | dựng từ mã nguồn |
+| Gói Y tế | `vku2-open-source-2026/junctura-health` | 0.6.0 | pack | dựng từ mã nguồn |
+| Clinic | `vku2-open-source-2026/junctura-clinic` | 0.6.0 | app | dựng từ mã nguồn |
+| Hospital | `vku2-open-source-2026/junctura-hospital` | 0.6.0 | app | dựng từ mã nguồn |
+| Pharmacy | `vku2-open-source-2026/junctura-pharmacy` | 0.6.0 | app | dựng từ mã nguồn |
+| Insurance | `vku2-open-source-2026/junctura-insurance` | 0.6.0 | app | dựng từ mã nguồn |
+| MyHealth | `vku2-open-source-2026/junctura-myhealth` | 0.6.0 | app | dựng từ mã nguồn |
 
 `suite.json` được kiểm bằng [`schemas/suite.schema.json`](../schemas/suite.schema.json)
-trong `tests/suite.test.mjs`: phiên bản bộ theo CalVer, phiên bản thành phần theo SemVer,
-không trùng repo, và các ảnh GHCR của DX-OS đúng tag phát hành.
+trong `tests/suite.test.mjs`. Bài test xác nhận phiên bản Suite và tám thành phần cùng khớp `package.json` của Health, mỗi repo xuất hiện một lần, và ảnh GHCR của DX-OS mang cùng tag.
 
 ## Dựng cả bộ
 
@@ -181,5 +182,8 @@ trong compose.
   bằng biến `*_PORT` nhưng phải cập nhật origin PKCE đã đăng ký nếu đổi cổng công khai.
 - Không commit tệp `.env.suite.*` đã điền (mẫu `.env.suite.example` thì có), `.junctura/`,
   chứng chỉ hay khoá. `compose.suite.yaml` không chứa giá trị bí mật nào.
-- Phiên bản trong `suite.json` là nguồn sự thật cho bộ; nâng một thành phần phải cập nhật
-  `suite.json`, kiểm lại bằng `npm test` rồi mới phát hành đợt mới.
+## Phát hành đồng bộ
+
+1. Chọn một SemVer mới lớn hơn bản Suite đang công bố. Cập nhật package version ở cả tám repo, changelog tương ứng và `suite.json` cùng một số phiên bản.
+2. Kiểm từ bản đóng gói và chờ CI của các commit định phát hành. Phát hành DX-OS, Workspace và năm ứng dụng cùng tag `vX.Y.Z`.
+3. Gắn tag Health `vX.Y.Z` sau cùng. Workflow Health kiểm rằng cả bảy repo còn lại có release công khai với archive, checksum và `package.json` đúng phiên bản trước khi phát hành bộ Suite.

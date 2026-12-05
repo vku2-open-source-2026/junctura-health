@@ -42,6 +42,22 @@ jobs:
           npm test
           npm run ui:install
           npm run ui:build
+      - name: Check the matching Suite releases are public
+        run: |
+          set -euo pipefail
+          version="${GITHUB_REF_NAME#v}"
+          while IFS=$'\t' read -r repo role; do
+            name="${repo##*/}"
+            if [ "$role" = core ]; then name=junctura; fi
+            archive="$name-$version.tar.gz"
+            curl -fsS --retry 3 "https://api.github.com/repos/$repo/releases/tags/$GITHUB_REF_NAME" \
+              | jq -e --arg tag "$GITHUB_REF_NAME" --arg archive "$archive" \
+                  '([.assets[].name]) as $names | .tag_name == $tag and .draft == false and ($names | index($archive) != null and index($archive + ".sha256") != null)' \
+              || { echo "Missing public source release $repo $GITHUB_REF_NAME"; exit 1; }
+            curl -fsS --retry 3 "https://raw.githubusercontent.com/$repo/$GITHUB_REF_NAME/package.json" \
+              | jq -e --arg version "$version" '.version == $version' \
+              || { echo "Package version does not match $repo $GITHUB_REF_NAME"; exit 1; }
+          done < <(jq -r --arg self "$GITHUB_REPOSITORY" '.components[] | select(.repo != $self) | [.repo, .role] | @tsv' suite.json)
       - name: Create the source package and its checksum
         run: |
           version="${GITHUB_REF_NAME#v}"

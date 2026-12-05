@@ -75,10 +75,9 @@ test("suite.json is valid against schemas/suite.schema.json", () => {
   assert.deepEqual(check(suite), []);
 });
 
-test("suite version is CalVer and component versions are SemVer", () => {
-  assert.match(suite.version, /^[0-9]{4}\.(0[1-9]|1[0-2])$/);
-  const semver = /^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(?:-[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?(?:\+[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?$/;
-  for (const component of suite.components) assert.match(component.version, semver, component.repo);
+test("the Suite and all component releases share the Health package version", () => {
+  assert.equal(suite.version, packageJson.version);
+  for (const component of suite.components) assert.equal(component.version, suite.version, component.repo);
 });
 
 test("suite components are unique and pin the expected releases", () => {
@@ -86,28 +85,26 @@ test("suite components are unique and pin the expected releases", () => {
   assert.equal(new Set(repos).size, repos.length, "duplicate repository in suite.json");
 
   const expected = new Map([
-    ["vku2-open-source-2026/junctura-dxos", { version: "0.5.1", role: "core" }],
-    ["vku2-open-source-2026/junctura-workspace", { version: "0.2.1", role: "workspace" }],
-    ["vku2-open-source-2026/junctura-health", { version: packageJson.version, role: "pack" }],
-    ["vku2-open-source-2026/junctura-clinic", { version: "0.3.1", role: "app" }],
-    ["vku2-open-source-2026/junctura-hospital", { version: "0.3.1", role: "app" }],
-    ["vku2-open-source-2026/junctura-pharmacy", { version: "0.3.1", role: "app" }],
-    ["vku2-open-source-2026/junctura-insurance", { version: "0.3.1", role: "app" }],
-    ["vku2-open-source-2026/junctura-myhealth", { version: "0.3.1", role: "app" }],
+    ["vku2-open-source-2026/junctura-dxos", "core"],
+    ["vku2-open-source-2026/junctura-workspace", "workspace"],
+    ["vku2-open-source-2026/junctura-health", "pack"],
+    ["vku2-open-source-2026/junctura-clinic", "app"],
+    ["vku2-open-source-2026/junctura-hospital", "app"],
+    ["vku2-open-source-2026/junctura-pharmacy", "app"],
+    ["vku2-open-source-2026/junctura-insurance", "app"],
+    ["vku2-open-source-2026/junctura-myhealth", "app"],
   ]);
 
   assert.deepEqual(new Set(repos), new Set(expected.keys()));
   for (const component of suite.components) {
-    const wanted = expected.get(component.repo);
-    assert.equal(component.version, wanted.version, `${component.repo}: version`);
-    assert.equal(component.role, wanted.role, `${component.repo}: role`);
+    assert.equal(component.role, expected.get(component.repo), `${component.repo}: role`);
     assert.ok(suiteDocs.includes(`| \`${component.repo}\` | ${component.version} | ${component.role} |`), component.repo);
   }
 
   const core = suite.components.find(component => component.role === "core");
   assert.deepEqual(core.image, {
-    core: "ghcr.io/vku2-open-source-2026/junctura-core:v0.5.1",
-    console: "ghcr.io/vku2-open-source-2026/junctura-console:v0.5.1",
+    core: `ghcr.io/vku2-open-source-2026/junctura-core:v${suite.version}`,
+    console: `ghcr.io/vku2-open-source-2026/junctura-console:v${suite.version}`,
   });
 });
 
