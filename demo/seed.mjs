@@ -5,20 +5,21 @@
 // Every write goes through the real v1/v2 API of the owning application, using
 // that application's own credentials from .junctura/demo/<app>.env (written by
 // demo:setup; with --isolated from .junctura/demo/<tenant>/<app>.env). Records are
-// deduplicated by `ma` or `requestId` for Hospital prescriptions, documents
-// are PUT with a stable UUID and identical bytes, workflow starts carry a
-// stable idempotency key, so reruns never duplicate anything. No secret or
+// deduplicated by `ma` or by `requestId` for Hospital prescriptions and costs.
+// Documents are PUT with a stable UUID and identical bytes. Workflow starts
+// carry a stable idempotency key. No secret or
 // token is ever printed; no patient data is printed either, only counts.
 // demo:setup has already enrolled the applications, published the capabilities
 // and granted the trust relationships - this command never touches those.
 import { existsSync, readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { isDeepStrictEqual } from "node:util";
 import { loadData, withSubjects } from "../seed/generate.mjs";
 import { namesFor, parseEnv } from "./plan.mjs";
 import {
-  DEFAULT_TENANT, HOSPITAL_PRESCRIPTION_COLLECTION, SEED_APPS, demoPrescriptionCode, dryRunPlan,
-  plannedDocuments, plannedHospitalPrescriptions, plannedRecords, plannedWorkflowItems,
+  DEFAULT_TENANT, HOSPITAL_COST_COLLECTION, HOSPITAL_PRESCRIPTION_COLLECTION, SEED_APPS, demoPrescriptionCode, dryRunPlan,
+  plannedDocuments, plannedHospitalCosts, plannedHospitalPrescriptions, plannedRecords, plannedWorkflowItems,
 } from "./seed-plan.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -193,6 +194,27 @@ export async function seedDemo({ tenant, datasets, clients, log = () => {} }) {
     workflow: { created: 0, replayed: 0, completed: 0, cancelled: 0, running: 0 },
   }]));
 
+  const hospitalStats = stats["junctura-hospital"];
+  const hospital = clients["junctura-hospital"];
+  const costs = plannedHospitalCosts(datasets, tenant);
+  const existingCosts = new Map((await hospital.listAllRecords(HOSPITAL_COST_COLLECTION))
+    .map(row => [row.data?.requestId, row.data]));
+  let costsCreated = 0;
+  for (const record of costs) {
+    const prior = existingCosts.get(record.requestId);
+    if (prior) {
+      if (!isDeepStrictEqual(prior, record)) throw new Error("Hồ sơ chi phí Hospital đã có không khớp với dữ liệu seed");
+      continue;
+    }
+    const created = await hospital.createRecord(HOSPITAL_COST_COLLECTION, record, record.requestId);
+    if (!isDeepStrictEqual(created?.data, record)) throw new Error("Hồ sơ chi phí Hospital đã ghi không khớp với dữ liệu seed");
+    existingCosts.set(record.requestId, created.data);
+    costsCreated++;
+  }
+  hospitalStats.recordsCreated += costsCreated;
+  hospitalStats.recordsExisting += costs.length - costsCreated;
+  log(`junctura-hospital — ${HOSPITAL_COST_COLLECTION}: ${costsCreated} mới, ${costs.length - costsCreated} đã có`);
+
   for (const entry of plannedRecords(datasets, tenant)) {
     const appStats = stats[entry.app];
     const existing = await clients[entry.app].listAllRecords(entry.collection);
@@ -209,8 +231,6 @@ export async function seedDemo({ tenant, datasets, clients, log = () => {} }) {
     log(`${entry.app} — ${entry.collection}: ${created} mới, ${entry.records.length - created} đã có`);
   }
 
-  const hospitalStats = stats["junctura-hospital"];
-  const hospital = clients["junctura-hospital"];
   const existingPrescriptions = new Map();
   for (const row of await hospital.listAllRecords(HOSPITAL_PRESCRIPTION_COLLECTION)) {
     const requestId = row?.data?.requestId;
@@ -319,10 +339,10 @@ async function main(argv = process.argv.slice(2)) {
   if (options.dryRun) { printDryRun(datasets, options.tenant); return; }
 
   const mapping = readSubjects(names.outDir);
-  for (const { subject } of datasets.hospital.prescriptions) {
+  for (const { subject } of [...datasets.hospital.prescriptions, ...datasets.hospital.claims]) {
     const actual = mapping?.[subject];
     if (!mapping || !Object.hasOwn(mapping, subject) || typeof actual !== "string" || !UUID_PATTERN.test(actual)) {
-      throw new Error('subjects.json thiếu subject Keycloak hợp lệ cho đơn Hospital. Chạy "npm run demo:setup" trước.');
+      throw new Error('subjects.json thiếu subject Keycloak hợp lệ cho đơn thuốc hoặc chi phí Hospital. Chạy "npm run demo:setup" trước.');
     }
   }
   if (mapping) {

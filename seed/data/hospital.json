@@ -281,73 +281,85 @@
   ],
   "claims": [
     {
-      "claimId": "HS-2026-00990",
+      "claimId": "HS-ASAP05MRNWU9I0GANQUENAS2S",
+      "requestId": "b6306253-2320-5a68-a432-a1fadcff7ba4",
       "subject": "477f1c8b-c312-481c-a4ee-192d856e267b",
       "amountVnd": 10351000,
       "recordedAt": "2026-06-21T08:11:00.000Z"
     },
     {
-      "claimId": "HS-2026-00992",
+      "claimId": "HS-7XB9HEQCE5P5X4R2UTRVUAVTA",
+      "requestId": "85de6a61-1bff-50ab-a139-eb10a7ac698e",
       "subject": "276dbdbb-0014-4153-9cd8-00b28812fe2d",
       "amountVnd": 2518000,
       "recordedAt": "2026-06-26T05:33:00.000Z"
     },
     {
-      "claimId": "HS-2026-00989",
+      "claimId": "HS-8K7E2W7IQKXJWS4JE1IT2IOL3",
+      "requestId": "909c2530-6205-5e2b-a035-3aef9d8c82f7",
       "subject": "d367db55-629b-4a27-a074-c2f19263598d",
       "amountVnd": 2516000,
       "recordedAt": "2026-07-09T05:08:00.000Z"
     },
     {
-      "claimId": "HS-2026-00995",
+      "claimId": "HS-BFKS68SYOQM08OGNV7JK5YCDV",
+      "requestId": "c11cb165-7e55-55ce-af5b-1e74f80a5833",
       "subject": "49cd2d1d-8e74-4080-a502-d4c9815b72cc",
       "amountVnd": 5751000,
       "recordedAt": "2026-07-19T02:37:00.000Z"
     },
     {
-      "claimId": "HS-2026-00991",
+      "claimId": "HS-1XRLT9OCB8K60SBNGNRBQW8DZ",
+      "requestId": "20bc0eba-3ee5-563c-a8e3-643ae470c877",
       "subject": "3b18a1e9-cd77-4cbe-aec2-c80a5ccac4a9",
       "amountVnd": 6693000,
       "recordedAt": "2026-07-19T04:54:00.000Z"
     },
     {
-      "claimId": "HS-2026-00996",
+      "claimId": "HS-6KO747D72JXPP0HF4N3IDJ5R1",
+      "requestId": "6f0bed04-d7a7-5473-a6c0-9c22ee9f48dd",
       "subject": "76524591-07eb-4b2e-8dcb-91b414d69357",
       "amountVnd": 8054000,
       "recordedAt": "2026-08-07T05:30:00.000Z"
     },
     {
-      "claimId": "HS-2026-00998",
+      "claimId": "HS-BHUANY5R30AYSPCVNE1Y6U42N",
+      "requestId": "c22caa80-76c1-5213-a4c6-4f5b70528e1f",
       "subject": "76cf43c0-f29e-4274-9aa1-b7fc6d4c1288",
       "amountVnd": 14313000,
       "recordedAt": "2026-08-26T02:25:00.000Z"
     },
     {
-      "claimId": "HS-2026-00997",
+      "claimId": "HS-4HTR9HLUCIXU6ZWS42YF9N0GS",
+      "requestId": "4bedd5c5-46ff-54e6-a9a1-7a2ee7d7471c",
       "subject": "da458e20-8b91-4415-b7fc-a7b4e28ba334",
       "amountVnd": 3450000,
       "recordedAt": "2026-08-29T09:28:00.000Z"
     },
     {
-      "claimId": "HS-2026-00994",
+      "claimId": "HS-95PN99WM2QFIV6IQ1WZBTDEZC",
+      "requestId": "9ab3790b-b12d-597c-a026-763800060618",
       "subject": "ff4668b9-6f36-4be7-84d0-72fe87114d41",
       "amountVnd": 13184000,
       "recordedAt": "2026-10-15T08:18:00.000Z"
     },
     {
-      "claimId": "HS-2026-00988",
+      "claimId": "HS-4K9936VUEM89CC5JF6FR8CCM6",
+      "requestId": "4d11c3f8-f6df-5f94-adcc-ea116c578ede",
       "subject": "7c961a2c-9f84-4a5d-8a7e-dc1385c34224",
       "amountVnd": 14050000,
       "recordedAt": "2026-10-19T07:20:00.000Z"
     },
     {
-      "claimId": "HS-2026-00993",
+      "claimId": "HS-BLKRNW2K7DRQHWSULCBI4G8VA",
+      "requestId": "c3ed5643-111b-5ca3-af82-3570183f4ce6",
       "subject": "a294a622-a9c1-4217-8504-a41090a6b1d5",
       "amountVnd": 9890000,
       "recordedAt": "2026-10-23T07:59:00.000Z"
     },
     {
-      "claimId": "HS-2026-00987",
+      "claimId": "HS-0L5HE99LTOGN3XSFROHPJ5E9J",
+      "requestId": "09ecb6e0-40f6-5b26-a620-01c50a81de77",
       "subject": "525fd3dc-fa8c-4472-9c8d-2359aa031f40",
       "amountVnd": 2450000,
       "recordedAt": "2026-10-31T10:00:00.000Z"

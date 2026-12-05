@@ -13,9 +13,9 @@ import {
   createClient, fetchClientToken, parseArgs, readAppEnv, readAppEnvs, readSubjects, renderSummary, seedDemo,
 } from "../demo/seed.mjs";
 import {
-  DEFAULT_TENANT, DEMO_PRESCRIPTION_CODE, EICAR_CODE, HOSPITAL_PRESCRIPTION_COLLECTION, SEED_APPS,
-  demoPrescriptionCode, dryRunPlan, eicarTestBytes, objectUuid,
-  plannedDocuments, plannedHospitalPrescriptions, plannedRecords, plannedWorkflowItems,
+  DEFAULT_TENANT, DEMO_PRESCRIPTION_CODE, EICAR_CODE, HOSPITAL_COST_COLLECTION, HOSPITAL_PRESCRIPTION_COLLECTION, SEED_APPS,
+  claimCode, demoPrescriptionCode, dryRunPlan, eicarTestBytes, objectUuid,
+  plannedDocuments, plannedHospitalCosts, plannedHospitalPrescriptions, plannedRecords, plannedWorkflowItems,
   stableUuid, workflowIdempotencyKey,
 } from "../demo/seed-plan.mjs";
 
@@ -27,10 +27,10 @@ test("the plan maps each collection to its owning application, keyed by a stable
   const plan = plannedRecords(datasets, "production");
   assert.deepEqual(plan.map(entry => [entry.app, entry.collection]), [
     ["junctura-clinic", "benh-nhan"], ["junctura-clinic", "chuyen-tuyen"],
-    ["junctura-hospital", "don-thuoc"], ["junctura-hospital", "chi-phi-dieu-tri"],
+    ["junctura-hospital", "don-thuoc"],
     ["junctura-insurance", "yeu-cau-thanh-toan"],
   ]);
-  assert.deepEqual(plan.map(entry => entry.records.length), [50, 12, 16, 12, 12]);
+  assert.deepEqual(plan.map(entry => entry.records.length), [50, 12, 16, 12]);
   assert.ok(!plan.some(entry => entry.app === "junctura-pharmacy"), "pharmacy keeps its own data");
   for (const entry of plan) {
     for (const record of entry.records) {
@@ -78,10 +78,12 @@ test("workflow items follow the old plan with the owning application per type", 
     ["chi-phi-02", "junctura_xac_minh_chi_phi", "approved", "junctura-insurance"],
   ]);
   for (const item of items) {
-    assert.equal(item.idempotencyKey, workflowIdempotencyKey("production", item.key), `${item.key}: stable key`);
+    const key = item.type === "claim" ? `${item.key}:${datasets.insurance.claimRequests[item.index].claimId}` : item.key;
+    assert.equal(item.idempotencyKey, workflowIdempotencyKey("production", key), `${item.key}: stable key`);
     assert.match(item.idempotencyKey, /^[0-9a-f-]{36}$/);
     assert.equal(typeof item.input.ma_ho_so, "string");
     assert.ok(item.input.ma_ho_so);
+    if (item.type === "claim") assert.equal(item.input.ma_ho_so, datasets.insurance.claimRequests[item.index].claimId);
   }
   assert.equal(new Set(plannedWorkflowItems(datasets, "production").map(item => item.idempotencyKey)).size, items.length);
   assert.equal(stableUuid("x", "a", "b"), stableUuid("x", "a", "b"));
@@ -94,6 +96,41 @@ test("workflow items follow the old plan with the owning application per type", 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const isText = (value, max) => typeof value === "string" && value.trim().length > 0 && value.length <= max
   && value.isWellFormed() && !/[\u0000-\u001f\u007f]/u.test(value);
+
+test("Hospital claim codes encode the entire UUID as padded uppercase base36", () => {
+  // 0x50f = 1295 = 35 × 36 + 35, and 0x510 = 1296 = 36².
+  assert.equal(claimCode("00000000-0000-0000-0000-00000000050f"), "HS-00000000000000000000000ZZ");
+  assert.equal(claimCode("00000000-0000-0000-0000-000000000510"), "HS-0000000000000000000000100");
+});
+
+test("every Insurance request has a Hospital cost that claim-verify can read", () => {
+  const records = plannedHospitalCosts(datasets, "production");
+  const byClaim = new Map(records.map(record => [record.claimId, record]));
+  assert.equal(records.length, datasets.hospital.claims.length);
+  assert.equal(byClaim.size, records.length);
+  assert.equal(new Set(records.map(record => record.requestId)).size, records.length);
+  let mismatches = 0;
+  for (const request of datasets.insurance.claimRequests) {
+    const record = byClaim.get(request.claimId);
+    assert.ok(record, request.claimId);
+    assert.equal(record.patientSubject, request.subject);
+    assert.equal(record.kind, "hospital-cost/v1");
+    assert.equal(record.insuranceStatus, "not-reported");
+    assert.equal(record.confirmed, true);
+    for (const value of [record.requestId, record.patientSubject, record.admissionId, record.noteId]) assert.match(value, UUID_RE);
+    for (const value of [record.patientName, record.createdBy.subject, record.createdBy.displayName]) assert.ok(isText(value, 160));
+    assert.equal(record.claimId, claimCode(record.requestId));
+    assert.match(record.claimId, /^HS-[0-9A-Z]{25}$/);
+    const decoded = [...record.claimId.slice(3)].reduce((number, digit) => number * 36n + BigInt(parseInt(digit, 36)), 0n);
+    assert.equal(decoded, BigInt(`0x${record.requestId.replaceAll("-", "")}`));
+    const source = datasets.hospital.claims.find(claim => claim.claimId === request.claimId);
+    assert.deepEqual(record.items, [{ description: "Chi phí điều trị", quantity: 1, unitPriceVnd: source.amountVnd }]);
+    assert.equal(record.amountVnd, source.amountVnd);
+    if (record.amountVnd !== request.requestedAmountVnd) mismatches++;
+  }
+  assert.equal(mismatches, 4, "four requests intentionally overstate the Hospital cost");
+});
+
 function assertHospitalRecord(row) {
   const d = row.data;
   assert.match(row.id, UUID_RE, "row id is a UUID");
@@ -167,7 +204,7 @@ function fakeGateway() {
       if (init.method === "POST") {
         calls.recordPosts++;
         const data = JSON.parse(init.body).data;
-        if (key === HOSPITAL_PRESCRIPTION_COLLECTION) {
+        if (key === HOSPITAL_PRESCRIPTION_COLLECTION || key === HOSPITAL_COST_COLLECTION) {
           assert.equal(init.headers.Authorization, "Bearer token-junctura-hospital");
           assert.equal(init.headers["Idempotency-Key"], data.requestId);
         }
@@ -255,6 +292,10 @@ test("running the seed twice creates nothing new the second time", async () => {
   assert.equal(first["junctura-clinic"].objectsCreated, 12, "12 referral documents");
   assert.equal(first["junctura-clinic"].quarantined, 1, "the EICAR file is quarantined as expected");
   assert.equal(first["junctura-hospital"].recordsCreated, 28);
+  const costs = gateway.records.get(HOSPITAL_COST_COLLECTION);
+  assert.deepEqual(costs.map(row => row.data), plannedHospitalCosts(mapped));
+  const insuranceRequest = mapped.insurance.claimRequests.find(row => row.subject === keycloakSubject);
+  assert.equal(costs.find(row => row.data.claimId === insuranceRequest.claimId).data.patientSubject, keycloakSubject);
   assert.equal(first["junctura-hospital"].prescriptionsCreated, 16, "one Hospital-schema record per seeded prescription");
   assert.equal(gateway.records.get(HOSPITAL_PRESCRIPTION_COLLECTION)?.length, 16, "written to hospital_prescriptions_v1");
   const demoCode = demoPrescriptionCode(mapped);
@@ -278,6 +319,7 @@ test("running the seed twice creates nothing new the second time", async () => {
   }
   assert.equal(second["junctura-hospital"].prescriptionsCreated, 0, "rerun writes no duplicate Hospital prescription");
   assert.equal(second["junctura-hospital"].prescriptionsExisting, 16, "existing Hospital prescriptions are kept");
+  assert.equal(gateway.records.get(HOSPITAL_COST_COLLECTION).length, 12, "rerun keeps one cost per request");
   assert.equal(demo.version, undefined, "a valid prescription is left untouched");
   assert.equal(second["junctura-clinic"].objectsCreated, 0, "identical bytes are replaced, not created");
   assert.equal(gateway.calls.starts, starts + 9, "starts replay through the idempotency key");
@@ -388,7 +430,7 @@ test("the dry-run plan is pure: counts only, no network and no patient data", ()
   assert.match(text, /benh-nhan: 50 bản ghi/);
   assert.match(text, /chuyen-tuyen: 12 bản ghi/);
   assert.match(text, /don-thuoc: 16 bản ghi/);
-  assert.match(text, /chi-phi-dieu-tri: 12 bản ghi/);
+  assert.match(text, /hospital_costs_v1: 12 bản ghi \(khóa theo requestId\)/);
   assert.match(text, /yeu-cau-thanh-toan: 12 bản ghi/);
   assert.match(text, /malware_detected/);
   assert.match(text, /hospital_prescriptions_v1: 16 bản ghi/);

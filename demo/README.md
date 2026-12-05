@@ -52,10 +52,10 @@ Lệnh đọc credential riêng của từng ứng dụng trong `.junctura/demo/
 | Ứng dụng | Bản ghi | Tệp | Quy trình |
 | --- | --- | --- | --- |
 | junctura-clinic | `benh-nhan`, `chuyen-tuyen` | giấy chuyển tuyến + 1 tệp thử bị cách ly (EICAR) | `junctura_chuyen_tuyen` |
-| junctura-hospital | `don-thuoc`, `chi-phi-dieu-tri` | đơn thuốc, kết quả xét nghiệm | `junctura_xac_minh_don_thuoc` |
+| junctura-hospital | `don-thuoc`, `hospital_costs_v1` | đơn thuốc, kết quả xét nghiệm | `junctura_xac_minh_don_thuoc` |
 | junctura-insurance | `yeu-cau-thanh-toan` | yêu cầu thanh toán | `junctura_xac_minh_chi_phi` |
 
-Mỗi bản ghi có trường `ma` ổn định, mỗi tệp có UUID suy ra từ (tenant, app, mã tài liệu), mỗi lần chạy quy trình có `Idempotency-Key` cố định — chạy lại không tạo trùng. Không đụng app pharmacy (đã có dữ liệu riêng). Không có định nghĩa quy trình nào thì lệnh báo rõ và bỏ qua phần quy trình. Không in secret, token hay dữ liệu người bệnh; cuối lệnh chỉ in bảng tổng kết theo app.
+Các bản ghi dùng khóa ổn định `ma` hoặc `requestId` của Hospital. Mỗi tệp có UUID suy ra từ (tenant, app, mã tài liệu) và mỗi lần chạy quy trình có `Idempotency-Key` cố định để chạy lại không tạo trùng. Hospital dùng `hospital_costs_v1` để đối chiếu với yêu cầu Insurance theo mã hồ sơ, người bệnh và số tiền. Bộ demo có 8 yêu cầu khớp và 4 yêu cầu lệch số tiền. Không đụng app pharmacy (đã có dữ liệu riêng). Không có định nghĩa quy trình nào thì lệnh báo rõ và bỏ qua phần quy trình. Cuối lệnh chỉ in bảng tổng kết theo app.
 
 ## File sinh ra (không commit)
 

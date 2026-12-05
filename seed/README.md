@@ -10,6 +10,8 @@ npm run seed:generate   # ghi lại seed/data/*.json
 npm run seed:check      # báo lỗi nếu dữ liệu đã commit không khớp bộ sinh
 ```
 
+Bộ sinh hiện vẫn xuất mã hồ sơ Insurance theo định dạng cũ. Giữ hai tệp `data/hospital.json` và `data/insurance.json` đã commit khi chạy demo claim-verify.
+
 Cùng seed (`junctura-health/v1`) luôn ra các file giống hệt nhau từng byte.
 
 ## Các file
@@ -30,13 +32,13 @@ npm run demo:setup -- --tenant production
 npm run demo:seed
 ```
 
-`demo:setup` đăng ký ứng dụng, công bố năng lực và cấp grant; `demo:seed` nạp bộ dữ liệu ở đây vào đúng app sở hữu (bản ghi `benh-nhan`, `chuyen-tuyen`, `don-thuoc`, `chi-phi-dieu-tri`, `yeu-cau-thanh-toan`, tài liệu và hồ sơ quy trình), chạy lại không tạo trùng. Xem chi tiết ở `demo/README.md`.
+`demo:setup` đăng ký ứng dụng, công bố năng lực và cấp grant. `demo:seed` nạp dữ liệu vào đúng app sở hữu, gồm bản ghi `benh-nhan`, `chuyen-tuyen`, `don-thuoc`, `hospital_costs_v1`, `yeu-cau-thanh-toan`, tài liệu và hồ sơ quy trình. Chạy lại không tạo trùng. Xem chi tiết ở `demo/README.md`.
 
 ## Hai người bệnh trong kịch bản demo
 
 | Tài khoản | Người bệnh | Dùng trong cảnh |
 | --- | --- | --- |
-| `benhnhan.an` | Nguyễn Văn An, 1968, dị ứng Penicillin nặng, tăng huyết áp, đái tháo đường; chuyển tuyến `CT-2026-000123`, đơn nguồn `DT-2026-004521` (Hospital cấp mã mới khi seed, xem dòng "Mã đơn demo" trong output seed), hồ sơ `HS-2026-00987` | Đồng thuận, chuyển tuyến, tóm tắt trước khám, cảnh báo dị ứng khi kê Amoxicillin, nhà thuốc, bảo hiểm, thu hồi đồng thuận |
+| `benhnhan.an` | Nguyễn Văn An, 1968, dị ứng Penicillin nặng, tăng huyết áp, đái tháo đường; chuyển tuyến `CT-2026-000123`, đơn nguồn `DT-2026-004521` (Hospital cấp mã mới khi seed, xem dòng "Mã đơn demo" trong output seed), hồ sơ `HS-0L5HE99LTOGN3XSFROHPJ5E9J` | Đồng thuận, chuyển tuyến, tóm tắt trước khám, cảnh báo dị ứng khi kê Amoxicillin, nhà thuốc, bảo hiểm, thu hồi đồng thuận |
 | `benhnhan.binh` | Trần Thị Bình, 1975, dị ứng Aspirin, hen phế quản; chưa đồng thuận | Bị chặn khi không có đồng thuận, rồi truy cập cấp cứu |
 
 Dữ liệu của An khớp với `contracts/examples/`.
