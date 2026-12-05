@@ -16,6 +16,7 @@ import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { CONTRACTS, buildManifest } from "../contracts/index.mjs";
 import { loadData } from "../seed/generate.mjs";
+import { stableUuid } from "./seed-plan.mjs";
 import {
   APPS, appByName, appStaff, appWebOrigins, DEFAULT_TENANT, existingGrant, HOSPITAL_DATA_SCOPE, HOSPITAL_DEPLOYMENT,
   HOSPITAL_UNIT_CLAIM, internalOrigins, mergeDeploymentUnits, mergeWebClient, namesFor, parseArgs, parseEnv, planGrants,
@@ -100,6 +101,42 @@ export async function ensureAccounts(stack, accounts, password, names = namesFor
     subjects[account.subject] = id;
   }
   return { subjects, created };
+}
+
+// Core requires the login subject and verified patient subject to use separate identifiers.
+export async function ensurePatientBindings({ admin, must, sql, tenant, issuer }, q, accounts, subjects) {
+  const profile = await (await must(await admin("users/profile"), [200], "Read managed patient subject attribute")).json();
+  const attribute = profile.attributes?.find(item => item.name === "subject_id");
+  if (["view", "edit"].some(action => attribute?.permissions?.[action]?.join(",") !== "admin")) {
+    throw new Error("Run npm run directory:provision in DX-OS before binding demo patients.");
+  }
+  for (const account of accounts.filter(item => item.role === "patient")) {
+    const login = subjects[account.subject];
+    const userPath = `users/${encodeURIComponent(login)}`;
+    const user = await (await must(await admin(userPath), [200], "Read demo patient account")).json();
+    if (user.id !== login || user.attributes?.tenant_id?.join(",") !== tenant) {
+      throw new Error(`Demo patient ${account.username} does not belong to tenant ${tenant}`);
+    }
+    const lookup = `SELECT subject_id FROM app_private.subject_bindings
+      WHERE tenant_id=${q(tenant)} AND issuer=${q(issuer)} AND login_subject=${q(login)};`;
+    const existing = await sql(lookup);
+    const subjectId = existing || stableUuid("health-demo-subject", tenant, login);
+    const assigned = user.attributes?.subject_id ?? [];
+    if (assigned.length && (assigned.length !== 1 || assigned[0] !== subjectId)) {
+      throw new Error(`Demo patient ${account.username} has a conflicting subject assignment`);
+    }
+    if (!existing) {
+      await sql(`INSERT INTO app_private.subject_bindings(tenant_id,issuer,subject_id,login_subject)
+        VALUES(${[tenant, issuer, subjectId, login].map(q).join(",")}) ON CONFLICT DO NOTHING;`);
+      if (await sql(lookup) !== subjectId) throw new Error(`Cannot verify the subject binding for ${account.username}`);
+    }
+    if (!assigned.length) {
+      await must(await admin(userPath, { ...user, attributes: { ...user.attributes, subject_id: [subjectId] } }, "PUT"),
+        [204], "Assign verified demo patient subject");
+      const saved = await (await must(await admin(userPath), [200], "Verify demo patient subject attribute")).json();
+      if (saved.attributes?.subject_id?.join(",") !== subjectId) throw new Error(`Subject assignment was not stored for ${account.username}`);
+    }
+  }
 }
 
 const HOSPITAL_UNIT_ATTRIBUTE = "hospital_data_unit";
@@ -256,9 +293,10 @@ export async function ensureWebClient(stack, desired) {
     await must(await admin(`clients/${existing.id}`, merged, "PUT"), [204], `Update ${desired.clientId} origins`);
     step(`${desired.clientId} origins updated`);
   }
-  // Audience mappers are added one by one; a client update does not create missing mappers.
+  // A client update does not create the missing mappers used by delegated calls and patient binding.
   const present = new Set((existing.protocolMappers ?? []).map(mapper => mapper.name));
-  const missing = (desired.protocolMappers ?? []).filter(mapper => mapper.protocolMapper === "oidc-audience-mapper" && !present.has(mapper.name));
+  const missing = (desired.protocolMappers ?? []).filter(mapper =>
+    (mapper.protocolMapper === "oidc-audience-mapper" || mapper.name === "subject-id") && !present.has(mapper.name));
   for (const mapper of missing) {
     await must(await admin(`clients/${existing.id}/protocol-mappers/models`, mapper), [201], `Add ${mapper.name} to ${desired.clientId}`);
     step(`${desired.clientId}: ${mapper.name} added`);
@@ -430,6 +468,8 @@ async function main() {
   const accounts = loadData("accounts.json").users;
   step(`Demo accounts (${accounts.length})`);
   const { subjects, created } = await ensureAccounts(stack, accounts, password, names);
+  await ensurePatientBindings(stack, lib.q, accounts, subjects);
+  step("Verified subjects for the demo patient accounts");
   const moved = Object.entries(subjects).filter(([seeded, actual]) => seeded !== actual).length;
   writeFileSync(join(names.outDir, "subjects.json"), `${JSON.stringify(subjects, null, 2)}\n`);
   // The health administrator reviews grants and emergency access in the Console.
@@ -448,6 +488,13 @@ async function main() {
   const apps = APPS.map(app => scopedApp(app, names));
   const enrolled = {};
   for (const app of apps) enrolled[app.name] = await ensureApplication(stack, lib, app, owner, approver, names.outDir, options.domain);
+  // Containers get the directory of public app IDs and demo subject mappings, with their own credentials supplied separately.
+  const appDirectory = join(names.outDir, "app-ids", "demo");
+  mkdirSync(appDirectory, { recursive: true, mode: 0o755 });
+  for (const [app, { appId }] of Object.entries(enrolled)) {
+    writeFileSync(join(appDirectory, `${app}.env`), `JUNCTURA_APP_ID=${appId}\n`, { mode: 0o644 });
+  }
+  writeFileSync(join(appDirectory, "subjects.json"), `${JSON.stringify(subjects, null, 2)}\n`, { mode: 0o644 });
   // Hospital calls DX-OS on behalf of its physicians: delegated token exchange needs
   // the app in a deployment unit and each physician assigned a role there.
   step(`${appByName(HOSPITAL_DEPLOYMENT.app).displayName}: deployment unit and staff assignments`);

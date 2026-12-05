@@ -11,11 +11,32 @@ import {
   planGrants, portalClient, portalOrigins, PORTAL, PORTAL_APP, providers, publicOrigin, renderAppEnv, scopedApp,
   splitName, staffPrincipals, userRepresentation, webClient,
 } from "../demo/plan.mjs";
-import { demoPassword, ensureAccounts, ensureApplication, ensureCapability, ensureGrant, ensureWebClient, resolveDxos } from "../demo/setup.mjs";
+import { demoPassword, ensureAccounts, ensureApplication, ensureCapability, ensureGrant, ensurePatientBindings, ensureWebClient, resolveDxos } from "../demo/setup.mjs";
 import { loadData, withSubjects } from "../seed/generate.mjs";
 
 const reply = (status, body, headers = {}) => new Response(body === undefined ? null : JSON.stringify(body), { status, headers });
 const temp = () => mkdtempSync(join(tmpdir(), "junctura-health-"));
+
+test("demo patient setup preserves a verified binding and refuses a conflicting account claim", async () => {
+  const attributes = { tenant_id: ["production"], subject_id: ["patient-canonical"] };
+  const expected = { view: ["admin"], edit: ["admin"] };
+  const stack = {
+    issuer: "https://issuer.example", tenant: "production",
+    async admin(path, body) {
+      assert.equal(body, undefined, "existing attributes are never rewritten");
+      if (path === "users/profile") return reply(200, { attributes: [{ name: "subject_id", permissions: expected }] });
+      assert.equal(path, "users/patient-login");
+      return reply(200, { id: "patient-login", attributes });
+    },
+    async must(response, statuses) { assert.ok(statuses.includes(response.status)); return response; },
+    async sql(query) { assert.match(query, /^SELECT subject_id/); return "patient-canonical"; },
+  };
+  const accounts = [{ role: "patient", subject: "seeded", username: "patient" }];
+  const ensure = () => ensurePatientBindings(stack, value => `'${value}'`, accounts, { seeded: "patient-login" });
+  await ensure();
+  attributes.subject_id = ["another-patient"];
+  await assert.rejects(ensure, /conflicting subject assignment/);
+});
 
 test("the plan covers every application and contract", () => {
   assert.deepEqual(APPS.map(app => app.name), [...CONTRACT_APPS]);

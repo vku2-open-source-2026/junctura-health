@@ -14,6 +14,7 @@ All notable changes to Junctura Health are recorded here. The format follows
 - Use the shared Junctura Suite version for the component release.
 - Include full browser dependency and font license notices in the built application and verify them in the runtime image.
 - Credit the public-domain `sfc32` algorithm and use the shared synthetic diagnosis catalog for the sample cases.
+- Bind demo patients to verified subjects and provide application IDs to Hospital and MyHealth containers so referral lookup and access history work from the Suite setup.
 
 ## 0.3.0
 

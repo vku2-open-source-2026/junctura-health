@@ -22,6 +22,7 @@ Schema dùng đúng profile payload của Junctura: `object` (bắt buộc `prop
 - `emergency: true` (truy cập cấp cứu) chỉ dùng được với năng lực có `emergencyAccess: true`, kèm `justification`, và bị rà soát sau.
 - **Dị ứng luôn kèm `allergyState`** (`allergy-list`, `pre-visit-summary`): `recorded` (có dị ứng đã ghi nhận), `none-known` (nhân viên đã xác nhận chưa biết dị ứng nào) hoặc `not-recorded` (chưa ghi nhận). Mảng `allergies` rỗng với `not-recorded` **không** có nghĩa là không dị ứng; bên gọi phải hiển thị "chưa ghi nhận dị ứng".
 - Dữ liệu trả về là **tối thiểu**: ví dụ `claim-verify` chỉ trả `matches` có/không, không có chẩn đoán.
+- DX-OS tính digest từ toàn bộ manifest đã công bố, bao gồm phần mô tả. Giữ nguyên manifest `referral-summary@1.0.0` để các ứng dụng đang dùng cùng phiên bản tiếp tục tìm thấy hợp đồng. Ví dụ và hồ sơ giả lập dùng mã `DEMO-` trong trường chuỗi hiện có.
 
 ## Dùng trong ứng dụng
 
