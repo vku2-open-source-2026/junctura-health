@@ -153,12 +153,12 @@ npm run check
 npm test
 ```
 
-Để kiểm tra archive mã nguồn, tải `junctura-health-0.3.0.tar.gz` và `junctura-health-0.3.0.tar.gz.sha256` từ [Releases](https://github.com/vku2-open-source-2026/junctura-health/releases). Chạy các lệnh sau trong thư mục tải về.
+Để kiểm tra archive mã nguồn, tải `junctura-health-0.6.0.tar.gz` và `junctura-health-0.6.0.tar.gz.sha256` từ [Releases](https://github.com/vku2-open-source-2026/junctura-health/releases). Chạy các lệnh sau trong thư mục tải về.
 
 ```sh
-sha256sum -c junctura-health-0.3.0.tar.gz.sha256
-tar -xzf junctura-health-0.3.0.tar.gz
-cd junctura-health-0.3.0
+sha256sum -c junctura-health-0.6.0.tar.gz.sha256
+tar -xzf junctura-health-0.6.0.tar.gz
+cd junctura-health-0.6.0
 npm test
 npm run seed:check
 ```
@@ -183,7 +183,7 @@ npm run demo:setup
 > Chạy cả bộ (Workspace với gói Y tế và năm ứng dụng) bằng một lệnh `docker compose`:
 > xem [docs/SUITE.md](docs/SUITE.md) và [`suite.json`](suite.json).
 
-Archive Health `0.3.0` chứa pack Workspace `health@0.2.0`. Gói này định nghĩa biểu mẫu, vai, đơn vị và BPMN. Luồng bốn vai mở hồ sơ trong Workspace. Luồng Clinic → Hospital dùng phiếu chuyển tuyến và kiểm tra quyền qua Core.
+Archive Health `0.6.0` chứa pack Workspace `health@0.2.0`. Gói này định nghĩa biểu mẫu, vai, đơn vị và BPMN. Luồng bốn vai mở hồ sơ trong Workspace. Luồng Clinic → Hospital dùng phiếu chuyển tuyến và kiểm tra quyền qua Core.
 
 ### Lệnh thường dùng
 

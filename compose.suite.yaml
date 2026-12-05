@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Junctura Contributors
 # SPDX-License-Identifier: Apache-2.0
 #
-# Junctura Suite 2026.12: the Workspace with the Health pack and the five Health
+# Junctura Suite: the Workspace with the Health pack and the five Health
 # apps, against a Junctura DX-OS that runs separately on this host. The DX-OS
 # stack is never embedded here, and no secret lives in this file: every service
 # reads its own private env file (.env.suite.<app>, never committed).

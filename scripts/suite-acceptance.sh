@@ -2,7 +2,7 @@
 # SPDX-FileCopyrightText: 2026 Junctura Contributors
 # SPDX-License-Identifier: Apache-2.0
 #
-# Level-3 acceptance of the Junctura Suite 2026.12 on a disposable host:
+# Level-3 acceptance of the Junctura Suite on a disposable host:
 # DX-OS under the shared flock, the Workspace with the Health pack, and the five
 # Health apps from their sibling checkouts on loopback ports 5280-5285.
 #

@@ -9,6 +9,10 @@ All notable changes to Junctura Health are recorded here. The format follows
 
 ## Unreleased
 
+## 0.6.0
+
+- Use the shared Junctura Suite version for the component release.
+
 ## 0.3.0
 
 - Pin the submission Suite, document verification without Git, and keep OFL notices in the legacy portal build.

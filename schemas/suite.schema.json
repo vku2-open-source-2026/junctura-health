@@ -15,9 +15,8 @@
       "const": "Junctura Suite"
     },
     "version": {
-      "type": "string",
-      "description": "CalVer release of the suite, YYYY.MM.",
-      "pattern": "^[0-9]{4}\\.(0[1-9]|1[0-2])$"
+      "$ref": "#/$defs/semver",
+      "description": "Semantic version shared by the Suite and its component source releases."
     },
     "components": {
       "type": "array",
