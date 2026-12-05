@@ -1,0 +1,66 @@
+{
+  "bloodPressure": {
+    "code": "DEMO-001",
+    "name": "Huyết áp thường cao khi đo lại"
+  },
+  "glucose": {
+    "code": "DEMO-002",
+    "name": "Theo dõi đường huyết tăng kéo dài"
+  },
+  "lipids": {
+    "code": "DEMO-003",
+    "name": "Mỡ máu cao trong lần kiểm tra"
+  },
+  "wheezing": {
+    "code": "DEMO-004",
+    "name": "Khò khè và khó thở tái diễn"
+  },
+  "reflux": {
+    "code": "DEMO-005",
+    "name": "Ợ nóng sau bữa ăn"
+  },
+  "kneePain": {
+    "code": "DEMO-006",
+    "name": "Đau gối khi đi lại kéo dài"
+  },
+  "breathing": {
+    "code": "DEMO-007",
+    "name": "Hụt hơi kéo dài khi gắng sức"
+  },
+  "coldSymptoms": {
+    "code": "DEMO-008",
+    "name": "Ho và rát họng mới xuất hiện"
+  },
+  "diarrhea": {
+    "code": "DEMO-009",
+    "name": "Đi ngoài phân lỏng nhiều lần"
+  },
+  "stomachPain": {
+    "code": "DEMO-010",
+    "name": "Đau vùng trên rốn sau ăn"
+  },
+  "backPain": {
+    "code": "DEMO-011",
+    "name": "Đau lưng sau khi mang vật nặng"
+  },
+  "headache": {
+    "code": "DEMO-012",
+    "name": "Nhức đầu kèm choáng nhẹ"
+  },
+  "chestPain": {
+    "code": "DEMO-013",
+    "name": "Tức ngực khi đi nhanh"
+  },
+  "uncontrolledGlucose": {
+    "code": "DEMO-014",
+    "name": "Đường huyết vẫn cao qua nhiều lần đo"
+  },
+  "worseningBreathing": {
+    "code": "DEMO-015",
+    "name": "Khó thở tăng rõ trong ngày"
+  },
+  "persistentKneePain": {
+    "code": "DEMO-016",
+    "name": "Đau gối kéo dài làm hạn chế đi lại"
+  }
+}

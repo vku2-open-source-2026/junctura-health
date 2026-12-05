@@ -22,7 +22,7 @@ Mỗi ứng dụng là một **sản phẩm làm việc** của đúng nghề đ
 | --- | --- |
 | Tổng quan | Số ca hôm nay, hàng đợi, người bệnh có dị ứng nặng đang chờ, mũi tiêm quá hạn hoặc sắp đến hạn, phiếu chuyển tuyến đã gửi, việc cần làm |
 | Tiếp đón | Tìm hoặc đăng ký người bệnh (họ tên, năm sinh, giới, phường, điện thoại, mã BHYT giả lập), nhận số, đánh dấu ưu tiên (khẩn, trẻ nhỏ, người cao tuổi) |
-| Khám bệnh | Mở hồ sơ với thanh định danh; ghi lượt khám (lý do, sinh hiệu, chẩn đoán chọn từ danh mục ICD-10, xử trí); kê thuốc từ danh mục, có cảnh báo khi trùng dị ứng đã ghi nhận; xem tiền sử, dị ứng, thuốc đang dùng |
+| Khám bệnh | Mở hồ sơ với thanh định danh; ghi lượt khám (lý do, sinh hiệu, chẩn đoán nhập tay hoặc chọn từ danh mục mẫu của Health, xử trí); kê thuốc từ danh mục, có cảnh báo khi trùng dị ứng đã ghi nhận; xem tiền sử, dị ứng, thuốc đang dùng |
 | Tiêm chủng | Lịch tiêm theo độ tuổi, mũi quá hạn, ghi mũi tiêm (vắc xin, mũi thứ mấy, lô, ngày) |
 | Chuyển tuyến | Tạo phiếu (bệnh viện đích, mức khẩn, lý do, chẩn đoán sơ bộ, xử trí đã làm), theo dõi trạng thái, thấy bệnh viện đã truy cập khi nào |
 | Báo cáo | Số ca theo ngày, nhóm bệnh, phường; tiêm chủng; chuyển tuyến; xuất CSV |

@@ -124,7 +124,7 @@ function Record({ patient, back, toast }: { patient: DemoPatient; back: () => vo
                 <TextField label="Nhiệt độ (°C)" inputMode="decimal" defaultValue="36.8" /><TextField label="Huyết áp (mmHg)" defaultValue="150/90" />
                 <TextField label="Mạch (lần/phút)" inputMode="numeric" defaultValue="82" /><TextField label="SpO₂ (%)" inputMode="numeric" defaultValue="97" />
               </FormSection>
-              <FormSection title="Chẩn đoán" description="Chọn từ danh mục ICD-10."><SelectField label="Chẩn đoán chính" options={[{ value: "I10", label: "I10 – Tăng huyết áp vô căn" }, { value: "E11", label: "E11 – Đái tháo đường type 2" }]} placeholder="Chọn chẩn đoán" /><TextField label="Ghi chú" /></FormSection>
+              <FormSection title="Chẩn đoán" description="Chọn từ danh mục chẩn đoán mẫu."><SelectField label="Chẩn đoán chính" options={[{ value: "DEMO-001", label: "DEMO-001 · Huyết áp thường cao khi đo lại" }, { value: "DEMO-002", label: "DEMO-002 · Theo dõi đường huyết tăng kéo dài" }]} placeholder="Chọn chẩn đoán" /><TextField label="Ghi chú" /></FormSection>
               <FormSection title="Xử trí"><div className="sm:col-span-2"><TextAreaField label="Xử trí" rows={3} /></div></FormSection>
               <div className="flex gap-2 border-t border-line pt-4"><Button type="submit">Lưu lượt khám</Button><Button type="button" variant="secondary" onClick={() => setTab("meds")}>Tiếp: kê thuốc</Button></div>
             </form>

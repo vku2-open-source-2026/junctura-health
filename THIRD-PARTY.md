@@ -56,5 +56,11 @@ Các gói MPL-2.0 là công cụ biên dịch (như `lightningcss`), dùng nguy�
 | Dữ liệu | Nguồn | Ghi chú |
 | --- | --- | --- |
 | Hồ sơ người bệnh mẫu (`seed/data/`) | Do bộ sinh `seed/generate.mjs` của dự án tạo ra từ bảng từ vựng nhóm tự viết | **Giả lập hoàn toàn**, không mô tả người thật |
-| Mã chẩn đoán | ICD-10 (WHO) | Chỉ dùng mã trong dữ liệu giả lập |
+| Chẩn đoán mẫu | [`seed/catalog/diagnoses.json`](seed/catalog/diagnoses.json) | Nhãn tiếng Việt và mã `DEMO-` do Junctura soạn, Apache-2.0 |
 | Mã vắc xin | CVX | Chỉ dùng mã trong dữ liệu giả lập |
+
+## Thông báo đi cùng bản web
+
+Bản build phục vụ `/notices/THIRD-PARTY-NOTICES.txt`, kèm toàn văn OFL ở hai thư mục phông dưới `portal/dist/notices/`. Các tệp lấy từ phiên bản phụ thuộc trong lockfile và đi cùng tài sản trình duyệt.
+
+Bộ sinh sử dụng thuật toán `sfc32` của Chris Doty-Humphrey trong [PractRand](https://sourceforge.net/projects/pracrand/) (public domain). Có thể đối chiếu [bản JavaScript được công bố dưới dạng public domain](https://github.com/bryc/code/blob/master/jshash/PRNGs.md#sfc32).

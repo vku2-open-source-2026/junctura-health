@@ -80,7 +80,7 @@
             "code": {
               "type": "string",
               "maxLength": 16,
-              "description": "Mã ICD-10."
+              "description": "Mã chẩn đoán theo danh mục của triển khai. Dữ liệu giả lập dùng tiền tố DEMO-."
             },
             "name": {
               "type": "string",
@@ -155,7 +155,7 @@
                 "code": {
                   "type": "string",
                   "maxLength": 16,
-                  "description": "Mã ICD-10."
+                  "description": "Mã chẩn đoán theo danh mục của triển khai. Dữ liệu giả lập dùng tiền tố DEMO-."
                 },
                 "name": {
                   "type": "string",

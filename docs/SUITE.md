@@ -28,6 +28,12 @@ Khi đã phát hành đủ các thành phần, tải archive và tệp `.sha256`
 `suite.json` được kiểm bằng [`schemas/suite.schema.json`](../schemas/suite.schema.json)
 trong `tests/suite.test.mjs`. Bài test xác nhận phiên bản Suite và tám thành phần cùng khớp `package.json` của Health, mỗi repo xuất hiện một lần, và ảnh GHCR của DX-OS mang cùng tag.
 
+## Mã nguồn và giấy phép của bản phân phối
+
+- Tải mã nguồn và tệp `.sha256` từ Releases của tám repo trong bảng. Các gói chứa `LICENSE`, `NOTICE`, `REUSE.toml` và `THIRD-PARTY.md`. Cài phụ thuộc theo lockfile từ registry để dựng lại; Compose lấy các image hạ tầng từ upstream.
+- Sau khi build, Workspace và các app Y tế phục vụ giấy phép cùng bản web ở `/notices/`. Workspace, Health Portal, Clinic, Pharmacy, Insurance và MyHealth dùng `THIRD-PARTY-NOTICES.txt` tại đó. Hospital có `/notices/index.json`. Console phục vụ `/THIRD-PARTY-NOTICES.txt`.
+- Clinic và bộ sinh Health chia sẻ [danh mục chẩn đoán mẫu](../seed/catalog/diagnoses.json) theo Apache-2.0. Mã `DEMO-` dành cho hồ sơ giả lập. Xem [nguồn thuật toán và phụ thuộc](../THIRD-PARTY.md#5-dữ-liệu-và-chuẩn-mã), [đối chiếu tiêu chí OLP](https://github.com/vku2-open-source-2026/junctura-dxos/blob/main/docs/OLP_REQUIREMENTS.md) và [thể lệ PoF của VFOSSA](https://www.vfossa.vn/tin-tuc/the-le-olp-phan-mem-nguon-mo-nam-2026-760.html).
+
 ## Dựng cả bộ
 
 ### Chuẩn bị

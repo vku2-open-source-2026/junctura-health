@@ -18,13 +18,13 @@
       ],
       "chronicConditions": [
         {
-          "code": "I10",
-          "name": "Tăng huyết áp vô căn",
+          "code": "DEMO-001",
+          "name": "Huyết áp thường cao khi đo lại",
           "since": "2019-03-12"
         },
         {
-          "code": "E11",
-          "name": "Đái tháo đường type 2",
+          "code": "DEMO-002",
+          "name": "Theo dõi đường huyết tăng kéo dài",
           "since": "2021-08-02"
         }
       ],
@@ -45,24 +45,24 @@
           "date": "2026-03-18",
           "reason": "Tái khám định kỳ",
           "diagnosis": {
-            "code": "I10",
-            "name": "Tăng huyết áp vô căn"
+            "code": "DEMO-001",
+            "name": "Huyết áp thường cao khi đo lại"
           }
         },
         {
           "date": "2026-07-22",
           "reason": "Tái khám định kỳ",
           "diagnosis": {
-            "code": "E11",
-            "name": "Đái tháo đường type 2"
+            "code": "DEMO-002",
+            "name": "Theo dõi đường huyết tăng kéo dài"
           }
         },
         {
           "date": "2026-10-28",
           "reason": "Đau ngực, khó thở khi gắng sức",
           "diagnosis": {
-            "code": "I20.9",
-            "name": "Cơn đau thắt ngực"
+            "code": "DEMO-013",
+            "name": "Tức ngực khi đi nhanh"
           }
         }
       ],
@@ -99,8 +99,8 @@
       ],
       "chronicConditions": [
         {
-          "code": "J45",
-          "name": "Hen phế quản",
+          "code": "DEMO-004",
+          "name": "Khò khè và khó thở tái diễn",
           "since": "2010-05-20"
         }
       ],
@@ -116,16 +116,16 @@
           "date": "2025-12-04",
           "reason": "Sốt, ho, đau họng",
           "diagnosis": {
-            "code": "J06.9",
-            "name": "Nhiễm trùng đường hô hấp trên cấp"
+            "code": "DEMO-008",
+            "name": "Ho và rát họng mới xuất hiện"
           }
         },
         {
           "date": "2026-09-15",
           "reason": "Tái khám định kỳ",
           "diagnosis": {
-            "code": "J45",
-            "name": "Hen phế quản"
+            "code": "DEMO-004",
+            "name": "Khò khè và khó thở tái diễn"
           }
         }
       ],
@@ -155,8 +155,8 @@
           "date": "2025-12-20",
           "reason": "Đau thắt lưng khi mang vác",
           "diagnosis": {
-            "code": "M54.5",
-            "name": "Đau vùng thắt lưng"
+            "code": "DEMO-011",
+            "name": "Đau lưng sau khi mang vật nặng"
           }
         }
       ],
@@ -174,8 +174,8 @@
       "allergies": [],
       "chronicConditions": [
         {
-          "code": "J45",
-          "name": "Hen phế quản",
+          "code": "DEMO-004",
+          "name": "Khò khè và khó thở tái diễn",
           "since": "2026-06-22"
         }
       ],
@@ -191,40 +191,40 @@
           "date": "2025-02-26",
           "reason": "Sốt, ho, đau họng",
           "diagnosis": {
-            "code": "J06.9",
-            "name": "Nhiễm trùng đường hô hấp trên cấp"
+            "code": "DEMO-008",
+            "name": "Ho và rát họng mới xuất hiện"
           }
         },
         {
           "date": "2025-11-10",
           "reason": "Đau thắt lưng khi mang vác",
           "diagnosis": {
-            "code": "M54.5",
-            "name": "Đau vùng thắt lưng"
+            "code": "DEMO-011",
+            "name": "Đau lưng sau khi mang vật nặng"
           }
         },
         {
           "date": "2026-03-16",
           "reason": "Đau thắt lưng khi mang vác",
           "diagnosis": {
-            "code": "M54.5",
-            "name": "Đau vùng thắt lưng"
+            "code": "DEMO-011",
+            "name": "Đau lưng sau khi mang vật nặng"
           }
         },
         {
           "date": "2026-08-18",
           "reason": "Đau thắt lưng khi mang vác",
           "diagnosis": {
-            "code": "M54.5",
-            "name": "Đau vùng thắt lưng"
+            "code": "DEMO-011",
+            "name": "Đau lưng sau khi mang vật nặng"
           }
         },
         {
           "date": "2026-10-08",
           "reason": "Sốt, ho, đau họng",
           "diagnosis": {
-            "code": "J06.9",
-            "name": "Nhiễm trùng đường hô hấp trên cấp"
+            "code": "DEMO-008",
+            "name": "Ho và rát họng mới xuất hiện"
           }
         }
       ],
@@ -254,40 +254,40 @@
           "date": "2025-12-06",
           "reason": "Đi ngoài phân lỏng nhiều lần",
           "diagnosis": {
-            "code": "A09",
-            "name": "Tiêu chảy và viêm dạ dày ruột"
+            "code": "DEMO-009",
+            "name": "Đi ngoài phân lỏng nhiều lần"
           }
         },
         {
           "date": "2025-12-25",
           "reason": "Đau thắt lưng khi mang vác",
           "diagnosis": {
-            "code": "M54.5",
-            "name": "Đau vùng thắt lưng"
+            "code": "DEMO-011",
+            "name": "Đau lưng sau khi mang vật nặng"
           }
         },
         {
           "date": "2026-05-10",
           "reason": "Sốt, ho, đau họng",
           "diagnosis": {
-            "code": "J06.9",
-            "name": "Nhiễm trùng đường hô hấp trên cấp"
+            "code": "DEMO-008",
+            "name": "Ho và rát họng mới xuất hiện"
           }
         },
         {
           "date": "2026-05-15",
           "reason": "Sốt, ho, đau họng",
           "diagnosis": {
-            "code": "J06.9",
-            "name": "Nhiễm trùng đường hô hấp trên cấp"
+            "code": "DEMO-008",
+            "name": "Ho và rát họng mới xuất hiện"
           }
         },
         {
           "date": "2026-06-14",
           "reason": "Sốt, ho, đau họng",
           "diagnosis": {
-            "code": "J06.9",
-            "name": "Nhiễm trùng đường hô hấp trên cấp"
+            "code": "DEMO-008",
+            "name": "Ho và rát họng mới xuất hiện"
           }
         }
       ],
@@ -336,13 +336,13 @@
       "allergies": [],
       "chronicConditions": [
         {
-          "code": "E78",
-          "name": "Rối loạn lipid máu",
+          "code": "DEMO-003",
+          "name": "Mỡ máu cao trong lần kiểm tra",
           "since": "2024-10-09"
         },
         {
-          "code": "J45",
-          "name": "Hen phế quản",
+          "code": "DEMO-004",
+          "name": "Khò khè và khó thở tái diễn",
           "since": "2016-01-09"
         }
       ],
@@ -363,16 +363,16 @@
           "date": "2025-04-02",
           "reason": "Đi ngoài phân lỏng nhiều lần",
           "diagnosis": {
-            "code": "A09",
-            "name": "Tiêu chảy và viêm dạ dày ruột"
+            "code": "DEMO-009",
+            "name": "Đi ngoài phân lỏng nhiều lần"
           }
         },
         {
           "date": "2026-07-13",
           "reason": "Sốt, ho, đau họng",
           "diagnosis": {
-            "code": "J06.9",
-            "name": "Nhiễm trùng đường hô hấp trên cấp"
+            "code": "DEMO-008",
+            "name": "Ho và rát họng mới xuất hiện"
           }
         }
       ],
@@ -420,24 +420,24 @@
           "date": "2024-12-11",
           "reason": "Đi ngoài phân lỏng nhiều lần",
           "diagnosis": {
-            "code": "A09",
-            "name": "Tiêu chảy và viêm dạ dày ruột"
+            "code": "DEMO-009",
+            "name": "Đi ngoài phân lỏng nhiều lần"
           }
         },
         {
           "date": "2025-02-23",
           "reason": "Đi ngoài phân lỏng nhiều lần",
           "diagnosis": {
-            "code": "A09",
-            "name": "Tiêu chảy và viêm dạ dày ruột"
+            "code": "DEMO-009",
+            "name": "Đi ngoài phân lỏng nhiều lần"
           }
         },
         {
           "date": "2025-11-19",
           "reason": "Đau thượng vị sau ăn",
           "diagnosis": {
-            "code": "K29.7",
-            "name": "Viêm dạ dày"
+            "code": "DEMO-010",
+            "name": "Đau vùng trên rốn sau ăn"
           }
         }
       ],
@@ -486,13 +486,13 @@
       "allergies": [],
       "chronicConditions": [
         {
-          "code": "E78",
-          "name": "Rối loạn lipid máu",
+          "code": "DEMO-003",
+          "name": "Mỡ máu cao trong lần kiểm tra",
           "since": "2019-01-31"
         },
         {
-          "code": "K21",
-          "name": "Trào ngược dạ dày thực quản",
+          "code": "DEMO-005",
+          "name": "Ợ nóng sau bữa ăn",
           "since": "2023-02-01"
         }
       ],
@@ -513,24 +513,24 @@
           "date": "2025-05-09",
           "reason": "Đau thượng vị sau ăn",
           "diagnosis": {
-            "code": "K29.7",
-            "name": "Viêm dạ dày"
+            "code": "DEMO-010",
+            "name": "Đau vùng trên rốn sau ăn"
           }
         },
         {
           "date": "2025-07-08",
           "reason": "Đau thượng vị sau ăn",
           "diagnosis": {
-            "code": "K29.7",
-            "name": "Viêm dạ dày"
+            "code": "DEMO-010",
+            "name": "Đau vùng trên rốn sau ăn"
           }
         },
         {
           "date": "2025-07-26",
           "reason": "Đau thượng vị sau ăn",
           "diagnosis": {
-            "code": "K29.7",
-            "name": "Viêm dạ dày"
+            "code": "DEMO-010",
+            "name": "Đau vùng trên rốn sau ăn"
           }
         }
       ],
@@ -585,13 +585,13 @@
       "allergies": [],
       "chronicConditions": [
         {
-          "code": "I10",
-          "name": "Tăng huyết áp vô căn",
+          "code": "DEMO-001",
+          "name": "Huyết áp thường cao khi đo lại",
           "since": "2016-02-12"
         },
         {
-          "code": "K21",
-          "name": "Trào ngược dạ dày thực quản",
+          "code": "DEMO-005",
+          "name": "Ợ nóng sau bữa ăn",
           "since": "2020-09-24"
         }
       ],
@@ -612,32 +612,32 @@
           "date": "2025-02-13",
           "reason": "Đi ngoài phân lỏng nhiều lần",
           "diagnosis": {
-            "code": "A09",
-            "name": "Tiêu chảy và viêm dạ dày ruột"
+            "code": "DEMO-009",
+            "name": "Đi ngoài phân lỏng nhiều lần"
           }
         },
         {
           "date": "2025-08-16",
           "reason": "Tái khám định kỳ",
           "diagnosis": {
-            "code": "K21",
-            "name": "Trào ngược dạ dày thực quản"
+            "code": "DEMO-005",
+            "name": "Ợ nóng sau bữa ăn"
           }
         },
         {
           "date": "2025-11-19",
           "reason": "Đau đầu, chóng mặt",
           "diagnosis": {
-            "code": "R51",
-            "name": "Đau đầu"
+            "code": "DEMO-012",
+            "name": "Nhức đầu kèm choáng nhẹ"
           }
         },
         {
           "date": "2026-04-18",
           "reason": "Sốt, ho, đau họng",
           "diagnosis": {
-            "code": "J06.9",
-            "name": "Nhiễm trùng đường hô hấp trên cấp"
+            "code": "DEMO-008",
+            "name": "Ho và rát họng mới xuất hiện"
           }
         }
       ],
@@ -715,24 +715,24 @@
           "date": "2025-07-06",
           "reason": "Đi ngoài phân lỏng nhiều lần",
           "diagnosis": {
-            "code": "A09",
-            "name": "Tiêu chảy và viêm dạ dày ruột"
+            "code": "DEMO-009",
+            "name": "Đi ngoài phân lỏng nhiều lần"
           }
         },
         {
           "date": "2026-04-10",
           "reason": "Sốt, ho, đau họng",
           "diagnosis": {
-            "code": "J06.9",
-            "name": "Nhiễm trùng đường hô hấp trên cấp"
+            "code": "DEMO-008",
+            "name": "Ho và rát họng mới xuất hiện"
           }
         },
         {
           "date": "2026-10-25",
           "reason": "Đi ngoài phân lỏng nhiều lần",
           "diagnosis": {
-            "code": "A09",
-            "name": "Tiêu chảy và viêm dạ dày ruột"
+            "code": "DEMO-009",
+            "name": "Đi ngoài phân lỏng nhiều lần"
           }
         }
       ],
@@ -769,8 +769,8 @@
       "allergies": [],
       "chronicConditions": [
         {
-          "code": "I10",
-          "name": "Tăng huyết áp vô căn",
+          "code": "DEMO-001",
+          "name": "Huyết áp thường cao khi đo lại",
           "since": "2026-01-12"
         }
       ],
@@ -786,16 +786,16 @@
           "date": "2025-01-02",
           "reason": "Tái khám định kỳ",
           "diagnosis": {
-            "code": "I10",
-            "name": "Tăng huyết áp vô căn"
+            "code": "DEMO-001",
+            "name": "Huyết áp thường cao khi đo lại"
           }
         },
         {
           "date": "2025-09-08",
           "reason": "Sốt, ho, đau họng",
           "diagnosis": {
-            "code": "J06.9",
-            "name": "Nhiễm trùng đường hô hấp trên cấp"
+            "code": "DEMO-008",
+            "name": "Ho và rát họng mới xuất hiện"
           }
         }
       ],
@@ -838,18 +838,18 @@
       ],
       "chronicConditions": [
         {
-          "code": "E11",
-          "name": "Đái tháo đường type 2",
+          "code": "DEMO-002",
+          "name": "Theo dõi đường huyết tăng kéo dài",
           "since": "2024-04-12"
         },
         {
-          "code": "E78",
-          "name": "Rối loạn lipid máu",
+          "code": "DEMO-003",
+          "name": "Mỡ máu cao trong lần kiểm tra",
           "since": "2018-03-25"
         },
         {
-          "code": "K21",
-          "name": "Trào ngược dạ dày thực quản",
+          "code": "DEMO-005",
+          "name": "Ợ nóng sau bữa ăn",
           "since": "2021-10-02"
         }
       ],
@@ -875,16 +875,16 @@
           "date": "2025-01-25",
           "reason": "Đau thượng vị sau ăn",
           "diagnosis": {
-            "code": "K29.7",
-            "name": "Viêm dạ dày"
+            "code": "DEMO-010",
+            "name": "Đau vùng trên rốn sau ăn"
           }
         },
         {
           "date": "2026-03-18",
           "reason": "Tái khám định kỳ",
           "diagnosis": {
-            "code": "K21",
-            "name": "Trào ngược dạ dày thực quản"
+            "code": "DEMO-005",
+            "name": "Ợ nóng sau bữa ăn"
           }
         }
       ],
@@ -932,24 +932,24 @@
           "date": "2025-06-13",
           "reason": "Sốt, ho, đau họng",
           "diagnosis": {
-            "code": "J06.9",
-            "name": "Nhiễm trùng đường hô hấp trên cấp"
+            "code": "DEMO-008",
+            "name": "Ho và rát họng mới xuất hiện"
           }
         },
         {
           "date": "2026-03-22",
           "reason": "Sốt, ho, đau họng",
           "diagnosis": {
-            "code": "J06.9",
-            "name": "Nhiễm trùng đường hô hấp trên cấp"
+            "code": "DEMO-008",
+            "name": "Ho và rát họng mới xuất hiện"
           }
         },
         {
           "date": "2026-09-30",
           "reason": "Đau đầu, chóng mặt",
           "diagnosis": {
-            "code": "R51",
-            "name": "Đau đầu"
+            "code": "DEMO-012",
+            "name": "Nhức đầu kèm choáng nhẹ"
           }
         }
       ],
@@ -997,40 +997,40 @@
           "date": "2025-02-07",
           "reason": "Sốt, ho, đau họng",
           "diagnosis": {
-            "code": "J06.9",
-            "name": "Nhiễm trùng đường hô hấp trên cấp"
+            "code": "DEMO-008",
+            "name": "Ho và rát họng mới xuất hiện"
           }
         },
         {
           "date": "2025-04-22",
           "reason": "Sốt, ho, đau họng",
           "diagnosis": {
-            "code": "J06.9",
-            "name": "Nhiễm trùng đường hô hấp trên cấp"
+            "code": "DEMO-008",
+            "name": "Ho và rát họng mới xuất hiện"
           }
         },
         {
           "date": "2025-07-24",
           "reason": "Đau thượng vị sau ăn",
           "diagnosis": {
-            "code": "K29.7",
-            "name": "Viêm dạ dày"
+            "code": "DEMO-010",
+            "name": "Đau vùng trên rốn sau ăn"
           }
         },
         {
           "date": "2025-12-11",
           "reason": "Đau thượng vị sau ăn",
           "diagnosis": {
-            "code": "K29.7",
-            "name": "Viêm dạ dày"
+            "code": "DEMO-010",
+            "name": "Đau vùng trên rốn sau ăn"
           }
         },
         {
           "date": "2026-03-02",
           "reason": "Đau thượng vị sau ăn",
           "diagnosis": {
-            "code": "K29.7",
-            "name": "Viêm dạ dày"
+            "code": "DEMO-010",
+            "name": "Đau vùng trên rốn sau ăn"
           }
         }
       ],
@@ -1079,13 +1079,13 @@
       "allergies": [],
       "chronicConditions": [
         {
-          "code": "J45",
-          "name": "Hen phế quản",
+          "code": "DEMO-004",
+          "name": "Khò khè và khó thở tái diễn",
           "since": "2019-11-22"
         },
         {
-          "code": "K21",
-          "name": "Trào ngược dạ dày thực quản",
+          "code": "DEMO-005",
+          "name": "Ợ nóng sau bữa ăn",
           "since": "2023-06-08"
         }
       ],
@@ -1106,24 +1106,24 @@
           "date": "2024-12-28",
           "reason": "Đau đầu, chóng mặt",
           "diagnosis": {
-            "code": "R51",
-            "name": "Đau đầu"
+            "code": "DEMO-012",
+            "name": "Nhức đầu kèm choáng nhẹ"
           }
         },
         {
           "date": "2026-08-02",
           "reason": "Tái khám định kỳ",
           "diagnosis": {
-            "code": "J45",
-            "name": "Hen phế quản"
+            "code": "DEMO-004",
+            "name": "Khò khè và khó thở tái diễn"
           }
         },
         {
           "date": "2026-08-11",
           "reason": "Tái khám định kỳ",
           "diagnosis": {
-            "code": "K21",
-            "name": "Trào ngược dạ dày thực quản"
+            "code": "DEMO-005",
+            "name": "Ợ nóng sau bữa ăn"
           }
         }
       ],
@@ -1189,8 +1189,8 @@
           "date": "2025-10-17",
           "reason": "Đi ngoài phân lỏng nhiều lần",
           "diagnosis": {
-            "code": "A09",
-            "name": "Tiêu chảy và viêm dạ dày ruột"
+            "code": "DEMO-009",
+            "name": "Đi ngoài phân lỏng nhiều lần"
           }
         }
       ],
@@ -1251,13 +1251,13 @@
       "allergies": [],
       "chronicConditions": [
         {
-          "code": "I10",
-          "name": "Tăng huyết áp vô căn",
+          "code": "DEMO-001",
+          "name": "Huyết áp thường cao khi đo lại",
           "since": "2023-06-28"
         },
         {
-          "code": "M17",
-          "name": "Thoái hóa khớp gối",
+          "code": "DEMO-006",
+          "name": "Đau gối khi đi lại kéo dài",
           "since": "2019-04-09"
         }
       ],
@@ -1278,32 +1278,32 @@
           "date": "2024-12-27",
           "reason": "Đau thượng vị sau ăn",
           "diagnosis": {
-            "code": "K29.7",
-            "name": "Viêm dạ dày"
+            "code": "DEMO-010",
+            "name": "Đau vùng trên rốn sau ăn"
           }
         },
         {
           "date": "2025-02-15",
           "reason": "Sốt, ho, đau họng",
           "diagnosis": {
-            "code": "J06.9",
-            "name": "Nhiễm trùng đường hô hấp trên cấp"
+            "code": "DEMO-008",
+            "name": "Ho và rát họng mới xuất hiện"
           }
         },
         {
           "date": "2025-03-05",
           "reason": "Tái khám định kỳ",
           "diagnosis": {
-            "code": "M17",
-            "name": "Thoái hóa khớp gối"
+            "code": "DEMO-006",
+            "name": "Đau gối khi đi lại kéo dài"
           }
         },
         {
           "date": "2026-05-26",
           "reason": "Đau thắt lưng khi mang vác",
           "diagnosis": {
-            "code": "M54.5",
-            "name": "Đau vùng thắt lưng"
+            "code": "DEMO-011",
+            "name": "Đau lưng sau khi mang vật nặng"
           }
         }
       ],
@@ -1346,13 +1346,13 @@
       "allergies": [],
       "chronicConditions": [
         {
-          "code": "E78",
-          "name": "Rối loạn lipid máu",
+          "code": "DEMO-003",
+          "name": "Mỡ máu cao trong lần kiểm tra",
           "since": "2026-06-18"
         },
         {
-          "code": "J45",
-          "name": "Hen phế quản",
+          "code": "DEMO-004",
+          "name": "Khò khè và khó thở tái diễn",
           "since": "2021-06-21"
         }
       ],
@@ -1373,24 +1373,24 @@
           "date": "2025-01-01",
           "reason": "Sốt, ho, đau họng",
           "diagnosis": {
-            "code": "J06.9",
-            "name": "Nhiễm trùng đường hô hấp trên cấp"
+            "code": "DEMO-008",
+            "name": "Ho và rát họng mới xuất hiện"
           }
         },
         {
           "date": "2025-01-07",
           "reason": "Đi ngoài phân lỏng nhiều lần",
           "diagnosis": {
-            "code": "A09",
-            "name": "Tiêu chảy và viêm dạ dày ruột"
+            "code": "DEMO-009",
+            "name": "Đi ngoài phân lỏng nhiều lần"
           }
         },
         {
           "date": "2025-09-24",
           "reason": "Đau thắt lưng khi mang vác",
           "diagnosis": {
-            "code": "M54.5",
-            "name": "Đau vùng thắt lưng"
+            "code": "DEMO-011",
+            "name": "Đau lưng sau khi mang vật nặng"
           }
         }
       ],
@@ -1439,8 +1439,8 @@
       ],
       "chronicConditions": [
         {
-          "code": "E11",
-          "name": "Đái tháo đường type 2",
+          "code": "DEMO-002",
+          "name": "Theo dõi đường huyết tăng kéo dài",
           "since": "2019-04-09"
         }
       ],
@@ -1456,16 +1456,16 @@
           "date": "2025-06-17",
           "reason": "Đau thượng vị sau ăn",
           "diagnosis": {
-            "code": "K29.7",
-            "name": "Viêm dạ dày"
+            "code": "DEMO-010",
+            "name": "Đau vùng trên rốn sau ăn"
           }
         },
         {
           "date": "2026-04-03",
           "reason": "Đau thượng vị sau ăn",
           "diagnosis": {
-            "code": "K29.7",
-            "name": "Viêm dạ dày"
+            "code": "DEMO-010",
+            "name": "Đau vùng trên rốn sau ăn"
           }
         }
       ],
@@ -1513,40 +1513,40 @@
           "date": "2025-02-01",
           "reason": "Đau thắt lưng khi mang vác",
           "diagnosis": {
-            "code": "M54.5",
-            "name": "Đau vùng thắt lưng"
+            "code": "DEMO-011",
+            "name": "Đau lưng sau khi mang vật nặng"
           }
         },
         {
           "date": "2025-09-10",
           "reason": "Đau thượng vị sau ăn",
           "diagnosis": {
-            "code": "K29.7",
-            "name": "Viêm dạ dày"
+            "code": "DEMO-010",
+            "name": "Đau vùng trên rốn sau ăn"
           }
         },
         {
           "date": "2026-01-08",
           "reason": "Sốt, ho, đau họng",
           "diagnosis": {
-            "code": "J06.9",
-            "name": "Nhiễm trùng đường hô hấp trên cấp"
+            "code": "DEMO-008",
+            "name": "Ho và rát họng mới xuất hiện"
           }
         },
         {
           "date": "2026-05-12",
           "reason": "Đau thượng vị sau ăn",
           "diagnosis": {
-            "code": "K29.7",
-            "name": "Viêm dạ dày"
+            "code": "DEMO-010",
+            "name": "Đau vùng trên rốn sau ăn"
           }
         },
         {
           "date": "2026-08-26",
           "reason": "Đi ngoài phân lỏng nhiều lần",
           "diagnosis": {
-            "code": "A09",
-            "name": "Tiêu chảy và viêm dạ dày ruột"
+            "code": "DEMO-009",
+            "name": "Đi ngoài phân lỏng nhiều lần"
           }
         }
       ],
@@ -1612,40 +1612,40 @@
           "date": "2025-04-29",
           "reason": "Sốt, ho, đau họng",
           "diagnosis": {
-            "code": "J06.9",
-            "name": "Nhiễm trùng đường hô hấp trên cấp"
+            "code": "DEMO-008",
+            "name": "Ho và rát họng mới xuất hiện"
           }
         },
         {
           "date": "2025-09-04",
           "reason": "Sốt, ho, đau họng",
           "diagnosis": {
-            "code": "J06.9",
-            "name": "Nhiễm trùng đường hô hấp trên cấp"
+            "code": "DEMO-008",
+            "name": "Ho và rát họng mới xuất hiện"
           }
         },
         {
           "date": "2026-05-10",
           "reason": "Sốt, ho, đau họng",
           "diagnosis": {
-            "code": "J06.9",
-            "name": "Nhiễm trùng đường hô hấp trên cấp"
+            "code": "DEMO-008",
+            "name": "Ho và rát họng mới xuất hiện"
           }
         },
         {
           "date": "2026-06-24",
           "reason": "Đau thượng vị sau ăn",
           "diagnosis": {
-            "code": "K29.7",
-            "name": "Viêm dạ dày"
+            "code": "DEMO-010",
+            "name": "Đau vùng trên rốn sau ăn"
           }
         },
         {
           "date": "2026-08-07",
           "reason": "Đau đầu, chóng mặt",
           "diagnosis": {
-            "code": "R51",
-            "name": "Đau đầu"
+            "code": "DEMO-012",
+            "name": "Nhức đầu kèm choáng nhẹ"
           }
         }
       ],
@@ -1687,16 +1687,16 @@
           "date": "2025-02-01",
           "reason": "Đau đầu, chóng mặt",
           "diagnosis": {
-            "code": "R51",
-            "name": "Đau đầu"
+            "code": "DEMO-012",
+            "name": "Nhức đầu kèm choáng nhẹ"
           }
         },
         {
           "date": "2026-04-12",
           "reason": "Đau đầu, chóng mặt",
           "diagnosis": {
-            "code": "R51",
-            "name": "Đau đầu"
+            "code": "DEMO-012",
+            "name": "Nhức đầu kèm choáng nhẹ"
           }
         }
       ],
@@ -1738,24 +1738,24 @@
           "date": "2024-12-04",
           "reason": "Sốt, ho, đau họng",
           "diagnosis": {
-            "code": "J06.9",
-            "name": "Nhiễm trùng đường hô hấp trên cấp"
+            "code": "DEMO-008",
+            "name": "Ho và rát họng mới xuất hiện"
           }
         },
         {
           "date": "2025-12-17",
           "reason": "Đi ngoài phân lỏng nhiều lần",
           "diagnosis": {
-            "code": "A09",
-            "name": "Tiêu chảy và viêm dạ dày ruột"
+            "code": "DEMO-009",
+            "name": "Đi ngoài phân lỏng nhiều lần"
           }
         },
         {
           "date": "2026-04-12",
           "reason": "Đau đầu, chóng mặt",
           "diagnosis": {
-            "code": "R51",
-            "name": "Đau đầu"
+            "code": "DEMO-012",
+            "name": "Nhức đầu kèm choáng nhẹ"
           }
         }
       ],
@@ -1798,8 +1798,8 @@
       ],
       "chronicConditions": [
         {
-          "code": "J45",
-          "name": "Hen phế quản",
+          "code": "DEMO-004",
+          "name": "Khò khè và khó thở tái diễn",
           "since": "2024-06-02"
         }
       ],
@@ -1815,8 +1815,8 @@
           "date": "2025-08-13",
           "reason": "Đau đầu, chóng mặt",
           "diagnosis": {
-            "code": "R51",
-            "name": "Đau đầu"
+            "code": "DEMO-012",
+            "name": "Nhức đầu kèm choáng nhẹ"
           }
         }
       ],
@@ -1883,8 +1883,8 @@
       "allergies": [],
       "chronicConditions": [
         {
-          "code": "E78",
-          "name": "Rối loạn lipid máu",
+          "code": "DEMO-003",
+          "name": "Mỡ máu cao trong lần kiểm tra",
           "since": "2024-07-31"
         }
       ],
@@ -1900,40 +1900,40 @@
           "date": "2025-01-01",
           "reason": "Đau thắt lưng khi mang vác",
           "diagnosis": {
-            "code": "M54.5",
-            "name": "Đau vùng thắt lưng"
+            "code": "DEMO-011",
+            "name": "Đau lưng sau khi mang vật nặng"
           }
         },
         {
           "date": "2025-05-12",
           "reason": "Sốt, ho, đau họng",
           "diagnosis": {
-            "code": "J06.9",
-            "name": "Nhiễm trùng đường hô hấp trên cấp"
+            "code": "DEMO-008",
+            "name": "Ho và rát họng mới xuất hiện"
           }
         },
         {
           "date": "2025-09-17",
           "reason": "Đau đầu, chóng mặt",
           "diagnosis": {
-            "code": "R51",
-            "name": "Đau đầu"
+            "code": "DEMO-012",
+            "name": "Nhức đầu kèm choáng nhẹ"
           }
         },
         {
           "date": "2025-10-10",
           "reason": "Đi ngoài phân lỏng nhiều lần",
           "diagnosis": {
-            "code": "A09",
-            "name": "Tiêu chảy và viêm dạ dày ruột"
+            "code": "DEMO-009",
+            "name": "Đi ngoài phân lỏng nhiều lần"
           }
         },
         {
           "date": "2026-08-20",
           "reason": "Sốt, ho, đau họng",
           "diagnosis": {
-            "code": "J06.9",
-            "name": "Nhiễm trùng đường hô hấp trên cấp"
+            "code": "DEMO-008",
+            "name": "Ho và rát họng mới xuất hiện"
           }
         }
       ],
@@ -1982,18 +1982,18 @@
       "allergies": [],
       "chronicConditions": [
         {
-          "code": "E11",
-          "name": "Đái tháo đường type 2",
+          "code": "DEMO-002",
+          "name": "Theo dõi đường huyết tăng kéo dài",
           "since": "2025-10-04"
         },
         {
-          "code": "J45",
-          "name": "Hen phế quản",
+          "code": "DEMO-004",
+          "name": "Khò khè và khó thở tái diễn",
           "since": "2013-07-26"
         },
         {
-          "code": "K21",
-          "name": "Trào ngược dạ dày thực quản",
+          "code": "DEMO-005",
+          "name": "Ợ nóng sau bữa ăn",
           "since": "2017-08-15"
         }
       ],
@@ -2019,40 +2019,40 @@
           "date": "2025-04-27",
           "reason": "Đau thắt lưng khi mang vác",
           "diagnosis": {
-            "code": "M54.5",
-            "name": "Đau vùng thắt lưng"
+            "code": "DEMO-011",
+            "name": "Đau lưng sau khi mang vật nặng"
           }
         },
         {
           "date": "2026-05-03",
           "reason": "Đau thượng vị sau ăn",
           "diagnosis": {
-            "code": "K29.7",
-            "name": "Viêm dạ dày"
+            "code": "DEMO-010",
+            "name": "Đau vùng trên rốn sau ăn"
           }
         },
         {
           "date": "2026-05-29",
           "reason": "Đau đầu, chóng mặt",
           "diagnosis": {
-            "code": "R51",
-            "name": "Đau đầu"
+            "code": "DEMO-012",
+            "name": "Nhức đầu kèm choáng nhẹ"
           }
         },
         {
           "date": "2026-06-27",
           "reason": "Sốt, ho, đau họng",
           "diagnosis": {
-            "code": "J06.9",
-            "name": "Nhiễm trùng đường hô hấp trên cấp"
+            "code": "DEMO-008",
+            "name": "Ho và rát họng mới xuất hiện"
           }
         },
         {
           "date": "2026-08-30",
           "reason": "Đau thượng vị sau ăn",
           "diagnosis": {
-            "code": "K29.7",
-            "name": "Viêm dạ dày"
+            "code": "DEMO-010",
+            "name": "Đau vùng trên rốn sau ăn"
           }
         }
       ],
@@ -2075,16 +2075,16 @@
           "date": "2025-03-17",
           "reason": "Đau đầu, chóng mặt",
           "diagnosis": {
-            "code": "R51",
-            "name": "Đau đầu"
+            "code": "DEMO-012",
+            "name": "Nhức đầu kèm choáng nhẹ"
           }
         },
         {
           "date": "2026-06-29",
           "reason": "Sốt, ho, đau họng",
           "diagnosis": {
-            "code": "J06.9",
-            "name": "Nhiễm trùng đường hô hấp trên cấp"
+            "code": "DEMO-008",
+            "name": "Ho và rát họng mới xuất hiện"
           }
         }
       ],
@@ -2121,13 +2121,13 @@
       "allergies": [],
       "chronicConditions": [
         {
-          "code": "E11",
-          "name": "Đái tháo đường type 2",
+          "code": "DEMO-002",
+          "name": "Theo dõi đường huyết tăng kéo dài",
           "since": "2018-11-25"
         },
         {
-          "code": "E78",
-          "name": "Rối loạn lipid máu",
+          "code": "DEMO-003",
+          "name": "Mỡ máu cao trong lần kiểm tra",
           "since": "2014-12-14"
         }
       ],
@@ -2148,40 +2148,40 @@
           "date": "2025-08-11",
           "reason": "Đau thắt lưng khi mang vác",
           "diagnosis": {
-            "code": "M54.5",
-            "name": "Đau vùng thắt lưng"
+            "code": "DEMO-011",
+            "name": "Đau lưng sau khi mang vật nặng"
           }
         },
         {
           "date": "2025-12-08",
           "reason": "Tái khám định kỳ",
           "diagnosis": {
-            "code": "E78",
-            "name": "Rối loạn lipid máu"
+            "code": "DEMO-003",
+            "name": "Mỡ máu cao trong lần kiểm tra"
           }
         },
         {
           "date": "2026-02-07",
           "reason": "Đau đầu, chóng mặt",
           "diagnosis": {
-            "code": "R51",
-            "name": "Đau đầu"
+            "code": "DEMO-012",
+            "name": "Nhức đầu kèm choáng nhẹ"
           }
         },
         {
           "date": "2026-04-22",
           "reason": "Tái khám định kỳ",
           "diagnosis": {
-            "code": "E78",
-            "name": "Rối loạn lipid máu"
+            "code": "DEMO-003",
+            "name": "Mỡ máu cao trong lần kiểm tra"
           }
         },
         {
           "date": "2026-06-18",
           "reason": "Sốt, ho, đau họng",
           "diagnosis": {
-            "code": "J06.9",
-            "name": "Nhiễm trùng đường hô hấp trên cấp"
+            "code": "DEMO-008",
+            "name": "Ho và rát họng mới xuất hiện"
           }
         }
       ],
@@ -2242,8 +2242,8 @@
       "allergies": [],
       "chronicConditions": [
         {
-          "code": "E11",
-          "name": "Đái tháo đường type 2",
+          "code": "DEMO-002",
+          "name": "Theo dõi đường huyết tăng kéo dài",
           "since": "2013-08-24"
         }
       ],
@@ -2259,24 +2259,24 @@
           "date": "2024-12-02",
           "reason": "Tái khám định kỳ",
           "diagnosis": {
-            "code": "E11",
-            "name": "Đái tháo đường type 2"
+            "code": "DEMO-002",
+            "name": "Theo dõi đường huyết tăng kéo dài"
           }
         },
         {
           "date": "2024-12-05",
           "reason": "Đi ngoài phân lỏng nhiều lần",
           "diagnosis": {
-            "code": "A09",
-            "name": "Tiêu chảy và viêm dạ dày ruột"
+            "code": "DEMO-009",
+            "name": "Đi ngoài phân lỏng nhiều lần"
           }
         },
         {
           "date": "2025-03-24",
           "reason": "Đau thượng vị sau ăn",
           "diagnosis": {
-            "code": "K29.7",
-            "name": "Viêm dạ dày"
+            "code": "DEMO-010",
+            "name": "Đau vùng trên rốn sau ăn"
           }
         }
       ],
@@ -2336,13 +2336,13 @@
       ],
       "chronicConditions": [
         {
-          "code": "I10",
-          "name": "Tăng huyết áp vô căn",
+          "code": "DEMO-001",
+          "name": "Huyết áp thường cao khi đo lại",
           "since": "2018-11-08"
         },
         {
-          "code": "E11",
-          "name": "Đái tháo đường type 2",
+          "code": "DEMO-002",
+          "name": "Theo dõi đường huyết tăng kéo dài",
           "since": "2022-05-22"
         }
       ],
@@ -2363,16 +2363,16 @@
           "date": "2024-11-01",
           "reason": "Đau thắt lưng khi mang vác",
           "diagnosis": {
-            "code": "M54.5",
-            "name": "Đau vùng thắt lưng"
+            "code": "DEMO-011",
+            "name": "Đau lưng sau khi mang vật nặng"
           }
         },
         {
           "date": "2026-07-24",
           "reason": "Sốt, ho, đau họng",
           "diagnosis": {
-            "code": "J06.9",
-            "name": "Nhiễm trùng đường hô hấp trên cấp"
+            "code": "DEMO-008",
+            "name": "Ho và rát họng mới xuất hiện"
           }
         }
       ],
@@ -2409,13 +2409,13 @@
       "allergies": [],
       "chronicConditions": [
         {
-          "code": "I10",
-          "name": "Tăng huyết áp vô căn",
+          "code": "DEMO-001",
+          "name": "Huyết áp thường cao khi đo lại",
           "since": "2019-07-22"
         },
         {
-          "code": "J45",
-          "name": "Hen phế quản",
+          "code": "DEMO-004",
+          "name": "Khò khè và khó thở tái diễn",
           "since": "2019-09-01"
         }
       ],
@@ -2436,8 +2436,8 @@
           "date": "2025-03-14",
           "reason": "Đau đầu, chóng mặt",
           "diagnosis": {
-            "code": "R51",
-            "name": "Đau đầu"
+            "code": "DEMO-012",
+            "name": "Nhức đầu kèm choáng nhẹ"
           }
         }
       ],
@@ -2467,32 +2467,32 @@
           "date": "2024-11-01",
           "reason": "Đau thắt lưng khi mang vác",
           "diagnosis": {
-            "code": "M54.5",
-            "name": "Đau vùng thắt lưng"
+            "code": "DEMO-011",
+            "name": "Đau lưng sau khi mang vật nặng"
           }
         },
         {
           "date": "2025-03-20",
           "reason": "Đau đầu, chóng mặt",
           "diagnosis": {
-            "code": "R51",
-            "name": "Đau đầu"
+            "code": "DEMO-012",
+            "name": "Nhức đầu kèm choáng nhẹ"
           }
         },
         {
           "date": "2026-01-10",
           "reason": "Đau thắt lưng khi mang vác",
           "diagnosis": {
-            "code": "M54.5",
-            "name": "Đau vùng thắt lưng"
+            "code": "DEMO-011",
+            "name": "Đau lưng sau khi mang vật nặng"
           }
         },
         {
           "date": "2026-09-01",
           "reason": "Sốt, ho, đau họng",
           "diagnosis": {
-            "code": "J06.9",
-            "name": "Nhiễm trùng đường hô hấp trên cấp"
+            "code": "DEMO-008",
+            "name": "Ho và rát họng mới xuất hiện"
           }
         }
       ],
@@ -2541,13 +2541,13 @@
       ],
       "chronicConditions": [
         {
-          "code": "E11",
-          "name": "Đái tháo đường type 2",
+          "code": "DEMO-002",
+          "name": "Theo dõi đường huyết tăng kéo dài",
           "since": "2026-06-22"
         },
         {
-          "code": "E78",
-          "name": "Rối loạn lipid máu",
+          "code": "DEMO-003",
+          "name": "Mỡ máu cao trong lần kiểm tra",
           "since": "2026-04-09"
         }
       ],
@@ -2568,24 +2568,24 @@
           "date": "2025-04-20",
           "reason": "Đau thượng vị sau ăn",
           "diagnosis": {
-            "code": "K29.7",
-            "name": "Viêm dạ dày"
+            "code": "DEMO-010",
+            "name": "Đau vùng trên rốn sau ăn"
           }
         },
         {
           "date": "2026-01-04",
           "reason": "Đau thắt lưng khi mang vác",
           "diagnosis": {
-            "code": "M54.5",
-            "name": "Đau vùng thắt lưng"
+            "code": "DEMO-011",
+            "name": "Đau lưng sau khi mang vật nặng"
           }
         },
         {
           "date": "2026-10-10",
           "reason": "Đau thượng vị sau ăn",
           "diagnosis": {
-            "code": "K29.7",
-            "name": "Viêm dạ dày"
+            "code": "DEMO-010",
+            "name": "Đau vùng trên rốn sau ăn"
           }
         }
       ],
@@ -2645,8 +2645,8 @@
           "date": "2025-03-30",
           "reason": "Đau thượng vị sau ăn",
           "diagnosis": {
-            "code": "K29.7",
-            "name": "Viêm dạ dày"
+            "code": "DEMO-010",
+            "name": "Đau vùng trên rốn sau ăn"
           }
         }
       ],
@@ -2683,13 +2683,13 @@
       "allergies": [],
       "chronicConditions": [
         {
-          "code": "E78",
-          "name": "Rối loạn lipid máu",
+          "code": "DEMO-003",
+          "name": "Mỡ máu cao trong lần kiểm tra",
           "since": "2023-04-21"
         },
         {
-          "code": "J45",
-          "name": "Hen phế quản",
+          "code": "DEMO-004",
+          "name": "Khò khè và khó thở tái diễn",
           "since": "2022-01-14"
         }
       ],
@@ -2710,24 +2710,24 @@
           "date": "2024-11-24",
           "reason": "Đau thắt lưng khi mang vác",
           "diagnosis": {
-            "code": "M54.5",
-            "name": "Đau vùng thắt lưng"
+            "code": "DEMO-011",
+            "name": "Đau lưng sau khi mang vật nặng"
           }
         },
         {
           "date": "2026-03-17",
           "reason": "Đau thắt lưng khi mang vác",
           "diagnosis": {
-            "code": "M54.5",
-            "name": "Đau vùng thắt lưng"
+            "code": "DEMO-011",
+            "name": "Đau lưng sau khi mang vật nặng"
           }
         },
         {
           "date": "2026-05-31",
           "reason": "Tái khám định kỳ",
           "diagnosis": {
-            "code": "E78",
-            "name": "Rối loạn lipid máu"
+            "code": "DEMO-003",
+            "name": "Mỡ máu cao trong lần kiểm tra"
           }
         }
       ],
@@ -2770,8 +2770,8 @@
       "allergies": [],
       "chronicConditions": [
         {
-          "code": "J44",
-          "name": "Bệnh phổi tắc nghẽn mạn tính",
+          "code": "DEMO-007",
+          "name": "Hụt hơi kéo dài khi gắng sức",
           "since": "2025-11-28"
         }
       ],
@@ -2787,24 +2787,24 @@
           "date": "2025-08-31",
           "reason": "Đau đầu, chóng mặt",
           "diagnosis": {
-            "code": "R51",
-            "name": "Đau đầu"
+            "code": "DEMO-012",
+            "name": "Nhức đầu kèm choáng nhẹ"
           }
         },
         {
           "date": "2025-12-03",
           "reason": "Đau thắt lưng khi mang vác",
           "diagnosis": {
-            "code": "M54.5",
-            "name": "Đau vùng thắt lưng"
+            "code": "DEMO-011",
+            "name": "Đau lưng sau khi mang vật nặng"
           }
         },
         {
           "date": "2026-05-23",
           "reason": "Đau thắt lưng khi mang vác",
           "diagnosis": {
-            "code": "M54.5",
-            "name": "Đau vùng thắt lưng"
+            "code": "DEMO-011",
+            "name": "Đau lưng sau khi mang vật nặng"
           }
         }
       ],
@@ -2865,8 +2865,8 @@
       "allergies": [],
       "chronicConditions": [
         {
-          "code": "K21",
-          "name": "Trào ngược dạ dày thực quản",
+          "code": "DEMO-005",
+          "name": "Ợ nóng sau bữa ăn",
           "since": "2025-12-02"
         }
       ],
@@ -2882,24 +2882,24 @@
           "date": "2025-03-05",
           "reason": "Đi ngoài phân lỏng nhiều lần",
           "diagnosis": {
-            "code": "A09",
-            "name": "Tiêu chảy và viêm dạ dày ruột"
+            "code": "DEMO-009",
+            "name": "Đi ngoài phân lỏng nhiều lần"
           }
         },
         {
           "date": "2025-05-21",
           "reason": "Đau thắt lưng khi mang vác",
           "diagnosis": {
-            "code": "M54.5",
-            "name": "Đau vùng thắt lưng"
+            "code": "DEMO-011",
+            "name": "Đau lưng sau khi mang vật nặng"
           }
         },
         {
           "date": "2025-09-07",
           "reason": "Tái khám định kỳ",
           "diagnosis": {
-            "code": "K21",
-            "name": "Trào ngược dạ dày thực quản"
+            "code": "DEMO-005",
+            "name": "Ợ nóng sau bữa ăn"
           }
         }
       ],
@@ -2942,18 +2942,18 @@
       "allergies": [],
       "chronicConditions": [
         {
-          "code": "I10",
-          "name": "Tăng huyết áp vô căn",
+          "code": "DEMO-001",
+          "name": "Huyết áp thường cao khi đo lại",
           "since": "2023-11-18"
         },
         {
-          "code": "J45",
-          "name": "Hen phế quản",
+          "code": "DEMO-004",
+          "name": "Khò khè và khó thở tái diễn",
           "since": "2024-11-23"
         },
         {
-          "code": "M17",
-          "name": "Thoái hóa khớp gối",
+          "code": "DEMO-006",
+          "name": "Đau gối khi đi lại kéo dài",
           "since": "2023-02-16"
         }
       ],
@@ -2979,32 +2979,32 @@
           "date": "2025-03-30",
           "reason": "Đau thượng vị sau ăn",
           "diagnosis": {
-            "code": "K29.7",
-            "name": "Viêm dạ dày"
+            "code": "DEMO-010",
+            "name": "Đau vùng trên rốn sau ăn"
           }
         },
         {
           "date": "2025-05-22",
           "reason": "Đau thượng vị sau ăn",
           "diagnosis": {
-            "code": "K29.7",
-            "name": "Viêm dạ dày"
+            "code": "DEMO-010",
+            "name": "Đau vùng trên rốn sau ăn"
           }
         },
         {
           "date": "2025-10-10",
           "reason": "Đi ngoài phân lỏng nhiều lần",
           "diagnosis": {
-            "code": "A09",
-            "name": "Tiêu chảy và viêm dạ dày ruột"
+            "code": "DEMO-009",
+            "name": "Đi ngoài phân lỏng nhiều lần"
           }
         },
         {
           "date": "2026-10-03",
           "reason": "Đau thượng vị sau ăn",
           "diagnosis": {
-            "code": "K29.7",
-            "name": "Viêm dạ dày"
+            "code": "DEMO-010",
+            "name": "Đau vùng trên rốn sau ăn"
           }
         }
       ],
@@ -3047,18 +3047,18 @@
       ],
       "chronicConditions": [
         {
-          "code": "I10",
-          "name": "Tăng huyết áp vô căn",
+          "code": "DEMO-001",
+          "name": "Huyết áp thường cao khi đo lại",
           "since": "2012-04-30"
         },
         {
-          "code": "E11",
-          "name": "Đái tháo đường type 2",
+          "code": "DEMO-002",
+          "name": "Theo dõi đường huyết tăng kéo dài",
           "since": "2012-04-21"
         },
         {
-          "code": "M17",
-          "name": "Thoái hóa khớp gối",
+          "code": "DEMO-006",
+          "name": "Đau gối khi đi lại kéo dài",
           "since": "2015-06-15"
         }
       ],
@@ -3084,16 +3084,16 @@
           "date": "2024-12-02",
           "reason": "Đi ngoài phân lỏng nhiều lần",
           "diagnosis": {
-            "code": "A09",
-            "name": "Tiêu chảy và viêm dạ dày ruột"
+            "code": "DEMO-009",
+            "name": "Đi ngoài phân lỏng nhiều lần"
           }
         },
         {
           "date": "2025-10-26",
           "reason": "Đau thượng vị sau ăn",
           "diagnosis": {
-            "code": "K29.7",
-            "name": "Viêm dạ dày"
+            "code": "DEMO-010",
+            "name": "Đau vùng trên rốn sau ăn"
           }
         }
       ],
@@ -3136,13 +3136,13 @@
       "allergies": [],
       "chronicConditions": [
         {
-          "code": "I10",
-          "name": "Tăng huyết áp vô căn",
+          "code": "DEMO-001",
+          "name": "Huyết áp thường cao khi đo lại",
           "since": "2024-05-29"
         },
         {
-          "code": "E11",
-          "name": "Đái tháo đường type 2",
+          "code": "DEMO-002",
+          "name": "Theo dõi đường huyết tăng kéo dài",
           "since": "2025-12-21"
         }
       ],
@@ -3163,8 +3163,8 @@
           "date": "2024-11-29",
           "reason": "Đi ngoài phân lỏng nhiều lần",
           "diagnosis": {
-            "code": "A09",
-            "name": "Tiêu chảy và viêm dạ dày ruột"
+            "code": "DEMO-009",
+            "name": "Đi ngoài phân lỏng nhiều lần"
           }
         }
       ],
@@ -3207,18 +3207,18 @@
       ],
       "chronicConditions": [
         {
-          "code": "E78",
-          "name": "Rối loạn lipid máu",
+          "code": "DEMO-003",
+          "name": "Mỡ máu cao trong lần kiểm tra",
           "since": "2014-05-25"
         },
         {
-          "code": "K21",
-          "name": "Trào ngược dạ dày thực quản",
+          "code": "DEMO-005",
+          "name": "Ợ nóng sau bữa ăn",
           "since": "2016-06-12"
         },
         {
-          "code": "M17",
-          "name": "Thoái hóa khớp gối",
+          "code": "DEMO-006",
+          "name": "Đau gối khi đi lại kéo dài",
           "since": "2015-07-01"
         }
       ],
@@ -3244,40 +3244,40 @@
           "date": "2025-09-23",
           "reason": "Đau đầu, chóng mặt",
           "diagnosis": {
-            "code": "R51",
-            "name": "Đau đầu"
+            "code": "DEMO-012",
+            "name": "Nhức đầu kèm choáng nhẹ"
           }
         },
         {
           "date": "2025-12-07",
           "reason": "Đau thắt lưng khi mang vác",
           "diagnosis": {
-            "code": "M54.5",
-            "name": "Đau vùng thắt lưng"
+            "code": "DEMO-011",
+            "name": "Đau lưng sau khi mang vật nặng"
           }
         },
         {
           "date": "2025-12-30",
           "reason": "Sốt, ho, đau họng",
           "diagnosis": {
-            "code": "J06.9",
-            "name": "Nhiễm trùng đường hô hấp trên cấp"
+            "code": "DEMO-008",
+            "name": "Ho và rát họng mới xuất hiện"
           }
         },
         {
           "date": "2026-06-26",
           "reason": "Tái khám định kỳ",
           "diagnosis": {
-            "code": "K21",
-            "name": "Trào ngược dạ dày thực quản"
+            "code": "DEMO-005",
+            "name": "Ợ nóng sau bữa ăn"
           }
         },
         {
           "date": "2026-09-29",
           "reason": "Tái khám định kỳ",
           "diagnosis": {
-            "code": "K21",
-            "name": "Trào ngược dạ dày thực quản"
+            "code": "DEMO-005",
+            "name": "Ợ nóng sau bữa ăn"
           }
         }
       ],
@@ -3319,32 +3319,32 @@
           "date": "2024-11-20",
           "reason": "Đau đầu, chóng mặt",
           "diagnosis": {
-            "code": "R51",
-            "name": "Đau đầu"
+            "code": "DEMO-012",
+            "name": "Nhức đầu kèm choáng nhẹ"
           }
         },
         {
           "date": "2025-10-12",
           "reason": "Sốt, ho, đau họng",
           "diagnosis": {
-            "code": "J06.9",
-            "name": "Nhiễm trùng đường hô hấp trên cấp"
+            "code": "DEMO-008",
+            "name": "Ho và rát họng mới xuất hiện"
           }
         },
         {
           "date": "2026-02-12",
           "reason": "Đau đầu, chóng mặt",
           "diagnosis": {
-            "code": "R51",
-            "name": "Đau đầu"
+            "code": "DEMO-012",
+            "name": "Nhức đầu kèm choáng nhẹ"
           }
         },
         {
           "date": "2026-07-27",
           "reason": "Sốt, ho, đau họng",
           "diagnosis": {
-            "code": "J06.9",
-            "name": "Nhiễm trùng đường hô hấp trên cấp"
+            "code": "DEMO-008",
+            "name": "Ho và rát họng mới xuất hiện"
           }
         }
       ],
@@ -3380,24 +3380,24 @@
           "date": "2025-01-04",
           "reason": "Đi ngoài phân lỏng nhiều lần",
           "diagnosis": {
-            "code": "A09",
-            "name": "Tiêu chảy và viêm dạ dày ruột"
+            "code": "DEMO-009",
+            "name": "Đi ngoài phân lỏng nhiều lần"
           }
         },
         {
           "date": "2025-04-24",
           "reason": "Đau thượng vị sau ăn",
           "diagnosis": {
-            "code": "K29.7",
-            "name": "Viêm dạ dày"
+            "code": "DEMO-010",
+            "name": "Đau vùng trên rốn sau ăn"
           }
         },
         {
           "date": "2026-05-16",
           "reason": "Đi ngoài phân lỏng nhiều lần",
           "diagnosis": {
-            "code": "A09",
-            "name": "Tiêu chảy và viêm dạ dày ruột"
+            "code": "DEMO-009",
+            "name": "Đi ngoài phân lỏng nhiều lần"
           }
         }
       ],
@@ -3422,8 +3422,8 @@
       "allergies": [],
       "chronicConditions": [
         {
-          "code": "E78",
-          "name": "Rối loạn lipid máu",
+          "code": "DEMO-003",
+          "name": "Mỡ máu cao trong lần kiểm tra",
           "since": "2026-04-10"
         }
       ],
@@ -3439,32 +3439,32 @@
           "date": "2025-10-01",
           "reason": "Tái khám định kỳ",
           "diagnosis": {
-            "code": "E78",
-            "name": "Rối loạn lipid máu"
+            "code": "DEMO-003",
+            "name": "Mỡ máu cao trong lần kiểm tra"
           }
         },
         {
           "date": "2025-11-24",
           "reason": "Tái khám định kỳ",
           "diagnosis": {
-            "code": "E78",
-            "name": "Rối loạn lipid máu"
+            "code": "DEMO-003",
+            "name": "Mỡ máu cao trong lần kiểm tra"
           }
         },
         {
           "date": "2025-12-17",
           "reason": "Đau thắt lưng khi mang vác",
           "diagnosis": {
-            "code": "M54.5",
-            "name": "Đau vùng thắt lưng"
+            "code": "DEMO-011",
+            "name": "Đau lưng sau khi mang vật nặng"
           }
         },
         {
           "date": "2026-06-12",
           "reason": "Tái khám định kỳ",
           "diagnosis": {
-            "code": "E78",
-            "name": "Rối loạn lipid máu"
+            "code": "DEMO-003",
+            "name": "Mỡ máu cao trong lần kiểm tra"
           }
         }
       ],
@@ -3525,18 +3525,18 @@
       ],
       "chronicConditions": [
         {
-          "code": "E11",
-          "name": "Đái tháo đường type 2",
+          "code": "DEMO-002",
+          "name": "Theo dõi đường huyết tăng kéo dài",
           "since": "2021-11-01"
         },
         {
-          "code": "J45",
-          "name": "Hen phế quản",
+          "code": "DEMO-004",
+          "name": "Khò khè và khó thở tái diễn",
           "since": "2013-11-07"
         },
         {
-          "code": "J44",
-          "name": "Bệnh phổi tắc nghẽn mạn tính",
+          "code": "DEMO-007",
+          "name": "Hụt hơi kéo dài khi gắng sức",
           "since": "2016-08-25"
         }
       ],
@@ -3562,16 +3562,16 @@
           "date": "2024-12-11",
           "reason": "Đi ngoài phân lỏng nhiều lần",
           "diagnosis": {
-            "code": "A09",
-            "name": "Tiêu chảy và viêm dạ dày ruột"
+            "code": "DEMO-009",
+            "name": "Đi ngoài phân lỏng nhiều lần"
           }
         },
         {
           "date": "2025-03-27",
           "reason": "Đau đầu, chóng mặt",
           "diagnosis": {
-            "code": "R51",
-            "name": "Đau đầu"
+            "code": "DEMO-012",
+            "name": "Nhức đầu kèm choáng nhẹ"
           }
         }
       ],
@@ -3626,18 +3626,18 @@
       "allergies": [],
       "chronicConditions": [
         {
-          "code": "I10",
-          "name": "Tăng huyết áp vô căn",
+          "code": "DEMO-001",
+          "name": "Huyết áp thường cao khi đo lại",
           "since": "2016-06-12"
         },
         {
-          "code": "E78",
-          "name": "Rối loạn lipid máu",
+          "code": "DEMO-003",
+          "name": "Mỡ máu cao trong lần kiểm tra",
           "since": "2019-04-07"
         },
         {
-          "code": "K21",
-          "name": "Trào ngược dạ dày thực quản",
+          "code": "DEMO-005",
+          "name": "Ợ nóng sau bữa ăn",
           "since": "2018-08-12"
         }
       ],
@@ -3663,24 +3663,24 @@
           "date": "2025-09-01",
           "reason": "Đi ngoài phân lỏng nhiều lần",
           "diagnosis": {
-            "code": "A09",
-            "name": "Tiêu chảy và viêm dạ dày ruột"
+            "code": "DEMO-009",
+            "name": "Đi ngoài phân lỏng nhiều lần"
           }
         },
         {
           "date": "2026-02-16",
           "reason": "Sốt, ho, đau họng",
           "diagnosis": {
-            "code": "J06.9",
-            "name": "Nhiễm trùng đường hô hấp trên cấp"
+            "code": "DEMO-008",
+            "name": "Ho và rát họng mới xuất hiện"
           }
         },
         {
           "date": "2026-08-19",
           "reason": "Đi ngoài phân lỏng nhiều lần",
           "diagnosis": {
-            "code": "A09",
-            "name": "Tiêu chảy và viêm dạ dày ruột"
+            "code": "DEMO-009",
+            "name": "Đi ngoài phân lỏng nhiều lần"
           }
         }
       ],
@@ -3741,8 +3741,8 @@
       "allergies": [],
       "chronicConditions": [
         {
-          "code": "K21",
-          "name": "Trào ngược dạ dày thực quản",
+          "code": "DEMO-005",
+          "name": "Ợ nóng sau bữa ăn",
           "since": "2023-02-16"
         }
       ],
@@ -3758,16 +3758,16 @@
           "date": "2025-07-24",
           "reason": "Sốt, ho, đau họng",
           "diagnosis": {
-            "code": "J06.9",
-            "name": "Nhiễm trùng đường hô hấp trên cấp"
+            "code": "DEMO-008",
+            "name": "Ho và rát họng mới xuất hiện"
           }
         },
         {
           "date": "2026-10-06",
           "reason": "Đi ngoài phân lỏng nhiều lần",
           "diagnosis": {
-            "code": "A09",
-            "name": "Tiêu chảy và viêm dạ dày ruột"
+            "code": "DEMO-009",
+            "name": "Đi ngoài phân lỏng nhiều lần"
           }
         }
       ],
@@ -3810,18 +3810,18 @@
       "allergies": [],
       "chronicConditions": [
         {
-          "code": "J45",
-          "name": "Hen phế quản",
+          "code": "DEMO-004",
+          "name": "Khò khè và khó thở tái diễn",
           "since": "2022-10-01"
         },
         {
-          "code": "K21",
-          "name": "Trào ngược dạ dày thực quản",
+          "code": "DEMO-005",
+          "name": "Ợ nóng sau bữa ăn",
           "since": "2017-08-01"
         },
         {
-          "code": "J44",
-          "name": "Bệnh phổi tắc nghẽn mạn tính",
+          "code": "DEMO-007",
+          "name": "Hụt hơi kéo dài khi gắng sức",
           "since": "2020-10-20"
         }
       ],
@@ -3847,32 +3847,32 @@
           "date": "2025-03-25",
           "reason": "Sốt, ho, đau họng",
           "diagnosis": {
-            "code": "J06.9",
-            "name": "Nhiễm trùng đường hô hấp trên cấp"
+            "code": "DEMO-008",
+            "name": "Ho và rát họng mới xuất hiện"
           }
         },
         {
           "date": "2025-03-29",
           "reason": "Sốt, ho, đau họng",
           "diagnosis": {
-            "code": "J06.9",
-            "name": "Nhiễm trùng đường hô hấp trên cấp"
+            "code": "DEMO-008",
+            "name": "Ho và rát họng mới xuất hiện"
           }
         },
         {
           "date": "2026-01-24",
           "reason": "Đi ngoài phân lỏng nhiều lần",
           "diagnosis": {
-            "code": "A09",
-            "name": "Tiêu chảy và viêm dạ dày ruột"
+            "code": "DEMO-009",
+            "name": "Đi ngoài phân lỏng nhiều lần"
           }
         },
         {
           "date": "2026-05-14",
           "reason": "Đi ngoài phân lỏng nhiều lần",
           "diagnosis": {
-            "code": "A09",
-            "name": "Tiêu chảy và viêm dạ dày ruột"
+            "code": "DEMO-009",
+            "name": "Đi ngoài phân lỏng nhiều lần"
           }
         }
       ],
@@ -3920,16 +3920,16 @@
           "date": "2025-04-26",
           "reason": "Đau thượng vị sau ăn",
           "diagnosis": {
-            "code": "K29.7",
-            "name": "Viêm dạ dày"
+            "code": "DEMO-010",
+            "name": "Đau vùng trên rốn sau ăn"
           }
         },
         {
           "date": "2025-11-22",
           "reason": "Sốt, ho, đau họng",
           "diagnosis": {
-            "code": "J06.9",
-            "name": "Nhiễm trùng đường hô hấp trên cấp"
+            "code": "DEMO-008",
+            "name": "Ho và rát họng mới xuất hiện"
           }
         }
       ],
@@ -3983,13 +3983,13 @@
       ],
       "chronicConditions": [
         {
-          "code": "K21",
-          "name": "Trào ngược dạ dày thực quản",
+          "code": "DEMO-005",
+          "name": "Ợ nóng sau bữa ăn",
           "since": "2014-05-18"
         },
         {
-          "code": "M17",
-          "name": "Thoái hóa khớp gối",
+          "code": "DEMO-006",
+          "name": "Đau gối khi đi lại kéo dài",
           "since": "2012-10-20"
         }
       ],
@@ -4010,24 +4010,24 @@
           "date": "2026-01-01",
           "reason": "Sốt, ho, đau họng",
           "diagnosis": {
-            "code": "J06.9",
-            "name": "Nhiễm trùng đường hô hấp trên cấp"
+            "code": "DEMO-008",
+            "name": "Ho và rát họng mới xuất hiện"
           }
         },
         {
           "date": "2026-01-02",
           "reason": "Đi ngoài phân lỏng nhiều lần",
           "diagnosis": {
-            "code": "A09",
-            "name": "Tiêu chảy và viêm dạ dày ruột"
+            "code": "DEMO-009",
+            "name": "Đi ngoài phân lỏng nhiều lần"
           }
         },
         {
           "date": "2026-10-13",
           "reason": "Đau đầu, chóng mặt",
           "diagnosis": {
-            "code": "R51",
-            "name": "Đau đầu"
+            "code": "DEMO-012",
+            "name": "Nhức đầu kèm choáng nhẹ"
           }
         }
       ],
@@ -4045,8 +4045,8 @@
       "urgency": "routine",
       "reason": "Đau khớp gối kéo dài, cần đánh giá phẫu thuật",
       "provisionalDiagnosis": {
-        "code": "M17.1",
-        "name": "Thoái hóa khớp gối nguyên phát"
+        "code": "DEMO-016",
+        "name": "Đau gối kéo dài làm hạn chế đi lại"
       },
       "treatmentGiven": "Paracetamol; hướng dẫn tập vận động",
       "fromFacility": "Trạm Y tế phường Hòa Khánh Bắc"
@@ -4059,8 +4059,8 @@
       "urgency": "urgent",
       "reason": "Đau ngực tái diễn, cần đánh giá tim mạch chuyên sâu",
       "provisionalDiagnosis": {
-        "code": "I20.9",
-        "name": "Cơn đau thắt ngực"
+        "code": "DEMO-013",
+        "name": "Tức ngực khi đi nhanh"
       },
       "treatmentGiven": "Nitroglycerin ngậm dưới lưỡi 0,5 mg; theo dõi huyết áp 30 phút",
       "fromFacility": "Trạm Y tế phường Hòa Khánh Bắc"
@@ -4073,8 +4073,8 @@
       "urgency": "urgent",
       "reason": "Đau ngực tái diễn, cần đánh giá tim mạch chuyên sâu",
       "provisionalDiagnosis": {
-        "code": "I20.9",
-        "name": "Cơn đau thắt ngực"
+        "code": "DEMO-013",
+        "name": "Tức ngực khi đi nhanh"
       },
       "treatmentGiven": "Nitroglycerin ngậm dưới lưỡi 0,5 mg; theo dõi huyết áp 30 phút",
       "fromFacility": "Trạm Y tế phường Hòa Khánh Bắc"
@@ -4087,8 +4087,8 @@
       "urgency": "routine",
       "reason": "Đường huyết không kiểm soát dù đã điều trị",
       "provisionalDiagnosis": {
-        "code": "E11.6",
-        "name": "Đái tháo đường type 2 có biến chứng"
+        "code": "DEMO-014",
+        "name": "Đường huyết vẫn cao qua nhiều lần đo"
       },
       "treatmentGiven": "Tư vấn chế độ ăn; tăng liều Metformin",
       "fromFacility": "Trạm Y tế phường Hòa Khánh Bắc"
@@ -4101,8 +4101,8 @@
       "urgency": "urgent",
       "reason": "Đau ngực tái diễn, cần đánh giá tim mạch chuyên sâu",
       "provisionalDiagnosis": {
-        "code": "I20.9",
-        "name": "Cơn đau thắt ngực"
+        "code": "DEMO-013",
+        "name": "Tức ngực khi đi nhanh"
       },
       "treatmentGiven": "Nitroglycerin ngậm dưới lưỡi 0,5 mg; theo dõi huyết áp 30 phút",
       "fromFacility": "Trạm Y tế phường Hòa Khánh Bắc"
@@ -4115,8 +4115,8 @@
       "urgency": "urgent",
       "reason": "Đau ngực tái diễn, cần đánh giá tim mạch chuyên sâu",
       "provisionalDiagnosis": {
-        "code": "I20.9",
-        "name": "Cơn đau thắt ngực"
+        "code": "DEMO-013",
+        "name": "Tức ngực khi đi nhanh"
       },
       "treatmentGiven": "Nitroglycerin ngậm dưới lưỡi 0,5 mg; theo dõi huyết áp 30 phút",
       "fromFacility": "Trạm Y tế phường Hòa Khánh Bắc"
@@ -4129,8 +4129,8 @@
       "urgency": "emergency",
       "reason": "Khó thở tăng dần, SpO2 92%",
       "provisionalDiagnosis": {
-        "code": "J44.1",
-        "name": "Đợt cấp bệnh phổi tắc nghẽn mạn tính"
+        "code": "DEMO-015",
+        "name": "Khó thở tăng rõ trong ngày"
       },
       "treatmentGiven": "Khí dung Salbutamol 5 mg; thở oxy 2 lít/phút",
       "fromFacility": "Trạm Y tế phường Hòa Khánh Bắc"
@@ -4143,8 +4143,8 @@
       "urgency": "emergency",
       "reason": "Khó thở tăng dần, SpO2 92%",
       "provisionalDiagnosis": {
-        "code": "J44.1",
-        "name": "Đợt cấp bệnh phổi tắc nghẽn mạn tính"
+        "code": "DEMO-015",
+        "name": "Khó thở tăng rõ trong ngày"
       },
       "treatmentGiven": "Khí dung Salbutamol 5 mg; thở oxy 2 lít/phút",
       "fromFacility": "Trạm Y tế phường Hòa Khánh Bắc"
@@ -4157,8 +4157,8 @@
       "urgency": "urgent",
       "reason": "Đau ngực tái diễn, cần đánh giá tim mạch chuyên sâu",
       "provisionalDiagnosis": {
-        "code": "I20.9",
-        "name": "Cơn đau thắt ngực"
+        "code": "DEMO-013",
+        "name": "Tức ngực khi đi nhanh"
       },
       "treatmentGiven": "Nitroglycerin ngậm dưới lưỡi 0,5 mg; theo dõi huyết áp 30 phút",
       "fromFacility": "Trạm Y tế phường Hòa Khánh Bắc"
@@ -4171,8 +4171,8 @@
       "urgency": "urgent",
       "reason": "Đau ngực tái diễn, cần đánh giá tim mạch chuyên sâu",
       "provisionalDiagnosis": {
-        "code": "I20.9",
-        "name": "Cơn đau thắt ngực"
+        "code": "DEMO-013",
+        "name": "Tức ngực khi đi nhanh"
       },
       "treatmentGiven": "Nitroglycerin ngậm dưới lưỡi 0,5 mg; theo dõi huyết áp 30 phút",
       "fromFacility": "Trạm Y tế phường Hòa Khánh Bắc"
@@ -4185,8 +4185,8 @@
       "urgency": "routine",
       "reason": "Đường huyết không kiểm soát dù đã điều trị",
       "provisionalDiagnosis": {
-        "code": "E11.6",
-        "name": "Đái tháo đường type 2 có biến chứng"
+        "code": "DEMO-014",
+        "name": "Đường huyết vẫn cao qua nhiều lần đo"
       },
       "treatmentGiven": "Tư vấn chế độ ăn; tăng liều Metformin",
       "fromFacility": "Trạm Y tế phường Hòa Khánh Bắc"
@@ -4199,8 +4199,8 @@
       "urgency": "urgent",
       "reason": "Đau ngực tái diễn, cần đánh giá tim mạch chuyên sâu",
       "provisionalDiagnosis": {
-        "code": "I20.9",
-        "name": "Cơn đau thắt ngực"
+        "code": "DEMO-013",
+        "name": "Tức ngực khi đi nhanh"
       },
       "treatmentGiven": "Nitroglycerin ngậm dưới lưỡi 0,5 mg; theo dõi huyết áp 30 phút",
       "fromFacility": "Trạm Y tế phường Hòa Khánh Bắc"

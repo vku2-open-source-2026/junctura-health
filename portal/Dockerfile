@@ -17,6 +17,7 @@ COPY workflows workflows/
 COPY seed/data/accounts.json seed/data/
 COPY portal/package.json portal/package-lock.json portal/
 COPY portal/ portal/
+COPY LICENSE NOTICE ./
 RUN npm --prefix ui ci --ignore-scripts \
  && npm --prefix portal ci --ignore-scripts \
  && npm --prefix portal run build

@@ -57,6 +57,16 @@ jobs:
           npm --prefix ui run typecheck
           npm --prefix ui test
           npm --prefix ui run build
+      - name: Verify browser licenses in the runtime image
+        run: |
+          docker build -f portal/Dockerfile -t junctura-portal-ci .
+          docker run --rm --entrypoint sh junctura-portal-ci -ec '
+            cd /srv/portal/notices
+            grep -Fq "=== react " THIRD-PARTY-NOTICES.txt
+            grep -Fq "Permission is hereby granted, free of charge" THIRD-PARTY-NOTICES.txt
+            for family in inter jetbrains-mono; do
+              grep -Fq "SIL OPEN FONT LICENSE" "fontsource-variable__$family/LICENSE"
+            done'
       - name: Check out Junctura DX-OS for manifest conformance tests
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:
