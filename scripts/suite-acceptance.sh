@@ -117,7 +117,7 @@ for pair in "CLINIC_DIR:$CLINIC_DIR" "HOSPITAL_DIR:$HOSPITAL_DIR" "MYHEALTH_DIR:
 done
 [[ -f "$WORKSPACE_DIR/Dockerfile" && -f "$WORKSPACE_DIR/server/Dockerfile" ]] \
   || die "WORKSPACE_DIR must contain Dockerfile and server/Dockerfile: $WORKSPACE_DIR"
-[[ "$COMPOSE_PROJECT_NAME" == jx-* ]] || die "COMPOSE_PROJECT_NAME must start with jx-"
+[[ "$COMPOSE_PROJECT_NAME" =~ ^jx-[a-z0-9][a-z0-9-]*$ ]] || die "COMPOSE_PROJECT_NAME must be a jx- test project name"
 [[ "$TENANT" == "production" || "$TENANT" == "demo" ]] || die "JUNCTURA_SUITE_TENANT must be production or demo"
 [[ "$RUN_ID" =~ ^[A-Za-z0-9-]{1,32}$ ]] || die "RUN_ID must be 1-32 letters, digits or hyphens"
 for port in "$DXOS_PORT" "$WORKSPACE_PORT" "$WORKSPACE_API_PORT" "$CLINIC_PORT" "$HOSPITAL_PORT" "$MYHEALTH_PORT" "$PHARMACY_PORT" "$INSURANCE_PORT"; do
@@ -207,7 +207,8 @@ collect_environment() {
 }
 
 write_override() {
-  cp "$ROOT/compose.suite.yaml" "$SECRET_DIR/compose.yaml"
+  # Test builds must not retag images used by the shared suite.
+  sed -E "s/^(    image: )junctura-/\1$COMPOSE_PROJECT_NAME-/" "$ROOT/compose.suite.yaml" >"$SECRET_DIR/compose.yaml"
   ln -sfn "$ROOT/pack" "$SECRET_DIR/pack"
   # The portal listens on plain HTTP loopback (no automatic HTTPS) on its own port.
   sed "s#^:5180#http://127.0.0.1:${WORKSPACE_PORT}#" "$WORKSPACE_DIR/Caddyfile" >"$SECRET_DIR/Caddyfile"
