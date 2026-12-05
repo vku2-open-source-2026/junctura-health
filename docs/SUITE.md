@@ -115,8 +115,7 @@ Dừng bộ:
 docker compose -f compose.suite.yaml down
 ```
 
-Thêm `-v` sẽ xoá các volume tạm còn khai trong compose (Clinic/MyHealth). Dữ liệu nghiệp vụ nằm
-ở Tầng 1 và không bị ảnh hưởng; app Tầng 3 không dùng SQLite hay volume để lưu dữ liệu nghiệp vụ.
+Dữ liệu nghiệp vụ nằm ở Tầng 1. Compose Suite chỉ gắn thư mục cấu hình và dữ liệu mẫu để đọc, nên dừng Suite không xoá hồ sơ đã ghi qua Core.
 
 ## Luồng chuyển tuyến để demo
 
