@@ -8,18 +8,20 @@ Bộ phát hành của Junctura gồm Tầng 1 (DX-OS), Tầng 2 (Workspace), g�
 phiên bản từng thành phần. [`compose.suite.yaml`](../compose.suite.yaml) dựng Workspace cùng
 năm ứng dụng từ các checkout tương ứng.
 
+Bảng dưới đây ghim bộ phiên bản cho đợt nộp. Dùng tag `v` cộng phiên bản của mỗi thành phần, hoặc archive và tệp `.sha256` từ trang Releases của repo đó. Sau khi kiểm checksum và giải nén, đặt các thư mục cạnh nhau với tên repo như `junctura-dxos` và `junctura-workspace` để Compose tìm được các đường dẫn mặc định. Repo Health `0.3.0` đi cùng pack `health@0.2.0` trong `pack/`.
+
 ## Phiên bản
 
 | Thành phần | Repo | Phiên bản | Vai trò | Ảnh |
 | --- | --- | --- | --- | --- |
-| Junctura DX-OS | `vku2-open-source-2026/junctura-dxos` | 0.5.0 | core | `ghcr.io/vku2-open-source-2026/junctura-core:v0.5.0`, `ghcr.io/vku2-open-source-2026/junctura-console:v0.5.0` |
-| Junctura Workspace | `vku2-open-source-2026/junctura-workspace` | 0.2.0 | workspace | dựng từ mã nguồn |
-| Gói Y tế | `vku2-open-source-2026/junctura-health` | 0.2.0 | pack | dựng từ mã nguồn |
-| Clinic | `vku2-open-source-2026/junctura-clinic` | 0.2.1 | app | dựng từ mã nguồn |
-| Hospital | `vku2-open-source-2026/junctura-hospital` | 0.2.1 | app | dựng từ mã nguồn |
-| Pharmacy | `vku2-open-source-2026/junctura-pharmacy` | 0.2.1 | app | dựng từ mã nguồn |
-| Insurance | `vku2-open-source-2026/junctura-insurance` | 0.2.1 | app | dựng từ mã nguồn |
-| MyHealth | `vku2-open-source-2026/junctura-myhealth` | 0.2.1 | app | dựng từ mã nguồn |
+| Junctura DX-OS | `vku2-open-source-2026/junctura-dxos` | 0.5.1 | core | `ghcr.io/vku2-open-source-2026/junctura-core:v0.5.1`, `ghcr.io/vku2-open-source-2026/junctura-console:v0.5.1` |
+| Junctura Workspace | `vku2-open-source-2026/junctura-workspace` | 0.2.1 | workspace | dựng từ mã nguồn |
+| Gói Y tế | `vku2-open-source-2026/junctura-health` | 0.3.0 | pack | dựng từ mã nguồn |
+| Clinic | `vku2-open-source-2026/junctura-clinic` | 0.3.1 | app | dựng từ mã nguồn |
+| Hospital | `vku2-open-source-2026/junctura-hospital` | 0.3.1 | app | dựng từ mã nguồn |
+| Pharmacy | `vku2-open-source-2026/junctura-pharmacy` | 0.3.1 | app | dựng từ mã nguồn |
+| Insurance | `vku2-open-source-2026/junctura-insurance` | 0.3.1 | app | dựng từ mã nguồn |
+| MyHealth | `vku2-open-source-2026/junctura-myhealth` | 0.3.1 | app | dựng từ mã nguồn |
 
 `suite.json` được kiểm bằng [`schemas/suite.schema.json`](../schemas/suite.schema.json)
 trong `tests/suite.test.mjs`: phiên bản bộ theo CalVer, phiên bản thành phần theo SemVer,
@@ -142,8 +144,7 @@ gồm đơn vị mặc định, các đơn vị được phép và nhóm bác s�
    khởi chạy quy trình tiếp nhận trên DX-OS.
 5. **MyHealth**: người bệnh xem ai đã xem dữ liệu, đánh dấu lượt lạ và phản hồi lần cấp cứu.
 
-Gói Y tế có quy trình `chuyen-tuyen` riêng. Để trình diễn quy trình này, tạo hồ sơ trực tiếp
-trong **Workspace**. Phiếu tạo ở Clinic chỉ được ghi vào DX-OS.
+Gói Y tế có quy trình BPMN `chuyentuyen` cho loại hồ sơ `chuyen-tuyen`. Trong **Workspace**, trạm y tế mở hồ sơ, bệnh viện tiếp nhận rồi khám, và trạm gửi phản hồi. Cài và kích hoạt pack theo [Runbook Workspace](https://github.com/vku2-open-source-2026/junctura-workspace/blob/main/docs/RUNBOOK.md) trước khi mở ca bằng chế độ same-client. Phiếu tạo ở Clinic đi theo luồng Clinic → Hospital ở trên.
 
 ## Chạy nghiệm thu mức 3
 
@@ -169,7 +170,7 @@ kiểm liên thông qua API trên host tạm, dùng cổng 5280–5285, ghi bằ
 7. Xoá và tạo lại container một app, ví dụ
    `docker compose -f compose.suite.yaml up -d --force-recreate clinic`, rồi mở lại: dữ liệu
    nghiệp vụ vẫn còn vì nằm ở Tầng 1.
-8. Chạy lại `npm test` (gồm kiểm `suite.json`) và `npm run check`.
+8. Chạy `npm test` để kiểm manifest và bộ test Health. Trong checkout Git, chạy thêm `npm run check`.
 
 Phần cung cấp năng lực (bước 3 của luồng) cần thêm chứng chỉ PKI và `C4A_ENABLED` như
 [`demo/README.md`](../demo/README.md) hướng dẫn; đây là cấu hình của DX-OS, không phải bí mật
