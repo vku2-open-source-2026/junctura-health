@@ -36,9 +36,11 @@ Cần Docker đang chạy vì lệnh dùng công cụ vận hành của Junctura
 | Grant | 7 grant theo đúng bảng bên cung cấp / bên gọi của hợp đồng, hạn 90 ngày |
 | Quản trị | `quantri.soyte` được quyền duyệt và rà soát trong Console |
 
-Chạy lại bao nhiêu lần cũng được: cái gì đã có thì giữ nguyên.
+Có thể chạy lại để bổ sung cấu hình còn thiếu hoặc cập nhật cấu hình Hospital đã lệch.
 
 Sau khi đăng ký ứng dụng, lệnh gắn Hospital (`health-hospital`) vào đơn vị triển khai `benh-vien-x` với chủ sở hữu `so-y-te-x`, giữ các đơn vị đã gắn và cấp vai trò `editor` cho nhân viên Hospital trong seed. Cài hai đơn vị từ `pack/units.json` và thêm các nhân viên này (hiện có `bacsi.benhvien`) vào thư mục `benh-vien-x` trước. Nếu thiếu đơn vị hoặc tư cách thành viên, lệnh cảnh báo và tiếp tục các bước setup khác. Sau khi được phân công, nhân viên cần đăng nhập lại để đổi token thay mặt người dùng.
+
+`demo:setup` cấu hình phạm vi tùy chọn `hospital-data-unit` trong Keycloak cho client backend Hospital, kể cả khi dùng `--isolated`. Tài khoản dịch vụ nhận thuộc tính `hospital_data_unit=benh-vien-x`. Khi Hospital yêu cầu phạm vi này, mapper đưa claim chuỗi `junctura_unit` vào token truy cập và phản hồi introspection. Thuộc tính `junctura_unit` của tài khoản dịch vụ để trống để token thông thường tiếp tục dùng phạm vi toàn ứng dụng.
 
 ## Nạp dữ liệu demo
 
@@ -54,8 +56,10 @@ Lệnh đọc credential riêng của từng ứng dụng trong `.junctura/demo/
 | Ứng dụng | Bản ghi | Tệp | Quy trình |
 | --- | --- | --- | --- |
 | junctura-clinic | `benh-nhan`, `chuyen-tuyen` | giấy chuyển tuyến + 1 tệp thử bị cách ly (EICAR) | `junctura_chuyen_tuyen` |
-| junctura-hospital | `don-thuoc`, `hospital_costs_v1` | đơn thuốc, kết quả xét nghiệm | `junctura_xac_minh_don_thuoc` |
+| junctura-hospital | `don-thuoc`, `hospital_prescriptions_v1`, `hospital_costs_v1` | đơn thuốc, kết quả xét nghiệm | `junctura_xac_minh_don_thuoc` |
 | junctura-insurance | `yeu-cau-thanh-toan` | yêu cầu thanh toán | `junctura_xac_minh_chi_phi` |
+
+Lệnh đọc và ghi ba bộ bản ghi Hospital bằng token có phạm vi `hospital-data-unit`, sau khi kiểm tra `junctura_unit` khớp `JUNCTURA_UNIT` trong `junctura-hospital.env`. Provider Hospital dùng cùng phạm vi để đọc các bản ghi này. Tệp và quy trình Hospital dùng token toàn ứng dụng. Nếu thiếu cấu hình đơn vị hoặc token sai đơn vị, lệnh dừng trước khi ghi và hướng dẫn chạy lại `demo:setup` với đúng tenant. Với demo đã nạp từ trước, lần chạy lại tạo dữ liệu trong đơn vị. Các bản ghi cũ ở phạm vi toàn ứng dụng vẫn thuộc phạm vi cũ.
 
 Các bản ghi dùng khóa ổn định `ma` hoặc `requestId` của Hospital. Mỗi tệp có UUID suy ra từ (tenant, app, mã tài liệu) và mỗi lần chạy quy trình có `Idempotency-Key` cố định để chạy lại không tạo trùng. Hospital dùng `hospital_costs_v1` để đối chiếu với yêu cầu Insurance theo mã hồ sơ, người bệnh và số tiền. Bộ demo có 8 yêu cầu khớp và 4 yêu cầu lệch số tiền. Không đụng app pharmacy (đã có dữ liệu riêng). Không có định nghĩa quy trình nào thì lệnh báo rõ và bỏ qua phần quy trình. Cuối lệnh chỉ in bảng tổng kết theo app.
 
@@ -65,7 +69,7 @@ Tất cả nằm trong `.junctura/demo/`, đã được `.gitignore`:
 
 | File | Nội dung |
 | --- | --- |
-| `<repo-app>.env` | Thông tin kết nối riêng của từng ứng dụng (ví dụ `junctura-clinic.env`): `JUNCTURA_URL`, `JUNCTURA_APP_ID`, client backend và secret, client web, cổng |
+| `<repo-app>.env` | Thông tin kết nối riêng của từng ứng dụng gồm `JUNCTURA_URL`, `JUNCTURA_APP_ID`, client backend và secret, client web, cổng. Tệp `junctura-hospital.env` có thêm `JUNCTURA_UNIT=benh-vien-x`. |
 | `accounts.env` | Mật khẩu demo dùng chung, sinh ngẫu nhiên một lần nếu không đặt `DEMO_PASSWORD` |
 | `subjects.json` | Ánh xạ `subject` trong dữ liệu mẫu sang `subject` thật do Keycloak cấp |
 

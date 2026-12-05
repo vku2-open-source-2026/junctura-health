@@ -6,11 +6,11 @@ import { mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
-import { APPS, renderAppEnv } from "../demo/plan.mjs";
+import { APPS, HOSPITAL_DEPLOYMENT, renderAppEnv } from "../demo/plan.mjs";
 import { HOSPITAL_DRUGS } from "../seed/catalog.mjs";
 import { loadData, withSubjects } from "../seed/generate.mjs";
 import {
-  createClient, fetchClientToken, parseArgs, readAppEnv, readAppEnvs, readSubjects, renderSummary, seedDemo,
+  createClient, createSeedClients, fetchClientToken, parseArgs, readAppEnv, readAppEnvs, readSubjects, renderSummary, seedDemo,
 } from "../demo/seed.mjs";
 import {
   DEFAULT_TENANT, DEMO_PRESCRIPTION_CODE, EICAR_CODE, HOSPITAL_COST_COLLECTION, HOSPITAL_PRESCRIPTION_COLLECTION, SEED_APPS,
@@ -22,6 +22,7 @@ import {
 const datasets = { clinic: loadData("clinic.json"), hospital: loadData("hospital.json"), insurance: loadData("insurance.json") };
 const temp = () => mkdtempSync(join(tmpdir(), "junctura-seed-"));
 const secret = "s3cr3t-never-print";
+const mockJwt = claims => `header.${Buffer.from(JSON.stringify(claims)).toString("base64url")}.signature`;
 
 test("the plan maps each collection to its owning application, keyed by a stable ma field", () => {
   const plan = plannedRecords(datasets, "production");
@@ -188,8 +189,12 @@ test("hospital prescriptions follow the schema prescription-verify reads", () =>
 // An in-memory stand-in for the gateway: per-application data, object storage
 // with quarantine, and a workflow engine with idempotent starts. Data pages at
 // 40 rows so the cursor loop is exercised too.
-function fakeGateway() {
+function fakeGateway(hospitalDataToken = "token-junctura-hospital") {
   const records = new Map(), objects = new Map(), executions = new Map();
+  const recordTokens = new Map(plannedRecords(datasets).map(({ app, collection }) => [collection, `token-${app}`]));
+  for (const collection of ["don-thuoc", HOSPITAL_PRESCRIPTION_COLLECTION, HOSPITAL_COST_COLLECTION]) {
+    recordTokens.set(collection, hospitalDataToken);
+  }
   const calls = { recordPosts: 0, objectPuts: 0, completes: 0, cancels: 0, starts: 0 };
   let executionNo = 0;
   const fetchImpl = async (url, init = {}) => {
@@ -201,11 +206,11 @@ function fakeGateway() {
     const match = path.match(/^\/v2\/data\/([a-z][a-z0-9_-]*)$/);
     if (match) {
       const key = match[1], rows = records.get(key) ?? [];
+      assert.equal(init.headers.Authorization, `Bearer ${recordTokens.get(key)}`, `${init.method} ${key} uses the owning token`);
       if (init.method === "POST") {
         calls.recordPosts++;
         const data = JSON.parse(init.body).data;
         if (key === HOSPITAL_PRESCRIPTION_COLLECTION || key === HOSPITAL_COST_COLLECTION) {
-          assert.equal(init.headers.Authorization, "Bearer token-junctura-hospital");
           assert.equal(init.headers["Idempotency-Key"], data.requestId);
         }
         rows.push({ id: randomUUID(), collection: key, data });
@@ -219,7 +224,7 @@ function fakeGateway() {
     }
     const recordPath = path.match(/^\/v2\/data\/hospital_prescriptions_v1\/([^/]+)$/);
     if (recordPath) {
-      assert.equal(init.headers.Authorization, "Bearer token-junctura-hospital");
+      assert.equal(init.headers.Authorization, `Bearer ${hospitalDataToken}`);
       const row = records.get(HOSPITAL_PRESCRIPTION_COLLECTION).find(row => row.id === recordPath[1]);
       const etag = `"${row.version ?? 1}"`;
       if (init.method === "PATCH") {
@@ -280,14 +285,36 @@ function fakeGateway() {
 const clientsOf = fetchImpl => Object.fromEntries(SEED_APPS.map(app =>
   [app, createClient({ base: "http://127.0.0.1:8080", token: `token-${app}`, fetchImpl })]));
 
-test("running the seed twice creates nothing new the second time", async () => {
-  const gateway = fakeGateway(), log = [];
-  const clients = clientsOf(gateway.fetchImpl);
+test("the seed uses a unit token for Hospital records and creates no duplicates on rerun", async () => {
+  const unit = HOSPITAL_DEPLOYMENT.unit;
+  const unitToken = mockJwt({ junctura_unit: unit, scope: "hospital-data-unit" });
+  const gateway = fakeGateway(unitToken), log = [], tokenRequests = [];
+  const directory = temp(), base = "https://gateway.example.test";
+  for (const app of APPS.filter(app => SEED_APPS.includes(app.name))) {
+    writeFileSync(join(directory, `${app.name}.env`), renderAppEnv(app, { baseUrl: base, tenant: "production", appId: "a", clientSecret: secret }));
+  }
+  const configs = readAppEnvs(directory, "production");
+  const seedClients = await createSeedClients(configs, async (url, init) => {
+    const path = new URL(url).pathname;
+    if (path === "/identity/realms/junctura/protocol/openid-connect/token") {
+      assert.equal(init.method, "POST");
+      assert.equal(init.body.get("grant_type"), "client_credentials");
+      const clientId = init.body.get("client_id"), scope = init.body.get("scope");
+      tokenRequests.push([clientId, scope]);
+      const app = configs.find(config => config.clientId === clientId).app;
+      return Response.json({ access_token: scope === "hospital-data-unit" ? unitToken : `token-${app}` });
+    }
+    if (!path.startsWith("/v2/data/")) assert.notEqual(init.headers.Authorization, `Bearer ${unitToken}`);
+    return gateway.fetchImpl(url, init);
+  });
+  assert.deepEqual(tokenRequests, [
+    ["health-hospital", "hospital-data-unit"], ["health-clinic", null], ["health-hospital", null], ["health-insurance", null],
+  ]);
   const legacyDemo = datasets.hospital.prescriptions.find(row => row.prescriptionCode === DEMO_PRESCRIPTION_CODE);
   const keycloakSubject = randomUUID();
   const mapped = Object.fromEntries(Object.entries(datasets).map(([name, dataset]) =>
     [name, withSubjects(dataset, { [legacyDemo.subject]: keycloakSubject })]));
-  const first = await seedDemo({ tenant: "production", datasets: mapped, clients, log: message => log.push(message) });
+  const first = await seedDemo({ tenant: "production", datasets: mapped, ...seedClients, log: message => log.push(message) });
   assert.equal(first["junctura-clinic"].recordsCreated, 62);
   assert.equal(first["junctura-clinic"].objectsCreated, 12, "12 referral documents");
   assert.equal(first["junctura-clinic"].quarantined, 1, "the EICAR file is quarantined as expected");
@@ -312,7 +339,7 @@ test("running the seed twice creates nothing new the second time", async () => {
   const starts = gateway.calls.starts, completes = gateway.calls.completes, cancels = gateway.calls.cancels;
   const storedCount = gateway.executions.size;
 
-  const second = await seedDemo({ tenant: "production", datasets: mapped, clients });
+  const second = await seedDemo({ tenant: "production", datasets: mapped, ...seedClients });
   for (const app of SEED_APPS) {
     assert.equal(second[app].recordsCreated, 0, `${app}: rerun creates no record`);
     assert.equal(second[app].workflow.created, 0, `${app}: rerun starts nothing new`);
@@ -335,14 +362,14 @@ test("running the seed twice creates nothing new the second time", async () => {
   demo.data.issuedAt = "2026-01-01T00:00:00.000Z";
   demo.data.expiresAt = "2026-01-08T00:00:00.000Z";
   const prior = demo.data;
-  await seedDemo({ tenant: "production", datasets: mapped, clients });
+  await seedDemo({ tenant: "production", datasets: mapped, ...seedClients });
   assert.equal(demo.version, 2);
   assert.ok(Date.parse(demo.data.expiresAt) > Date.now());
   assert.deepEqual({ ...demo.data, issuedAt: prior.issuedAt, expiresAt: prior.expiresAt }, prior);
   assert.equal(gateway.records.get(HOSPITAL_PRESCRIPTION_COLLECTION).length, 16);
 
   demo.data.patientSubject = randomUUID();
-  await assert.rejects(seedDemo({ tenant: "production", datasets: mapped, clients }), /không khớp/);
+  await assert.rejects(seedDemo({ tenant: "production", datasets: mapped, ...seedClients }), /không khớp/);
   assert.equal(demo.version, 2, "a different patient's record is never overwritten");
 });
 
@@ -363,6 +390,32 @@ test("Hospital seed never writes to a collection it could not list", async () =>
       return new Response("{}", { status });
     });
     await assert.rejects(seedDemo({ tenant: "production", datasets, clients }), status === 403 ? /403/ : /không hợp lệ/);
+  }
+});
+
+test("the seed reports how to fix a missing Hospital unit or scope before calling Core", async () => {
+  const hospital = { app: "junctura-hospital", clientId: "health-hospital", clientSecret: secret,
+    issuer: "https://gateway.example.test/identity/realms/junctura" };
+  await assert.rejects(createSeedClients([hospital], () => assert.fail("Keycloak must not be called without the unit")),
+    /Thiếu JUNCTURA_UNIT.*demo:setup/);
+
+  for (const [response, message] of [
+    [Response.json({ error: "invalid_scope", hint: secret }, { status: 400 }), /hospital-data-unit.*400.*demo:setup/],
+    [Response.json({ access_token: mockJwt({}) }), /junctura_unit.*demo:setup/],
+    [Response.json({ access_token: mockJwt({ junctura_unit: "wrong-unit" }) }), /junctura_unit.*demo:setup/],
+    [Response.json({ access_token: mockJwt({ junctura_unit: [HOSPITAL_DEPLOYMENT.unit] }) }), /junctura_unit.*demo:setup/],
+    [Response.json({ access_token: "opaque" }), /junctura_unit.*demo:setup/],
+  ]) {
+    const requests = [];
+    await assert.rejects(createSeedClients([{ ...hospital, unit: HOSPITAL_DEPLOYMENT.unit }], async (url, init) => {
+      requests.push([url, init.body?.get("scope")]);
+      return response;
+    }), error => {
+      assert.match(error.message, message);
+      assert.ok(!error.message.includes(secret));
+      return true;
+    });
+    assert.deepEqual(requests, [[`${hospital.issuer}/protocol/openid-connect/token`, "hospital-data-unit"]]);
   }
 });
 

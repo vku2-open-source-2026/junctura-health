@@ -128,6 +128,8 @@ export const HOSPITAL_DEPLOYMENT = Object.freeze({
   unit: "benh-vien-x",
   role: "editor",
 });
+export const HOSPITAL_DATA_SCOPE = "hospital-data-unit";
+export const HOSPITAL_UNIT_CLAIM = "junctura_unit";
 
 /** Staff accounts seeded for one application; patients never get application access. */
 export const appStaff = (accounts, app) => accounts.filter(account => account.app === app && account.role !== "patient");
@@ -236,6 +238,7 @@ export function renderAppEnv(app, { baseUrl, tenant, appId, clientSecret }) {
     `# ${app.name}: Junctura credentials for the local demo. Private - never commit or ship to a browser.`,
     line("JUNCTURA_URL", baseUrl),
     line("JUNCTURA_TENANT", tenant),
+    ...(app.name === HOSPITAL_DEPLOYMENT.app ? [line("JUNCTURA_UNIT", HOSPITAL_DEPLOYMENT.unit)] : []),
     line("JUNCTURA_APP_ID", appId),
     line("JUNCTURA_APP_CLIENT_ID", app.clientId),
     line("JUNCTURA_APP_CLIENT_SECRET", clientSecret),
