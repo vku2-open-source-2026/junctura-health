@@ -108,7 +108,8 @@ require_command npm
 require_command docker
 require_command flock
 [[ -d "$DXOS_DIR" ]] || die "DXOS_DIR does not exist: $DXOS_DIR"
-[[ "$(basename "$DXOS_DIR")" == jx-* ]] || die "DXOS_DIR must be a jx-* disposable worktree"
+DXOS_PROJECT=$(basename "$DXOS_DIR")
+[[ "$DXOS_PROJECT" == jx-* ]] || die "DXOS_DIR must be a jx-* disposable worktree"
 [[ "$(cd "$DXOS_DIR" && pwd -P)" != "$(cd "$HOME/junctura-dxos" 2>/dev/null && pwd -P)" ]] || die "refusing to touch $HOME/junctura-dxos"
 [[ -d "$WORKSPACE_DIR" ]] || die "WORKSPACE_DIR does not exist: $WORKSPACE_DIR"
 for pair in "CLINIC_DIR:$CLINIC_DIR" "HOSPITAL_DIR:$HOSPITAL_DIR" "MYHEALTH_DIR:$MYHEALTH_DIR" "PHARMACY_DIR:$PHARMACY_DIR" "INSURANCE_DIR:$INSURANCE_DIR"; do
@@ -145,7 +146,7 @@ chmod 700 "$SECRET_DIR"
 export EVIDENCE_DIR SECRET_DIR
 
 dxos_run() {
-  ( cd "$DXOS_DIR" && COMPOSE_PROJECT_NAME="$(basename "$DXOS_DIR")" \
+  ( cd "$DXOS_DIR" && COMPOSE_PROJECT_NAME="$DXOS_PROJECT" \
       COMPOSE_FILE="compose.yaml:infra/openbao/compose.bootstrap.yaml" \
       DEV_STACK_PORT="$DXOS_PORT" \
       "$FLOCK" "$STACK_LOCK" "$@" )
@@ -310,6 +311,7 @@ demo_setup() {
   node --input-type=module -e 'import { randomBytes } from "node:crypto"; import { writeFileSync } from "node:fs"; writeFileSync(process.argv[1], randomBytes(24).toString("base64url"), { mode: 0o600 });' \
     "$SECRET_DIR/demo-password"
   if ( cd "$ROOT" && env JUNCTURA_DXOS_DIR="$DXOS_DIR" PUBLIC_URL="$DXOS_URL" \
+      COMPOSE_PROJECT_NAME="$DXOS_PROJECT" \
       DEMO_PASSWORD="$(<"$SECRET_DIR/demo-password")" \
       "$FLOCK" "$STACK_LOCK" npm run --silent demo:setup -- --tenant "$TENANT" ) \
       2>&1 | tee -a "$EVIDENCE_DIR/demo-setup.log"; then
