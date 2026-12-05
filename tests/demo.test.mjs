@@ -6,7 +6,11 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 import { APPS as CONTRACT_APPS, CONTRACTS, getContract } from "../contracts/index.mjs";
-import { APPS, appWebOrigins, existingGrant, internalOrigins, mergeWebClient, parseArgs, parseEnv, planGrants, portalClient, portalOrigins, PORTAL, PORTAL_APP, providers, publicOrigin, renderAppEnv, splitName, staffPrincipals, userRepresentation, webClient } from "../demo/plan.mjs";
+import {
+  APPS, appWebOrigins, existingGrant, HOSPITAL_DEPLOYMENT, internalOrigins, mergeWebClient, namesFor, parseArgs, parseEnv,
+  planGrants, portalClient, portalOrigins, PORTAL, PORTAL_APP, providers, publicOrigin, renderAppEnv, scopedApp,
+  splitName, staffPrincipals, userRepresentation, webClient,
+} from "../demo/plan.mjs";
 import { demoPassword, ensureAccounts, ensureApplication, ensureCapability, ensureGrant, ensureWebClient, resolveDxos } from "../demo/setup.mjs";
 import { loadData, withSubjects } from "../seed/generate.mjs";
 
@@ -49,6 +53,7 @@ test("application env files round-trip and reject injected lines", () => {
   assert.equal(env.JUNCTURA_APP_CLIENT_SECRET, "abc=def");
   assert.equal(env.JUNCTURA_ISSUER, "http://127.0.0.1:8080/identity/realms/junctura");
   assert.equal(env.PROVIDER_HOST, "clinic.provider.internal");
+  assert.equal(env.JUNCTURA_UNIT, undefined);
   assert.throws(() => renderAppEnv(APPS[0], { baseUrl: "x", tenant: "t", appId: "a", clientSecret: "s\nEVIL=1" }), TypeError);
   assert.deepEqual(parseEnv("# c\nA=1\n B = \"two words\" \nbad line\n#X=9\r\nC='3'"), { A: "1", B: "two words", C: "3" });
   assert.deepEqual(parseArgs(["--tenant", "tenant-b"]), { tenant: "tenant-b", domain: null, isolated: false, help: false });
@@ -243,6 +248,92 @@ test("an enrolled application is reused and its env file rewritten", async () =>
   assert.equal(parseEnv(readFileSync(join(out, "junctura-clinic.env"), "utf8")).JUNCTURA_APP_CLIENT_SECRET, "sek");
   stack.sql = async () => "22222222-2222-4222-8222-222222222222|suspended|svc-subject";
   await assert.rejects(ensureApplication(stack, lib, APPS[0], {}, {}, out), /suspended/);
+});
+
+test("Hospital setup creates and reuses the optional unit scope on the scoped backend client", async () => {
+  const out = temp(), base = "https://gateway.example.test", tenant = "demo";
+  const hospital = scopedApp(APPS.find(app => app.name === HOSPITAL_DEPLOYMENT.app), namesFor({ tenant, isolated: true }));
+  const accountPath = "clients/hospital-backend/service-account-user";
+  const defaultPath = "clients/hospital-backend/default-client-scopes";
+  const optionalPath = "clients/hospital-backend/optional-client-scopes";
+  const mapperPath = "client-scopes/unit-scope/protocol-mappers/models";
+  const profile = { attributes: [{ name: "tenant_id" }] };
+  const account = { id: "svc-hospital", username: "service-account-health-hospital-demo", attributes: { tenant_id: [tenant] } };
+  const state = new Map([
+    ["clients?clientId=health-hospital-web", [{ ...webClient(hospital, []), id: "hospital-web" }]],
+    ["clients/hospital-backend/client-secret", { value: "demo-value" }],
+    ["client-scopes", []], [mapperPath, []], ["users/profile", profile], [accountPath, account],
+    [defaultPath, [{ id: "base-scope" }]], [optionalPath, []],
+  ]);
+  const writes = [];
+  let enrolled = false;
+  const stack = {
+    base, tenant, issuer: `${base}/identity/realms/junctura`, mappersFor: async () => [],
+    sql: async () => enrolled ? "hospital-app|active|svc-hospital" : "",
+    admin: async (path, body, method = body === undefined ? "GET" : "POST") => {
+      if (method === "GET" && state.has(path)) return reply(200, state.get(path));
+      writes.push([method, path]);
+      if (method === "POST" && path === "client-scopes") {
+        state.get(path).push({ ...body, id: "unit-scope" });
+        return reply(201);
+      }
+      if (method === "POST" && path === mapperPath) {
+        state.get(path).push({ ...body, id: "unit-mapper" });
+        return reply(201);
+      }
+      if (method === "PUT" && path === `${mapperPath}/unit-mapper`) state.set(mapperPath, [body]);
+      else if (method === "PUT" && path === "users/profile") { state.set(path, body); return reply(200, body); }
+      else if (method === "PUT" && path === "users/svc-hospital") state.set(accountPath, body);
+      else if (method === "PUT" && path === `${optionalPath}/unit-scope`) state.set(optionalPath, state.get("client-scopes"));
+      else if (method === "DELETE" && path === `${defaultPath}/unit-scope`) state.set(defaultPath, state.get(defaultPath).filter(scope => scope.id !== "unit-scope"));
+      else assert.fail(`Unexpected Keycloak request ${method} ${path}`);
+      return reply(204);
+    },
+    must: async (response, statuses, label) => { assert.ok(statuses.includes(response.status), label); return response; },
+  };
+  const lib = { q: value => `'${value}'`, enrollApplication: async (_, { clientId }) => {
+    assert.equal(clientId, "health-hospital-demo");
+    enrolled = true;
+    state.set(`clients?clientId=${clientId}`, [{ clientId, id: "hospital-backend" }]);
+    return { app: { appId: "hospital-app" }, subject: "svc-hospital", clientSecret: "demo-value" };
+  } };
+  const setup = () => ensureApplication(stack, lib, hospital, {}, {}, out);
+  await setup();
+
+  const [scope] = state.get("client-scopes");
+  assert.deepEqual(scope, { id: "unit-scope", name: "hospital-data-unit", protocol: "openid-connect", attributes: { "include.in.token.scope": "true" } });
+  const expectedMapper = state.get(mapperPath)[0];
+  assert.equal(expectedMapper.protocol, "openid-connect");
+  assert.equal(expectedMapper.protocolMapper, "oidc-usermodel-attribute-mapper");
+  assert.deepEqual(expectedMapper.config, { "user.attribute": "hospital_data_unit", "claim.name": "junctura_unit",
+    "jsonType.label": "String", "access.token.claim": "true", "introspection.token.claim": "true", multivalued: "false", "aggregate.attrs": "false" });
+  assert.deepEqual(state.get("users/profile").attributes, [...profile.attributes,
+    { name: "hospital_data_unit", permissions: { view: ["admin"], edit: ["admin"] } }]);
+  const expectedAttributes = { tenant_id: [tenant], hospital_data_unit: [HOSPITAL_DEPLOYMENT.unit] };
+  assert.deepEqual(state.get(accountPath), { ...account, attributes: expectedAttributes });
+  assert.deepEqual(state.get(optionalPath), [scope]);
+  assert.deepEqual(state.get(defaultPath), [{ id: "base-scope" }]);
+  const env = parseEnv(readFileSync(join(out, "junctura-hospital.env"), "utf8"));
+  assert.equal(env.JUNCTURA_UNIT, HOSPITAL_DEPLOYMENT.unit);
+  assert.equal(env.JUNCTURA_APP_CLIENT_ID, "health-hospital-demo");
+
+  writes.length = 0;
+  await setup();
+  assert.deepEqual(writes, [], "a second setup leaves Keycloak unchanged");
+
+  state.set(defaultPath, [...state.get(defaultPath), scope]);
+  state.set(optionalPath, []);
+  state.set(mapperPath, [{ ...expectedMapper, config: { ...expectedMapper.config, "introspection.token.claim": "false" } }]);
+  const oldAttribute = { name: "hospital_data_unit", displayName: "Hospital unit", permissions: { view: ["admin"], edit: ["user"] } };
+  state.set("users/profile", { attributes: [...profile.attributes, oldAttribute] });
+  state.set(accountPath, { ...account, attributes: { ...account.attributes, junctura_unit: [HOSPITAL_DEPLOYMENT.unit], hospital_data_unit: ["old-unit"] } });
+  await setup();
+  assert.deepEqual(state.get(defaultPath), [{ id: "base-scope" }]);
+  assert.deepEqual(state.get(optionalPath), [scope]);
+  assert.deepEqual(state.get(mapperPath), [expectedMapper]);
+  assert.deepEqual(state.get(accountPath).attributes, expectedAttributes);
+  assert.deepEqual(state.get("users/profile").attributes, [...profile.attributes,
+    { ...oldAttribute, permissions: { view: ["admin"], edit: ["admin"] } }]);
 });
 
 test("demo setup writes matching Workspace sign-in settings for the API and browser", async () => {

@@ -16,7 +16,7 @@ import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { isDeepStrictEqual } from "node:util";
 import { loadData, withSubjects } from "../seed/generate.mjs";
-import { namesFor, parseEnv } from "./plan.mjs";
+import { HOSPITAL_DATA_SCOPE, HOSPITAL_DEPLOYMENT, HOSPITAL_UNIT_CLAIM, namesFor, parseEnv } from "./plan.mjs";
 import {
   DEFAULT_TENANT, HOSPITAL_COST_COLLECTION, HOSPITAL_PRESCRIPTION_COLLECTION, SEED_APPS, demoPrescriptionCode, dryRunPlan,
   plannedDocuments, plannedHospitalCosts, plannedHospitalPrescriptions, plannedRecords, plannedWorkflowItems,
@@ -32,6 +32,7 @@ của từng app trong .junctura/demo/<app>.env do "npm run demo:setup" tạo.
 Với --isolated (bắt buộc kèm --tenant), credential được đọc trong thư mục riêng
 của tenant: .junctura/demo/<tenant>/<app>.env.
 Chạy lại không tạo trùng. Không đụng app pharmacy (đã có dữ liệu riêng).
+Các bản ghi Hospital dùng token theo đơn vị từ JUNCTURA_UNIT.
   --dry-run     chỉ in kế hoạch số lượng, không gọi mạng, không cần file env
   --tenant      tenant đích (mặc định ${DEFAULT_TENANT}), phải khớp JUNCTURA_TENANT trong file env
   --isolated    đọc file env trong .junctura/demo/<tenant>/ thay vì thư mục dùng chung`;
@@ -63,7 +64,8 @@ export function readAppEnv(directory, app, tenant) {
     throw new Error(`${app}.env thuộc tenant "${env.JUNCTURA_TENANT}" trong khi lệnh nạp cho tenant "${tenant}": dùng --tenant ${env.JUNCTURA_TENANT}`);
   }
   return { app, base: env.JUNCTURA_URL, clientId: env.JUNCTURA_APP_CLIENT_ID,
-    clientSecret: env.JUNCTURA_APP_CLIENT_SECRET, issuer: env.JUNCTURA_ISSUER };
+    clientSecret: env.JUNCTURA_APP_CLIENT_SECRET, issuer: env.JUNCTURA_ISSUER,
+    ...(app === HOSPITAL_DEPLOYMENT.app && env.JUNCTURA_UNIT ? { unit: env.JUNCTURA_UNIT } : {}) };
 }
 
 export function readAppEnvs(directory, tenant) {
@@ -79,16 +81,43 @@ export function readSubjects(directory) {
 }
 
 /** Fetches an application token with client_credentials. Never logs the secret. */
-export async function fetchClientToken({ issuer, clientId, clientSecret, fetchImpl = fetch }) {
+export async function fetchClientToken({ issuer, clientId, clientSecret, fetchImpl = fetch }, { unit } = {}) {
+  const body = new URLSearchParams({ grant_type: "client_credentials", client_id: clientId, client_secret: clientSecret });
+  if (unit) body.set("scope", HOSPITAL_DATA_SCOPE);
   const response = await fetchImpl(`${issuer}/protocol/openid-connect/token`, {
-    method: "POST",
-    body: new URLSearchParams({ grant_type: "client_credentials", client_id: clientId, client_secret: clientSecret }),
+    method: "POST", body,
     signal: AbortSignal.timeout(30000),
   });
+  if (unit && !response.ok) {
+    throw new Error(`Keycloak không cấp token Hospital với scope ${HOSPITAL_DATA_SCOPE} (${response.status}). Hãy chạy lại "npm run demo:setup" cho đúng tenant.`);
+  }
   if (!response.ok) throw new Error(`Lấy token cho ${clientId} thất bại (${response.status})`);
   const value = await response.json();
   if (typeof value.access_token !== "string" || !value.access_token) throw new Error(`Phản hồi token cho ${clientId} thiếu access_token`);
+  if (unit) {
+    let tokenUnit;
+    try {
+      tokenUnit = JSON.parse(Buffer.from(value.access_token.split(".")[1], "base64url").toString("utf8"))?.[HOSPITAL_UNIT_CLAIM];
+    } catch {
+      // A token without readable JWT claims cannot confirm the expected unit.
+    }
+    if (tokenUnit !== unit) {
+      throw new Error(`Token Hospital với scope ${HOSPITAL_DATA_SCOPE} thiếu claim ${HOSPITAL_UNIT_CLAIM} hoặc sai đơn vị ${unit}. Hãy chạy lại "npm run demo:setup" cho đúng tenant.`);
+    }
+  }
   return value.access_token;
+}
+
+export async function createSeedClients(configs, fetchImpl = fetch) {
+  const hospital = configs.find(config => config.app === HOSPITAL_DEPLOYMENT.app);
+  if (!hospital?.unit) throw new Error('Thiếu JUNCTURA_UNIT trong junctura-hospital.env. Hãy chạy lại "npm run demo:setup" cho đúng tenant.');
+  const token = await fetchClientToken({ ...hospital, fetchImpl }, { unit: hospital.unit });
+  const hospitalDataClient = createClient({ base: hospital.base, token, fetchImpl });
+  const clients = {};
+  for (const config of configs) {
+    clients[config.app] = createClient({ base: config.base, token: await fetchClientToken({ ...config, fetchImpl }), fetchImpl });
+  }
+  return { clients, hospitalDataClient };
 }
 
 // Error details only carry the Core error code; response bodies are never
@@ -185,7 +214,7 @@ function refreshPrescription(existing, planned) {
 }
 
 /** Applies the plan through the owning application clients. */
-export async function seedDemo({ tenant, datasets, clients, log = () => {} }) {
+export async function seedDemo({ tenant, datasets, clients, hospitalDataClient = clients[HOSPITAL_DEPLOYMENT.app], log = () => {} }) {
   for (const app of SEED_APPS) if (!clients[app]) throw new Error(`Thiếu client cho ${app}`);
   const stats = Object.fromEntries(SEED_APPS.map(app => [app, {
     recordsCreated: 0, recordsExisting: 0, prescriptionsCreated: 0, prescriptionsExisting: 0,
@@ -193,8 +222,8 @@ export async function seedDemo({ tenant, datasets, clients, log = () => {} }) {
     workflow: { created: 0, replayed: 0, completed: 0, cancelled: 0, running: 0 },
   }]));
 
-  const hospitalStats = stats["junctura-hospital"];
-  const hospital = clients["junctura-hospital"];
+  const hospitalStats = stats[HOSPITAL_DEPLOYMENT.app];
+  const hospital = hospitalDataClient;
   const costs = plannedHospitalCosts(datasets, tenant);
   const existingCosts = new Map((await hospital.listAllRecords(HOSPITAL_COST_COLLECTION))
     .map(row => [row.data?.requestId, row.data]));
@@ -216,12 +245,13 @@ export async function seedDemo({ tenant, datasets, clients, log = () => {} }) {
 
   for (const entry of plannedRecords(datasets, tenant)) {
     const appStats = stats[entry.app];
-    const existing = await clients[entry.app].listAllRecords(entry.collection);
+    const client = entry.app === HOSPITAL_DEPLOYMENT.app ? hospital : clients[entry.app];
+    const existing = await client.listAllRecords(entry.collection);
     const seen = new Set(existing.map(row => row.data?.ma).filter(value => typeof value === "string"));
     let created = 0;
     for (const record of entry.records) {
       if (seen.has(record.ma)) continue;
-      await clients[entry.app].createRecord(entry.collection, record.data);
+      await client.createRecord(entry.collection, record.data);
       seen.add(record.ma);
       created++;
     }
@@ -349,11 +379,8 @@ async function main(argv = process.argv.slice(2)) {
     for (const [name, dataset] of Object.entries(datasets)) datasets[name] = withSubjects(dataset, mapping);
   }
   const configs = readAppEnvs(names.outDir, options.tenant);
-  const clients = {};
-  for (const config of configs) {
-    clients[config.app] = createClient({ base: config.base, token: await fetchClientToken(config) });
-  }
-  const stats = await seedDemo({ tenant: options.tenant, datasets, clients, log: message => console.log(`• ${message}`) });
+  const seedClients = await createSeedClients(configs);
+  const stats = await seedDemo({ tenant: options.tenant, datasets, ...seedClients, log: message => console.log(`• ${message}`) });
   console.log(`\n${renderSummary(stats)}`);
   console.log(`\n✔ Dữ liệu demo Junctura Health sẵn sàng cho tenant ${options.tenant}.`);
   console.log("  Xem trong Console bằng tài khoản quản trị Sở Y tế hoặc qua API v2 của từng ứng dụng.");

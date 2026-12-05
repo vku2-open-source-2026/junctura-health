@@ -27,6 +27,7 @@ All notable changes to Junctura Health are recorded here. The format follows
 - Sort table text in Vietnamese and debounce quick search while handling stale results and errors.
 - Keep the patient name and allergies visible while scrolling under the emergency banner in `@junctura/health-ui`.
 - Demo setup deploys the Hospital application in `benh-vien-x` and assigns the `editor` role to seeded Hospital staff who belong to that directory unit.
+- Configure the optional Hospital unit scope in Keycloak and seed Hospital records with a unit-scoped token.
 - Demo setup adds each application's backend client to its web client's token audience so delegated calls accept browser logins.
 - Seed verifiable Hospital demo prescriptions and print the code for Pharmacy.
 - Generate stable, verifiable Hospital claim codes for the Insurance demo and contract example.

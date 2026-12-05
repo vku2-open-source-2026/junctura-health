@@ -16,7 +16,12 @@ import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { CONTRACTS, buildManifest } from "../contracts/index.mjs";
 import { loadData } from "../seed/generate.mjs";
-import { APPS, appByName, appStaff, appWebOrigins, DEFAULT_TENANT, existingGrant, HOSPITAL_DEPLOYMENT, internalOrigins, mergeDeploymentUnits, mergeWebClient, namesFor, parseArgs, parseEnv, planGrants, portalAppOrigin, PORTAL, portalClient, portalOrigins, PORTAL_APP, providers, publicOrigin, renderAppEnv, ROOT, scopedApp, staffPrincipals, userRepresentation, webClient } from "./plan.mjs";
+import {
+  APPS, appByName, appStaff, appWebOrigins, DEFAULT_TENANT, existingGrant, HOSPITAL_DATA_SCOPE, HOSPITAL_DEPLOYMENT,
+  HOSPITAL_UNIT_CLAIM, internalOrigins, mergeDeploymentUnits, mergeWebClient, namesFor, parseArgs, parseEnv, planGrants,
+  portalAppOrigin, PORTAL, portalClient, portalOrigins, PORTAL_APP, providers, publicOrigin, renderAppEnv, ROOT,
+  scopedApp, staffPrincipals, userRepresentation, webClient,
+} from "./plan.mjs";
 
 const OUT = namesFor().outDir;
 const CONSOLE_CLIENT = "junctura-console";
@@ -97,6 +102,72 @@ export async function ensureAccounts(stack, accounts, password, names = namesFor
   return { subjects, created };
 }
 
+const HOSPITAL_UNIT_ATTRIBUTE = "hospital_data_unit";
+
+async function ensureHospitalDataScope({ admin, must }, clientId) {
+  const read = async (path, label) => (await must(await admin(path), [200], label)).json();
+  const clients = await read(`clients?clientId=${encodeURIComponent(clientId)}`, "Tìm client backend của Hospital");
+  const client = clients.find(client => client.clientId === clientId);
+  if (!client) throw new Error(`Thiếu client backend của Hospital (${clientId}) trong Keycloak`);
+
+  const findScope = async () => (await read("client-scopes", "Đọc danh sách scope Keycloak"))
+    .find(scope => scope.name === HOSPITAL_DATA_SCOPE);
+  let scope = await findScope();
+  if (!scope) {
+    await must(await admin("client-scopes", { name: HOSPITAL_DATA_SCOPE, protocol: "openid-connect",
+      attributes: { "include.in.token.scope": "true" } }), [201, 409], `Tạo scope ${HOSPITAL_DATA_SCOPE}`);
+    scope = await findScope();
+  }
+  if (!scope?.id) throw new Error(`Không tìm thấy scope ${HOSPITAL_DATA_SCOPE} trong Keycloak`);
+  if (scope.protocol !== "openid-connect") throw new Error(`Scope ${HOSPITAL_DATA_SCOPE} phải dùng OpenID Connect`);
+
+  const clientPath = `clients/${client.id}`;
+  const defaultPath = `${clientPath}/default-client-scopes`;
+  const defaults = await read(defaultPath, "Đọc scope mặc định của Hospital");
+  if (defaults.some(item => item.id === scope.id)) {
+    await must(await admin(`${defaultPath}/${scope.id}`, undefined, "DELETE"), [204, 404], `Gỡ ${HOSPITAL_DATA_SCOPE} khỏi scope mặc định`);
+  }
+
+  const mapper = { name: HOSPITAL_DATA_SCOPE, protocol: "openid-connect", protocolMapper: "oidc-usermodel-attribute-mapper",
+    config: { "user.attribute": HOSPITAL_UNIT_ATTRIBUTE, "claim.name": HOSPITAL_UNIT_CLAIM, "jsonType.label": "String",
+      "access.token.claim": "true", "introspection.token.claim": "true", multivalued: "false", "aggregate.attrs": "false" } };
+  const mappersPath = `client-scopes/${scope.id}/protocol-mappers/models`;
+  const mappers = await read(mappersPath, `Đọc mapper của ${HOSPITAL_DATA_SCOPE}`);
+  const existing = mappers.find(item => item.name === mapper.name || item.config?.["claim.name"] === HOSPITAL_UNIT_CLAIM);
+  if (!existing) {
+    await must(await admin(mappersPath, mapper), [201], `Tạo mapper cho ${HOSPITAL_UNIT_CLAIM}`);
+  } else if (existing.protocolMapper !== mapper.protocolMapper || existing.protocol !== mapper.protocol
+    || Object.entries(mapper.config).some(([key, value]) => (existing.config?.[key] ?? "false") !== value)) {
+    await must(await admin(`${mappersPath}/${existing.id}`, { ...mapper, id: existing.id, name: existing.name }, "PUT"), [204],
+      `Cập nhật mapper cho ${HOSPITAL_UNIT_CLAIM}`);
+  }
+
+  // Keycloak requires a managed attribute when unmanaged user attributes are disabled.
+  const profile = await read("users/profile", "Đọc cấu hình hồ sơ người dùng Keycloak");
+  const profileAttributes = profile.attributes ?? [];
+  const managed = profileAttributes.find(attribute => attribute.name === HOSPITAL_UNIT_ATTRIBUTE);
+  if (["view", "edit"].some(action => managed?.permissions?.[action]?.join(",") !== "admin")) {
+    const attribute = { ...managed, name: HOSPITAL_UNIT_ATTRIBUTE, permissions: { view: ["admin"], edit: ["admin"] } };
+    const attributes = managed ? profileAttributes.map(item => item === managed ? attribute : item) : [...profileAttributes, attribute];
+    await must(await admin("users/profile", { ...profile, attributes }, "PUT"), [200], `Khai báo thuộc tính ${HOSPITAL_UNIT_ATTRIBUTE}`);
+  }
+
+  const account = await read(`${clientPath}/service-account-user`, "Đọc tài khoản dịch vụ của Hospital");
+  // The default DX-OS mapper reads junctura_unit. Keep it empty for the app-wide bearer.
+  const { [HOSPITAL_UNIT_CLAIM]: defaultUnit, ...attributes } = account.attributes ?? {};
+  const unit = attributes[HOSPITAL_UNIT_ATTRIBUTE];
+  if (defaultUnit !== undefined || unit?.length !== 1 || unit[0] !== HOSPITAL_DEPLOYMENT.unit) {
+    attributes[HOSPITAL_UNIT_ATTRIBUTE] = [HOSPITAL_DEPLOYMENT.unit];
+    await must(await admin(`users/${account.id}`, { ...account, attributes }, "PUT"), [204], "Đặt đơn vị cho tài khoản dịch vụ của Hospital");
+  }
+
+  const optionalPath = `${clientPath}/optional-client-scopes`;
+  const optional = await read(optionalPath, "Đọc scope tùy chọn của Hospital");
+  if (!optional.some(item => item.id === scope.id)) {
+    await must(await admin(`${optionalPath}/${scope.id}`, undefined, "PUT"), [204], `Gắn scope tùy chọn ${HOSPITAL_DATA_SCOPE}`);
+  }
+}
+
 export async function ensureApplication(stack, lib, app, owner, approver, out = OUT, domain = null) {
   const { admin, must, sql, tenant, issuer } = stack;
   const { q } = lib;
@@ -116,6 +187,7 @@ export async function ensureApplication(stack, lib, app, owner, approver, out = 
     const enrolled = await lib.enrollApplication(stack, { clientId: app.clientId, origin: app.origin, displayName: app.displayName }, owner, approver);
     appId = enrolled.app.appId; subject = enrolled.subject; clientSecret = enrolled.clientSecret;
   }
+  if (app.name === HOSPITAL_DEPLOYMENT.app) await ensureHospitalDataScope(stack, app.clientId);
   await ensureWebClient(stack, webClient(app, await stack.mappersFor(), appWebOrigins(app, domain)));
   secretFile(join(out, `${app.name}.env`), renderAppEnv(app, { baseUrl: stack.base, tenant, appId, clientSecret }));
   if (app.name === PORTAL_APP.name) {

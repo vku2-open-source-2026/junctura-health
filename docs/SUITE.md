@@ -72,6 +72,11 @@ Workspace API đọc `OIDC_WEB_CLIENT_ID=health-portal-web` và dùng `JUNCTURA_
 duyệt dùng cùng client và địa chỉ xác thực. Nếu đã chuẩn bị demo trước đó, chạy lại
 `npm run demo:setup` với đúng tenant rồi chép lại tệp môi trường.
 
+Tệp `.env.suite.hospital` nhận `JUNCTURA_UNIT=benh-vien-x` từ `demo:setup`. Bản Hospital
+có hỗ trợ đọc theo đơn vị và `demo:seed` dùng phạm vi tùy chọn `hospital-data-unit` trong
+Keycloak để đọc và ghi dữ liệu theo cùng đơn vị. Với demo đã có, chạy lại `demo:setup`,
+chép lại tệp môi trường Hospital và chạy `demo:seed` cho cùng tenant. Xem [hướng dẫn demo](../demo/README.md).
+
 Biến chung đặt trên dòng lệnh (hoặc trong `.env` của Compose), không đặt trong tệp riêng:
 
 | Biến | Mặc định | Ý nghĩa |
