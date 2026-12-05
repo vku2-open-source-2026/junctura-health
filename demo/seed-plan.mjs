@@ -3,9 +3,9 @@
 // What the demo seed writes, derived from the synthetic data in seed/data/.
 // Pure data and functions (no network, no files, no secrets) so the plan is
 // testable; demo/seed.mjs applies it to a running Junctura stack through each
-// application's own credentials. Reruns are safe: records are keyed by a
-// stable `ma` field, documents by a UUID derived from (tenant, app, code) and
-// workflow starts by an idempotency key derived from (tenant, item.key).
+// application's own credentials. Records use a stable `ma` or Hospital
+// `requestId`. Documents use UUIDs derived from tenant, app and code.
+// Workflow starts use stable idempotency keys scoped to the tenant.
 import { createHash } from "node:crypto";
 
 export const DEFAULT_TENANT = "production";
@@ -23,11 +23,17 @@ export const objectUuid = (tenant, app, code) => stableUuid("object", tenant, ap
 export const workflowIdempotencyKey = (tenant, key) => stableUuid("workflow", tenant, key);
 
 export const HOSPITAL_PRESCRIPTION_COLLECTION = "hospital_prescriptions_v1";
+export const HOSPITAL_COST_COLLECTION = "hospital_costs_v1";
 export const DEMO_PRESCRIPTION_CODE = "DT-2026-004521";
 
 /** Mirrors Hospital's own code derivation: base36 of the request UUID, upper case, 25 digits. */
 export function prescriptionCode(requestId) {
   return `DT-${BigInt("0x" + requestId.replaceAll("-", "")).toString(36).toUpperCase().padStart(25, "0")}`;
+}
+
+/** Mirrors claimCode in junctura-hospital/server/costs.mjs. */
+export function claimCode(requestId) {
+  return `HS-${BigInt("0x" + requestId.replaceAll("-", "")).toString(36).toUpperCase().padStart(25, "0")}`;
 }
 
 export const hospitalPrescriptionRequestId = (tenant, code) => stableUuid("hospital-prescription", tenant, code);
@@ -60,7 +66,6 @@ export const RECORD_PLAN = Object.freeze([
   { app: "junctura-clinic", dataset: "clinic", list: "patients", collection: "benh-nhan", ma: row => row.patientId },
   { app: "junctura-clinic", dataset: "clinic", list: "referrals", collection: "chuyen-tuyen", ma: row => row.referralId },
   { app: "junctura-hospital", dataset: "hospital", list: "prescriptions", collection: "don-thuoc", ma: row => row.prescriptionCode },
-  { app: "junctura-hospital", dataset: "hospital", list: "claims", collection: "chi-phi-dieu-tri", ma: row => row.claimId },
   { app: "junctura-insurance", dataset: "insurance", list: "claimRequests", collection: "yeu-cau-thanh-toan", ma: row => row.claimId },
 ]);
 
@@ -196,6 +201,35 @@ export function plannedHospitalPrescriptions(datasets, tenant = DEFAULT_TENANT, 
   });
 }
 
+/** Records in the schema Hospital reads for claim verification. */
+export function plannedHospitalCosts(datasets, tenant = DEFAULT_TENANT) {
+  const patientOf = patientBySubject(datasets);
+  return datasets.hospital.claims.map(source => {
+    const patient = patientOf(source);
+    const claimId = claimCode(source.requestId);
+    if (source.claimId !== claimId) throw new Error(`Mã hồ sơ chi phí Hospital không khớp: ${source.claimId}`);
+    return {
+      kind: "hospital-cost/v1",
+      admissionId: stableUuid("hospital-admission", tenant, source.subject),
+      noteId: stableUuid("hospital-note", tenant, source.subject),
+      requestId: source.requestId,
+      items: [{ description: "Chi phí điều trị", quantity: 1, unitPriceVnd: source.amountVnd }],
+      confirmed: true,
+      amountVnd: source.amountVnd,
+      patientSubject: patient.subject,
+      patientName: patient.patientName,
+      birthYear: patient.birthYear,
+      sex: patient.sex,
+      claimId,
+      insuranceStatus: "not-reported",
+      createdBy: {
+        subject: stableUuid("hospital-staff", tenant, "bacsi.benhvien"),
+        displayName: PRESCRIBER_DISPLAY_NAME,
+      },
+    };
+  });
+}
+
 /** Document plan: one stable UUID and fixed bytes per (tenant, app, code). */
 export function plannedDocuments(datasets, tenant = DEFAULT_TENANT) {
   const patientOf = patientBySubject(datasets);
@@ -286,7 +320,8 @@ export function plannedWorkflowItems(datasets, tenant = DEFAULT_TENANT) {
       if (!source) throw new Error(`Thiếu dữ liệu nguồn cho ${item.key}`);
       input = claimInput(source);
     }
-    return { ...item, app, input, idempotencyKey: workflowIdempotencyKey(tenant, item.key) };
+    const key = item.type === "claim" ? `${item.key}:${source.claimId}` : item.key;
+    return { ...item, app, input, idempotencyKey: workflowIdempotencyKey(tenant, key) };
   });
 }
 
@@ -301,6 +336,9 @@ export function dryRunPlan(datasets, tenant = DEFAULT_TENANT) {
       records += entry.records.length;
     }
     if (app === "junctura-hospital") {
+      const costs = plannedHospitalCosts(datasets, tenant);
+      lines.push(`  ${HOSPITAL_COST_COLLECTION}: ${costs.length} bản ghi (khóa theo requestId)`);
+      records += costs.length;
       const prescriptions = plannedHospitalPrescriptions(datasets, tenant);
       lines.push(`  ${HOSPITAL_PRESCRIPTION_COLLECTION}: ${prescriptions.length} bản ghi (khóa theo requestId)`);
       records += prescriptions.length;

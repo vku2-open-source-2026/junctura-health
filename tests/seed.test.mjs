@@ -11,6 +11,7 @@ const clinic = loadData("clinic.json"), hospital = loadData("hospital.json"), in
 const example = slug => JSON.parse(readFileSync(new URL(`../contracts/examples/${slug}.json`, import.meta.url), "utf8"));
 const valid = (slug, value) => assert.deepEqual(validateValue(getContract(slug).outputSchema, value), [], slug);
 const AN = clinic.patients[0];
+const AN_CLAIM = insurance.claimRequests.find(request => request.subject === AN.subject);
 
 test("generation is deterministic and the committed data is current", () => {
   const first = generate(), second = generate();
@@ -71,7 +72,9 @@ test("the demo patient An matches the contract examples", () => {
   assert.deepEqual(vaccinationHistory(clinic, AN.subject), example("vaccination-history").output);
   assert.deepEqual(referralSummary(clinic, AN.subject, example("referral-summary").input), example("referral-summary").output);
   assert.deepEqual(prescriptionVerify(hospital, AN.subject, example("prescription-verify").input, now), example("prescription-verify").output);
-  assert.deepEqual(claimVerify(hospital, AN.subject, example("claim-verify").input, at), example("claim-verify").output);
+  const claimExample = example("claim-verify");
+  assert.deepEqual(claimExample.input, { claimId: AN_CLAIM.claimId, amountVnd: AN_CLAIM.requestedAmountVnd });
+  assert.deepEqual(claimVerify(hospital, AN.subject, claimExample.input, at), claimExample.output);
   const summary = preVisitSummary(clinic, AN.subject), expected = example("pre-visit-summary").output;
   assert.deepEqual({ ...summary, recentEncounters: summary.recentEncounters.slice(0, 1) }, expected, "newest encounter first");
   assert.equal(summary.recentEncounters.length, 3);
@@ -81,7 +84,7 @@ test("views never return another person's record", () => {
   const other = clinic.patients[1].subject;
   assert.equal(referralSummary(clinic, other, { referralId: "CT-2026-000123" }), undefined);
   assert.equal(prescriptionVerify(hospital, other, { prescriptionCode: "DT-2026-004521" }), undefined);
-  assert.equal(claimVerify(hospital, other, { claimId: "HS-2026-00987", amountVnd: 2450000 }).matches, false);
+  assert.equal(claimVerify(hospital, other, { claimId: AN_CLAIM.claimId, amountVnd: AN_CLAIM.requestedAmountVnd }).matches, false);
   assert.equal(preVisitSummary(clinic, "00000000-0000-4000-8000-000000000000"), null);
 });
 
@@ -93,7 +96,8 @@ test("data supports the demo: allergy alert, mismatched claims, no unsafe prescr
     assert.ok(!(allergic && rx.items.some(i => i.name === "Amoxicillin")), rx.prescriptionCode);
   }
   const mismatched = insurance.claimRequests.filter(c => !claimVerify(hospital, c.subject, { claimId: c.claimId, amountVnd: c.requestedAmountVnd }).matches);
-  assert.ok(mismatched.length >= 2 && mismatched.length < insurance.claimRequests.length);
+  assert.equal(mismatched.length, 4);
+  assert.equal(insurance.claimRequests.length - mismatched.length, 8);
 });
 
 test("rebase moves every date by the same offset", () => {

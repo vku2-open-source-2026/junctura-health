@@ -127,7 +127,7 @@ Mỗi app có landing riêng theo mẫu ở [`DESIGN.md`](DESIGN.md) mục 6. Ba
 2. **Clinic:** y sĩ tạo phiếu chuyển tuyến `CT-2026-000123` cho An.
 3. **Hospital:** tiếp nhận An, thấy tóm tắt trước khám từ trạm; khi kê Amoxicillin hiện cảnh báo dị ứng Penicillin nặng.
 4. **Pharmacy:** xác minh đơn `DT-2026-004521`, cảnh báo dị ứng, phát thuốc.
-5. **Insurance:** đối chiếu hồ sơ `HS-2026-00987`, kết quả khớp, không thấy chẩn đoán.
+5. **Insurance:** đối chiếu hồ sơ `HS-0L5HE99LTOGN3XSFROHPJ5E9J`, kết quả khớp, không thấy chẩn đoán.
 6. **MyHealth:** An xem ai đã truy cập dữ liệu của mình, rồi thu hồi đồng thuận của bệnh viện; bệnh viện thử lại và bị chặn.
 7. **Cấp cứu (Bình):** Bình chưa đồng thuận, bệnh viện bị chặn, xin truy cập cấp cứu với lý do; Bình thấy lần truy cập trong MyHealth.
 

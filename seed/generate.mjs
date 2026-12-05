@@ -9,6 +9,7 @@ import { createHash } from "node:crypto";
 import { readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
+import { claimCode, stableUuid } from "../demo/seed-plan.mjs";
 import { ALLERGIES, CLINIC, CONDITIONS, FAMILY, GIVEN, HOSPITAL, HOSPITAL_DRUGS, MIDDLE, REFERRALS, VACCINES, VISITS, WARDS } from "./catalog/index.mjs";
 import { AN, BINH } from "./scenario.mjs";
 
@@ -105,6 +106,12 @@ function randomPatient(r, index) {
 const DRUGS_FOR = { "I20.9": [0, 1], "E11.6": [2], "J44.1": [3], "M17.1": [4] };
 const PENICILLINS = new Set(["Amoxicillin"]);
 
+function claimIdentifiers(claimNo) {
+  const legacyId = `HS-2026-${String(claimNo).padStart(5, "0")}`;
+  const requestId = stableUuid("hospital-cost", legacyId);
+  return { claimId: claimCode(requestId), requestId };
+}
+
 export function generate() {
   const r = random(SEED);
   const patients = [AN, BINH, ...Array.from({ length: PATIENTS - 2 }, (_, i) => randomPatient(r, i + 3))]
@@ -114,10 +121,12 @@ export function generate() {
     toFacility: HOSPITAL, urgency: "urgent", reason: REFERRALS[0].reason, provisionalDiagnosis: REFERRALS[0].diagnosis, treatmentGiven: REFERRALS[0].treatment }];
   const prescriptions = [{ prescriptionCode: "DT-2026-004521", subject: patients[0].subject, issuedAt: "2026-10-29T03:00:00.000Z",
     expiresAt: "2026-11-03T03:00:00.000Z", items: [HOSPITAL_DRUGS[0]], dispensed: false }];
-  const claims = [{ claimId: "HS-2026-00987", subject: patients[0].subject, amountVnd: 2450000, recordedAt: "2026-10-31T10:00:00.000Z" }];
-  const requests = [{ claimId: "HS-2026-00987", subject: patients[0].subject, requestedAmountVnd: 2450000, submittedAt: "2026-11-01T02:00:00.000Z" }];
+  let claimNo = 987;
+  const anClaim = claimIdentifiers(claimNo++);
+  const claims = [{ ...anClaim, subject: patients[0].subject, amountVnd: 2450000, recordedAt: "2026-10-31T10:00:00.000Z" }];
+  const requests = [{ claimId: anClaim.claimId, subject: patients[0].subject, requestedAmountVnd: 2450000, submittedAt: "2026-11-01T02:00:00.000Z" }];
 
-  let referralNo = 124, prescriptionNo = 4522, claimNo = 988;
+  let referralNo = 124, prescriptionNo = 4522;
   for (const patient of patients.slice(2)) {
     const codes = new Set(patient.chronicConditions.map(c => c.code));
     const fit = REFERRALS.filter(t => (t.diagnosis.code === "I20.9" && (codes.has("I10") || codes.has("E78"))) ||
@@ -131,11 +140,12 @@ export function generate() {
       prescriptions.push({ prescriptionCode: `DT-2026-${String(prescriptionNo++).padStart(6, "0")}`, subject: patient.subject, issuedAt: rxAt,
         expiresAt: plusDays(rxAt, 5), items: DRUGS_FOR[template.diagnosis.code].map(i => HOSPITAL_DRUGS[i]),
         dispensed: Date.parse(rxAt) < ref - 30 * DAY || r.chance(0.5) });
-      const amountVnd = r.int(500, 15000) * 1000, claimId = `HS-2026-${String(claimNo++).padStart(5, "0")}`, recordedAt = plusDays(rxAt, 2);
-      claims.push({ claimId, subject: patient.subject, amountVnd, recordedAt });
+      const amountVnd = r.int(500, 15000) * 1000, recordedAt = plusDays(rxAt, 2);
+      const identifiers = claimIdentifiers(claimNo++);
+      claims.push({ ...identifiers, subject: patient.subject, amountVnd, recordedAt });
       // Every third request the insurer receives overstates the hospital record.
       const requested = claimNo % 3 === 0 ? amountVnd + r.int(1, 20) * 100000 : amountVnd;
-      requests.push({ claimId, subject: patient.subject, requestedAmountVnd: requested, submittedAt: plusDays(recordedAt, r.int(1, 10)) });
+      requests.push({ claimId: identifiers.claimId, subject: patient.subject, requestedAmountVnd: requested, submittedAt: plusDays(recordedAt, r.int(1, 10)) });
     } else if (!patient.allergies.some(a => a.substance === "Penicillin") && r.chance(0.12)) {
       const issuedAt = at(day(-r.int(2, 200)), r.int(1, 9), r.int(0, 59));
       prescriptions.push({ prescriptionCode: `DT-2026-${String(prescriptionNo++).padStart(6, "0")}`, subject: patient.subject, issuedAt,

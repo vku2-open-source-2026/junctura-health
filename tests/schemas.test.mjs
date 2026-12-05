@@ -174,7 +174,7 @@ test("app record fixtures validate against their collection schema", () => {
         patientName: "Nguyễn Văn An",
         birthYear: null,
         sex: "male",
-        claimId: "HS-2026-00990",
+        claimId: "HS-4DXW58PT1SJ39IADWLXCKF23H",
         items: [{ description: "Khám bệnh", quantity: 1, unitPriceVnd: 200000 }],
         amountVnd: 200000,
         insuranceStatus: "not-reported",
