@@ -230,8 +230,12 @@ export function planScenario({ clinic, hospital, insurance, accounts }, { runId,
   const prescription = (hospital?.prescriptions ?? []).find(item => belongsToPatient(item) && item?.dispensed === false)
     ?? (hospital?.prescriptions ?? []).find(item => item?.dispensed === false)
     ?? (hospital?.prescriptions ?? [])[0];
-  const claim = (insurance?.claimRequests ?? []).find(item => belongsToPatient(item))
-    ?? (insurance?.claimRequests ?? [])[0];
+  const claims = insurance?.claimRequests ?? [];
+  const costs = new Map((hospital?.claims ?? []).map(item => [item.claimId, item]));
+  const claim = claims.find(item => {
+    const cost = costs.get(item.claimId);
+    return belongsToPatient(item) && cost?.subject === item.subject && cost?.amountVnd === item.requestedAmountVnd;
+  }) ?? claims.find(belongsToPatient) ?? claims[0];
   if (!referral) throw new Error("seed data has no referral");
   if (!prescription) throw new Error("seed data has no prescription");
   if (!claim) throw new Error("seed data has no claim");
@@ -339,15 +343,15 @@ export async function webToken(issuer, { clientId, username, password, redirectU
 
 function sessionFactory(issuer, password) {
   const cache = new Map();
-  return async (appKey) => {
+  return async (appKey, username = DEMO_USERS[appKey]?.username) => {
     const user = DEMO_USERS[appKey];
     if (!user) throw new Error(`no demo user for ${appKey}`);
-    const key = `${appKey}/${user.username}`;
+    const key = `${appKey}/${username}`;
     const cached = cache.get(key);
     if (cached && Date.now() - cached.at < 240_000) return cached.token;
     const token = await webToken(issuer, {
       clientId: user.clientId,
-      username: user.username,
+      username,
       password,
       redirectUri: `http://127.0.0.1:${user.redirectPort}/callback`,
     });
@@ -502,6 +506,17 @@ async function runScenario(args) {
     return { outcome: "PASS", detail: `POST /api/consents × ${granted.length} (Core /v1/me/consents)` };
   });
 
+  for (const patient of ["an", "binh"]) {
+    await add(`myhealth-overview-${patient}`, `MyHealth Tổng quan (${patient})`, async () => {
+      const token = await tokenFor("myhealth", `benhnhan.${patient}`);
+      const overview = await httpJson(urls.myhealth, "/api/overview", { token });
+      if (overview?.accessUnavailable || !Array.isArray(overview?.daily)) {
+        return { outcome: "FAIL", detail: "Tổng quan chưa tải đủ nhật ký truy cập" };
+      }
+      return { outcome: "PASS", detail: "Tổng quan tải được đồng thuận và nhật ký" };
+    });
+  }
+
   await add("hospital", "Hospital nhận chuyển tuyến qua Core", async () => {
     const token = await tokenFor("hospital");
     try {
@@ -528,7 +543,13 @@ async function runScenario(args) {
       body: { prescriptionCode: scenario.pharmacy.prescriptionCode, patient: scenario.pharmacy.patient },
     });
     if (!value || value.error === "junctura-not-configured") return { outcome: "SKIP", detail: "PKI/C4A chưa cấu hình (junctura-not-configured)" };
-    return classifyCapability(value.prescription);
+    const outcome = classifyCapability(value.prescription);
+    if (outcome.outcome !== "PASS") return outcome;
+    const { output } = value.prescription;
+    if (output?.valid !== true || output?.dispensed !== false || value.blockers?.includes("expired")) {
+      return { outcome: "FAIL", detail: "đơn mẫu cần hợp lệ, còn hạn và chưa phát" };
+    }
+    return { outcome: "PASS", detail: "Đơn hợp lệ · Chưa phát" };
   });
 
   await add("insurance", "Insurance claim-verify", async () => {
@@ -539,14 +560,20 @@ async function runScenario(args) {
       expected: [200, 503],
     });
     if (!value || value.error === "junctura-not-configured") return { outcome: "SKIP", detail: "PKI/C4A chưa cấu hình (junctura-not-configured)" };
-    return classifyCapability(value.result);
+    const outcome = classifyCapability(value.result);
+    if (outcome.outcome !== "PASS") return outcome;
+    if (value.result.matches !== true || value.saved !== true) return { outcome: "FAIL", detail: "chưa lưu được kết quả Khớp cho hồ sơ mẫu" };
+    return { outcome: "PASS", detail: "Đã lưu kết quả Khớp" };
   });
 
   const stage = key => byKey.get(key) ?? { outcome: "FAIL", detail: "chưa chạy" };
-  const myhealthChecks = ["myhealth", "myhealth-profile", "myhealth-consents"].map(stage);
+  const myhealthChecks = ["myhealth", "myhealth-profile", "myhealth-consents", "myhealth-overview-an", "myhealth-overview-binh"].map(stage);
   const statePath = join(args.evidence, "scenario-state.json");
   await writeFile(statePath, `${JSON.stringify(state, null, 2)}\n`, { mode: 0o600 });
   await writeFile(join(args.evidence, "run-scenario.json"), `${JSON.stringify({ label: "scenario", checks }, null, 2)}\n`);
+  const demoCodes = Object.fromEntries(["hospital", "pharmacy", "insurance"].filter(key => stage(key).outcome === "PASS")
+    .map(key => [key, { ...scenario[key], result: stage(key).detail }]));
+  await writePrivate(join(args.evidence, "demo-codes.json"), `${JSON.stringify(demoCodes, null, 2)}\n`);
   await appendStages(args.evidence, [
     { level: "3", role: "Clinic", outcome: stage("clinic").outcome, detail: stage("clinic").detail },
     { level: "3", role: "Hospital", outcome: stage("hospital").outcome, detail: stage("hospital").detail },

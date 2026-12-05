@@ -21,6 +21,10 @@ a.card:focus-visible{border-color:var(--accent);transform:translateY(-2px);outli
 .note{margin-top:40px;padding-top:20px;border-top:1px solid var(--line);color:var(--muted);font-size:14px}
 .note a{color:var(--accent)}
 .note a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.scenarios{margin-top:40px;scroll-margin-top:24px}.scenarios>h2{margin:0;font-size:28px;line-height:1.2}
+.scenarios>p{max-width:720px;color:var(--muted)}
+.scenarios article{padding:16px 20px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+.scenarios h3{margin:0;font-size:19px}.scenarios article p{margin:8px 0 0}.scenarios a,.lead a{color:var(--accent)}
 @media (prefers-reduced-motion:reduce){a.card{transition:none}a.card:hover,a.card:focus-visible{transform:none}}
 </style>
 </head>
@@ -28,6 +32,7 @@ a.card:focus-visible{border-color:var(--accent);transform:translateY(-2px);outli
 <span class="tag">Junctura Health · Ứng dụng ngành y tế</span>
 <h1>Năm ứng dụng y tế dùng chung một nền tảng dữ liệu</h1>
 <p class="lead">Trạm y tế, bệnh viện, nhà thuốc, bảo hiểm và người bệnh làm việc trên ứng dụng riêng của mình. Dữ liệu chỉ đi từ nơi này sang nơi khác khi người bệnh đồng ý, và mỗi lần đều được ghi lại.</p>
+<p class="lead"><a href="#thu-demo">Thử demo theo kịch bản</a></p>
 <div class="grid">
 <a class="card" href="https://clinic.junctura.studio"><p class="who">Trạm y tế, phòng khám</p><h2>Clinic</h2><p>Hồ sơ người bệnh, dị ứng, tiêm chủng, lập phiếu chuyển tuyến.</p></a>
 <a class="card" href="https://hospital.junctura.studio"><p class="who">Bệnh viện</p><h2>Hospital</h2><p>Tiếp nhận chuyển tuyến, khám, kê đơn có kiểm tra dị ứng.</p></a>
@@ -35,5 +40,24 @@ a.card:focus-visible{border-color:var(--accent);transform:translateY(-2px);outli
 <a class="card" href="https://insurance.junctura.studio"><p class="who">Bảo hiểm y tế</p><h2>Insurance</h2><p>Đối chiếu chi phí mà không cần xem dữ liệu điều trị.</p></a>
 <a class="card" href="https://myhealth.junctura.studio"><p class="who">Người bệnh và người nhà</p><h2>MyHealth</h2><p>Cho phép, xem ai đã xem và thu hồi quyền xem dữ liệu sức khoẻ.</p></a>
 </div>
+<section class="scenarios" id="thu-demo" aria-labelledby="demo-heading">
+<h2 id="demo-heading">Thử demo theo kịch bản</h2>
+<p>Mỗi vai mở song song cần một profile trình duyệt riêng. Dùng bộ mã mẫu đội gửi cho buổi demo và đăng nhập bằng tài khoản theo vai.</p>
+<div class="grid">
+<article><h3>Workspace · Hồ sơ liên thông</h3>
+<p><a href="https://workspace.junctura.studio/#/ho-so/mo">Mở hồ sơ mới</a> bằng vai trạm y tế, điền mẫu và gửi đến bệnh viện. Các vai tiếp nhận, khám và phản hồi lần lượt mở <strong>Việc của nhóm</strong>. Mỗi vai thấy hồ sơ ở bước mình phụ trách. Để xem ngay một bước, tìm mã ca dự phòng của vai đó.</p></article>
+<article><h3>Clinic → Hospital · Chuyển tuyến qua DX-OS</h3>
+<p>Y sĩ vào <a href="https://clinic.junctura.studio">Clinic</a>, mở hồ sơ từ mục <strong>Người bệnh</strong> và chọn <strong>Lập phiếu chuyển tuyến</strong>. Tại phiếu, sao chép hai mã tra cứu.</p>
+<p>Bác sĩ vào <a href="https://hospital.junctura.studio">Hospital</a>, chọn <strong>Tiếp nhận người bệnh</strong> rồi nhập mã định danh Junctura và mã phiếu. Với đồng thuận còn hiệu lực, Hospital hiển thị đúng phiếu từ Clinic.</p></article>
+<article><h3>MyHealth · Đồng thuận</h3>
+<p>Đăng nhập bằng tài khoản người bệnh An và mở thẳng <a href="https://myhealth.junctura.studio/dong-thuan">Đồng thuận</a>. Màn hình hiển thị các gói đồng thuận và lịch sử. Quyền dùng trong kịch bản hiển thị ở phần còn hiệu lực.</p></article>
+<article><h3>Pharmacy · Xác minh đơn</h3>
+<p>Dược sĩ vào <a href="https://pharmacy.junctura.studio">Pharmacy</a>, chọn <strong>Xác minh đơn → Nhập tay</strong>, nhập mã đơn và mã người bệnh. Đơn mẫu hiển thị <strong>Đơn hợp lệ</strong> và <strong>Chưa phát</strong>.</p></article>
+<article><h3>Insurance · Đối chiếu chi phí</h3>
+<p>Giám định viên vào <a href="https://insurance.junctura.studio">Insurance</a>, tìm mã hồ sơ trong <strong>Hàng chờ giám định</strong> và chọn <strong>Đối chiếu ngay</strong>. Hồ sơ mẫu trả kết quả <strong>Khớp</strong>.</p></article>
+<article><h3>Console · Lịch sử thao tác</h3>
+<p>Giám khảo vào <a href="https://junctura.studio">Console</a>, mở <strong>Lịch sử thao tác</strong>, nhập mã tra cứu trong bộ mã demo rồi lọc theo thời gian hoặc kết quả. Mở sự kiện tương ứng để xem ai đã thao tác và kết quả.</p></article>
+</div>
+</section>
 <p class="note">Các cơ sở trao đổi hồ sơ liên thông trên <a href="https://workspace.junctura.studio">Junctura Workspace</a>. Toàn bộ dữ liệu được lưu và kiểm soát trên nền tảng <a href="https://junctura.studio">Junctura DX-OS</a>. Dữ liệu trong bản demo là dữ liệu giả lập, không có thông tin người thật.</p>
 </main></body></html>
