@@ -153,7 +153,17 @@ npm run check
 npm test
 ```
 
-Hoặc dùng bản phát hành: tải `junctura-health-0.1.0.tar.gz` và `junctura-health-0.1.0.tar.gz.sha256` từ [Releases](https://github.com/vku2-open-source-2026/junctura-health/releases), kiểm tra bằng `sha256sum -c junctura-health-0.1.0.tar.gz.sha256`, giải nén rồi chạy `npm run check` và `npm test` trong thư mục `junctura-health-0.1.0`.
+Để kiểm tra archive mã nguồn, tải `junctura-health-0.3.0.tar.gz` và `junctura-health-0.3.0.tar.gz.sha256` từ [Releases](https://github.com/vku2-open-source-2026/junctura-health/releases). Chạy các lệnh sau trong thư mục tải về.
+
+```sh
+sha256sum -c junctura-health-0.3.0.tar.gz.sha256
+tar -xzf junctura-health-0.3.0.tar.gz
+cd junctura-health-0.3.0
+npm test
+npm run seed:check
+```
+
+`npm run check` kiểm tra tệp được Git quản lý và chạy trong checkout Git. Khi kiểm từ archive, `npm test` vẫn chạy. Để chạy thêm kiểm tra chéo, đặt `JUNCTURA_DXOS_DIR` và `JUNCTURA_WORKSPACE_DIR` tới các thư mục cùng phiên bản trong [`suite.json`](suite.json), rồi cài phụ thuộc backend Workspace bằng `npm --prefix "$JUNCTURA_WORKSPACE_DIR/server" ci`.
 
 Có sẵn `../junctura-dxos` (hoặc đặt `JUNCTURA_DXOS_DIR`) thì `npm test` còn đối chiếu hợp đồng với bộ kiểm tra của chính Junctura.
 
@@ -172,6 +182,8 @@ npm run demo:setup
 
 > Chạy cả bộ (Workspace với gói Y tế và năm ứng dụng) bằng một lệnh `docker compose`:
 > xem [docs/SUITE.md](docs/SUITE.md) và [`suite.json`](suite.json).
+
+Archive Health `0.3.0` chứa pack Workspace `health@0.2.0`. Gói này định nghĩa biểu mẫu, vai, đơn vị và BPMN. Luồng bốn vai mở hồ sơ trong Workspace. Luồng Clinic → Hospital dùng phiếu chuyển tuyến và kiểm tra quyền qua Core.
 
 ### Lệnh thường dùng
 
@@ -249,7 +261,7 @@ GitHub Actions chạy cả bốn lệnh ở mỗi Pull Request.
 - [x] Clinic cung cấp bốn năng lực qua Junctura.
 - [ ] Hospital, MyHealth, Pharmacy, Insurance hoàn thiện theo hợp đồng.
 - [x] Chạy cả bộ bằng một lệnh `docker compose` theo [`suite.json`](suite.json).
-- [ ] Bản phát hành `v0.1.0` kèm gói `.tar.gz`.
+- [x] Gói mã nguồn `.tar.gz` và checksum được công bố trên [Releases](https://github.com/vku2-open-source-2026/junctura-health/releases).
 
 ## Đóng góp
 

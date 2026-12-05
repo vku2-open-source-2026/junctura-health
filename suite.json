@@ -4,46 +4,46 @@
   "components": [
     {
       "repo": "vku2-open-source-2026/junctura-dxos",
-      "version": "0.5.0",
+      "version": "0.5.1",
       "role": "core",
       "image": {
-        "core": "ghcr.io/vku2-open-source-2026/junctura-core:v0.5.0",
-        "console": "ghcr.io/vku2-open-source-2026/junctura-console:v0.5.0"
+        "core": "ghcr.io/vku2-open-source-2026/junctura-core:v0.5.1",
+        "console": "ghcr.io/vku2-open-source-2026/junctura-console:v0.5.1"
       }
     },
     {
       "repo": "vku2-open-source-2026/junctura-workspace",
-      "version": "0.2.0",
+      "version": "0.2.1",
       "role": "workspace"
     },
     {
       "repo": "vku2-open-source-2026/junctura-health",
-      "version": "0.2.0",
+      "version": "0.3.0",
       "role": "pack"
     },
     {
       "repo": "vku2-open-source-2026/junctura-clinic",
-      "version": "0.2.1",
+      "version": "0.3.1",
       "role": "app"
     },
     {
       "repo": "vku2-open-source-2026/junctura-hospital",
-      "version": "0.2.1",
+      "version": "0.3.1",
       "role": "app"
     },
     {
       "repo": "vku2-open-source-2026/junctura-pharmacy",
-      "version": "0.2.1",
+      "version": "0.3.1",
       "role": "app"
     },
     {
       "repo": "vku2-open-source-2026/junctura-insurance",
-      "version": "0.2.1",
+      "version": "0.3.1",
       "role": "app"
     },
     {
       "repo": "vku2-open-source-2026/junctura-myhealth",
-      "version": "0.2.1",
+      "version": "0.3.1",
       "role": "app"
     }
   ]

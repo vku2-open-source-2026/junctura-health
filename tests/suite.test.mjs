@@ -86,14 +86,14 @@ test("suite components are unique and pin the expected releases", () => {
   assert.equal(new Set(repos).size, repos.length, "duplicate repository in suite.json");
 
   const expected = new Map([
-    ["vku2-open-source-2026/junctura-dxos", { version: "0.5.0", role: "core" }],
-    ["vku2-open-source-2026/junctura-workspace", { version: "0.2.0", role: "workspace" }],
+    ["vku2-open-source-2026/junctura-dxos", { version: "0.5.1", role: "core" }],
+    ["vku2-open-source-2026/junctura-workspace", { version: "0.2.1", role: "workspace" }],
     ["vku2-open-source-2026/junctura-health", { version: packageJson.version, role: "pack" }],
-    ["vku2-open-source-2026/junctura-clinic", { version: "0.2.1", role: "app" }],
-    ["vku2-open-source-2026/junctura-hospital", { version: "0.2.1", role: "app" }],
-    ["vku2-open-source-2026/junctura-pharmacy", { version: "0.2.1", role: "app" }],
-    ["vku2-open-source-2026/junctura-insurance", { version: "0.2.1", role: "app" }],
-    ["vku2-open-source-2026/junctura-myhealth", { version: "0.2.1", role: "app" }],
+    ["vku2-open-source-2026/junctura-clinic", { version: "0.3.1", role: "app" }],
+    ["vku2-open-source-2026/junctura-hospital", { version: "0.3.1", role: "app" }],
+    ["vku2-open-source-2026/junctura-pharmacy", { version: "0.3.1", role: "app" }],
+    ["vku2-open-source-2026/junctura-insurance", { version: "0.3.1", role: "app" }],
+    ["vku2-open-source-2026/junctura-myhealth", { version: "0.3.1", role: "app" }],
   ]);
 
   assert.deepEqual(new Set(repos), new Set(expected.keys()));
@@ -106,8 +106,8 @@ test("suite components are unique and pin the expected releases", () => {
 
   const core = suite.components.find(component => component.role === "core");
   assert.deepEqual(core.image, {
-    core: "ghcr.io/vku2-open-source-2026/junctura-core:v0.5.0",
-    console: "ghcr.io/vku2-open-source-2026/junctura-console:v0.5.0",
+    core: "ghcr.io/vku2-open-source-2026/junctura-core:v0.5.1",
+    console: "ghcr.io/vku2-open-source-2026/junctura-console:v0.5.1",
   });
 });
 

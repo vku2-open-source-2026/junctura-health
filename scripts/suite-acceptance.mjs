@@ -56,14 +56,14 @@ export function composeNamedVolumes(text) {
     return /^[A-Za-z0-9][A-Za-z0-9_.-]*$/.test(source) && !source.includes("/");
   };
   let inTopVolumes = false;
-  let inVolumeList = false;
+  let volumeIndent = null;
   for (const line of String(text).split(/\r?\n/)) {
     if (!line.trim() || line.trim().startsWith("#")) continue;
     const indent = line.length - line.trimStart().length;
     const trimmed = line.trim();
     if (indent === 0) {
       inTopVolumes = trimmed === "volumes:";
-      inVolumeList = false;
+      volumeIndent = null;
       continue;
     }
     if (inTopVolumes) {
@@ -71,15 +71,18 @@ export function composeNamedVolumes(text) {
       if (declared) problems.add(`top-level volume ${declared[1]}`);
       continue;
     }
+    const listItem = trimmed.startsWith("- ");
+    if (volumeIndent !== null && (indent < volumeIndent || (indent === volumeIndent && !listItem))) volumeIndent = null;
     if (/^volumes:\s*(?:#.*)?$/.test(trimmed)) {
-      inVolumeList = true;
+      volumeIndent = indent;
       continue;
     }
-    if (trimmed.startsWith("- ")) {
-      if (inVolumeList && namedVolume(trimmed.slice(2))) problems.add(`service volume ${trimmed.slice(2).split(":", 1)[0]}`);
-      continue;
+    if (listItem && volumeIndent !== null) {
+      const mount = trimmed.slice(2);
+      const type = mount.match(/^type:\s+(bind|volume|tmpfs)(?:\s+#.*)?$/)?.[1];
+      if (type === "volume") problems.add("service volume (long syntax)");
+      if (!type && namedVolume(mount)) problems.add(`service volume ${mount.split(":", 1)[0]}`);
     }
-    inVolumeList = false;
   }
   return [...problems];
 }

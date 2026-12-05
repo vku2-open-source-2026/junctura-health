@@ -171,6 +171,10 @@ test("compose.suite.yaml's named volumes are detected so the check can FAIL", ()
     "    volumes:",
     "      - ${HEALTH_DIR:-.}:/junctura-health:ro",
     "      - clinic-data:/data",
+    "      - type: volume",
+    "        source: clinic-data",
+    "        target: /data-old",
+    "      - legacy-data:/legacy",
     "  hospital:",
     "    volumes:",
     "      - ${HEALTH_DIR:-.}:/junctura-health:ro",
@@ -181,6 +185,8 @@ test("compose.suite.yaml's named volumes are detected so the check can FAIL", ()
   const found = composeNamedVolumes(withVolume);
   assert.ok(found.some(item => item.includes("clinic-data")), found.join(", "));
   assert.ok(found.some(item => item.includes("myhealth-data")), found.join(", "));
+  assert.ok(found.includes("service volume legacy-data"));
+  assert.ok(found.includes("service volume (long syntax)"));
   assert.ok(!found.some(item => item.includes("junctura-health")), "bind mounts are not data volumes");
   assert.deepEqual(validateComposeStorage(withVolume), found);
 
@@ -194,6 +200,7 @@ test("compose.suite.yaml's named volumes are detected so the check can FAIL", ()
     "      context: .",
   ].join("\n");
   assert.deepEqual(composeNamedVolumes(clean), []);
+  assert.deepEqual(composeNamedVolumes(read("../compose.suite.yaml")), []);
 });
 
 test("the report renders every check and escapes table cells", () => {

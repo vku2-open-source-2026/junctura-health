@@ -108,7 +108,8 @@ require_command npm
 require_command docker
 require_command flock
 [[ -d "$DXOS_DIR" ]] || die "DXOS_DIR does not exist: $DXOS_DIR"
-[[ "$(basename "$DXOS_DIR")" == jx-* ]] || die "DXOS_DIR must be a jx-* disposable worktree"
+DXOS_PROJECT=$(basename "$DXOS_DIR")
+[[ "$DXOS_PROJECT" == jx-* ]] || die "DXOS_DIR must be a jx-* disposable worktree"
 [[ "$(cd "$DXOS_DIR" && pwd -P)" != "$(cd "$HOME/junctura-dxos" 2>/dev/null && pwd -P)" ]] || die "refusing to touch $HOME/junctura-dxos"
 [[ -d "$WORKSPACE_DIR" ]] || die "WORKSPACE_DIR does not exist: $WORKSPACE_DIR"
 for pair in "CLINIC_DIR:$CLINIC_DIR" "HOSPITAL_DIR:$HOSPITAL_DIR" "MYHEALTH_DIR:$MYHEALTH_DIR" "PHARMACY_DIR:$PHARMACY_DIR" "INSURANCE_DIR:$INSURANCE_DIR"; do
@@ -117,7 +118,7 @@ for pair in "CLINIC_DIR:$CLINIC_DIR" "HOSPITAL_DIR:$HOSPITAL_DIR" "MYHEALTH_DIR:
 done
 [[ -f "$WORKSPACE_DIR/Dockerfile" && -f "$WORKSPACE_DIR/server/Dockerfile" ]] \
   || die "WORKSPACE_DIR must contain Dockerfile and server/Dockerfile: $WORKSPACE_DIR"
-[[ "$COMPOSE_PROJECT_NAME" == jx-* ]] || die "COMPOSE_PROJECT_NAME must start with jx-"
+[[ "$COMPOSE_PROJECT_NAME" =~ ^jx-[a-z0-9][a-z0-9-]*$ ]] || die "COMPOSE_PROJECT_NAME must be a jx- test project name"
 [[ "$TENANT" == "production" || "$TENANT" == "demo" ]] || die "JUNCTURA_SUITE_TENANT must be production or demo"
 [[ "$RUN_ID" =~ ^[A-Za-z0-9-]{1,32}$ ]] || die "RUN_ID must be 1-32 letters, digits or hyphens"
 for port in "$DXOS_PORT" "$WORKSPACE_PORT" "$WORKSPACE_API_PORT" "$CLINIC_PORT" "$HOSPITAL_PORT" "$MYHEALTH_PORT" "$PHARMACY_PORT" "$INSURANCE_PORT"; do
@@ -145,7 +146,7 @@ chmod 700 "$SECRET_DIR"
 export EVIDENCE_DIR SECRET_DIR
 
 dxos_run() {
-  ( cd "$DXOS_DIR" && COMPOSE_PROJECT_NAME="$(basename "$DXOS_DIR")" \
+  ( cd "$DXOS_DIR" && COMPOSE_PROJECT_NAME="$DXOS_PROJECT" \
       COMPOSE_FILE="compose.yaml:infra/openbao/compose.bootstrap.yaml" \
       DEV_STACK_PORT="$DXOS_PORT" \
       "$FLOCK" "$STACK_LOCK" "$@" )
@@ -207,7 +208,8 @@ collect_environment() {
 }
 
 write_override() {
-  cp "$ROOT/compose.suite.yaml" "$SECRET_DIR/compose.yaml"
+  # Test builds must not retag images used by the shared suite.
+  sed -E "s/^(    image: )junctura-/\1$COMPOSE_PROJECT_NAME-/" "$ROOT/compose.suite.yaml" >"$SECRET_DIR/compose.yaml"
   ln -sfn "$ROOT/pack" "$SECRET_DIR/pack"
   # The portal listens on plain HTTP loopback (no automatic HTTPS) on its own port.
   sed "s#^:5180#http://127.0.0.1:${WORKSPACE_PORT}#" "$WORKSPACE_DIR/Caddyfile" >"$SECRET_DIR/Caddyfile"
@@ -309,6 +311,7 @@ demo_setup() {
   node --input-type=module -e 'import { randomBytes } from "node:crypto"; import { writeFileSync } from "node:fs"; writeFileSync(process.argv[1], randomBytes(24).toString("base64url"), { mode: 0o600 });' \
     "$SECRET_DIR/demo-password"
   if ( cd "$ROOT" && env JUNCTURA_DXOS_DIR="$DXOS_DIR" PUBLIC_URL="$DXOS_URL" \
+      COMPOSE_PROJECT_NAME="$DXOS_PROJECT" \
       DEMO_PASSWORD="$(<"$SECRET_DIR/demo-password")" \
       "$FLOCK" "$STACK_LOCK" npm run --silent demo:setup -- --tenant "$TENANT" ) \
       2>&1 | tee -a "$EVIDENCE_DIR/demo-setup.log"; then

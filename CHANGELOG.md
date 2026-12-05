@@ -9,6 +9,10 @@ All notable changes to Junctura Health are recorded here. The format follows
 
 ## Unreleased
 
+## 0.3.0
+
+- Pin the submission Suite, document verification without Git, and keep OFL notices in the legacy portal build.
+
 - Add `check:hygiene` to CI: it refuses bot or tool identities, co-author trailers and attribution text in commits and pull request text. Remove the design-skill directory and its references.
 
 - Give every web client a base URL (its public origin when `--domain` is set) so the Keycloak refusal page can link back to the application.

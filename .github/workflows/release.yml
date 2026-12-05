@@ -48,6 +48,9 @@ jobs:
           name="junctura-health-$version"
           git archive --format=tar.gz --prefix="$name/" --output="$RUNNER_TEMP/$name.tar.gz" "$GITHUB_SHA"
           (cd "$RUNNER_TEMP" && sha256sum "$name.tar.gz" > "$name.tar.gz.sha256")
+          archive_dir=$(mktemp -d)
+          tar -xzf "$RUNNER_TEMP/$name.tar.gz" -C "$archive_dir"
+          (cd "$archive_dir/$name" && npm test && npm run seed:check)
       - name: Publish the GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
