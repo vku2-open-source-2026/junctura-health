@@ -20,6 +20,11 @@ All notable changes to Junctura Health are recorded here. The format follows
 
 ### Fixed
 
+- Resolve demo paths on Windows and use the same default tenant for setup and seed.
+- Match the Workspace browser and API sign-in settings to the provisioned demo client.
+- Document the DX-OS referral handoff and Hospital workflow setup.
+- Update Suite pins for DX-OS and Workspace.
+- Sort table text in Vietnamese and debounce quick search while handling stale results and errors.
 - Keep the patient name and allergies visible while scrolling under the emergency banner in `@junctura/health-ui`.
 - Demo setup deploys the Hospital application in `benh-vien-x` and assigns the `editor` role to seeded Hospital staff who belong to that directory unit.
 - Demo setup adds each application's backend client to its web client's token audience so delegated calls accept browser logins.

@@ -6,13 +6,14 @@
 # stack is never embedded here, and no secret lives in this file: every service
 # reads its own private env file (.env.suite.<app>, never committed).
 #
+# Host networking requires Docker Engine on Linux, or Docker Desktop 4.34+
+# with host networking enabled and Linux containers.
 # Every service uses the host network and reaches DX-OS on loopback
 # (JUNCTURA_URL=http://127.0.0.1:<DXOS_PORT>), because the Junctura server client
 # accepts plain HTTP only on loopback; in production put HTTPS in front instead.
-# Each service listens on 127.0.0.1 and its own port. No service keeps business
-# data on disk: Layer 3 apps store their records on Junctura DX-OS. The only
-# mounts are read-only configuration (the Health pack, demo account files, the
-# portal configuration).
+# The Workspace API and the Health apps listen on 127.0.0.1. The Workspace
+# browser service listens where its Caddyfile specifies. Layer 3 apps store
+# their records on Junctura DX-OS. Configuration mounts are read-only.
 #
 #   cp .junctura/demo/junctura-health-portal.env .env.suite.workspace
 #   cp .junctura/demo/junctura-clinic.env        .env.suite.clinic   # and the other apps
@@ -40,10 +41,14 @@ services:
       JUNCTURA_UPSTREAM: http://127.0.0.1:${DXOS_PORT:-8080}
       PORTAL_API_UPSTREAM: http://127.0.0.1:${WORKSPACE_API_PORT:-5190}
     volumes:
-      # Read-only portal configuration. The Caddyfile must listen on
-      # http://127.0.0.1:<WORKSPACE_PORT> (plain HTTP on loopback, no automatic HTTPS).
+      # Read-only portal configuration. demo:setup sets the issuer and PKCE client.
       - ${WORKSPACE_CADDYFILE:-../junctura-workspace/Caddyfile}:/etc/caddy/Caddyfile:ro
-      - ${WORKSPACE_CONFIG:-../junctura-workspace/app/public/config.example.json}:/srv/portal/config.json:ro
+      - type: bind
+        source: ${WORKSPACE_CONFIG:-./.junctura/demo/workspace.config.json}
+        target: /srv/portal/config.json
+        read_only: true
+        bind:
+          create_host_path: false
     depends_on:
       - workspace-api
     restart: unless-stopped

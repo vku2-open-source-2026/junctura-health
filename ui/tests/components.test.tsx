@@ -67,13 +67,15 @@ describe("Tabs", () => {
 });
 
 describe("DataTable", () => {
-  const rows = [{ id: "1", name: "Bình" }, { id: "2", name: "An" }];
-  it("sorts by a sortable column and sets aria-sort", async () => {
+  const rows = ["Zin", "Đạt", "Ân", "An", "Dung"].map(name => ({ id: name, name }));
+  it("sorts names in Vietnamese alphabetical order and sets aria-sort", async () => {
     render(<DataTable caption="Ds" rows={rows} rowKey={row => row.id} columns={[{ key: "name", header: "Tên", sortValue: row => row.name }]} />);
     await userEvent.click(screen.getByRole("button", { name: "Tên" }));
     const cells = screen.getAllByRole("cell").map(cell => cell.textContent);
-    expect(cells).toEqual(["An", "Bình"]);
+    expect(cells).toEqual(["An", "Ân", "Dung", "Đạt", "Zin"]);
     expect(screen.getByRole("columnheader").getAttribute("aria-sort")).toBe("ascending");
+    await userEvent.click(screen.getByRole("button", { name: "Tên" }));
+    expect(screen.getAllByRole("cell").map(cell => cell.textContent)).toEqual(["Zin", "Đạt", "Dung", "Ân", "An"]);
   });
   it("shows the empty text", () => {
     render(<DataTable caption="Ds" rows={[]} rowKey={() => "x"} columns={[{ key: "n", header: "N" }]} empty="Trống" />);

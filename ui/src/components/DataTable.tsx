@@ -4,6 +4,8 @@ import { ArrowDown, ArrowUp } from "lucide-react";
 import { useMemo, useState, type ReactNode } from "react";
 import { cn } from "../lib/cn";
 
+const vietnameseCollator = new Intl.Collator("vi");
+
 export interface Column<Row> {
   key: string;
   header: string;
@@ -32,8 +34,12 @@ export function DataTable<Row>({ caption, columns, rows, rowKey, onRowClick, emp
     if (!sort || !column?.sortValue) return rows;
     const value = column.sortValue;
     return [...rows].sort((a, b) => {
-      const x = value(a), y = value(b);
-      return (x < y ? -1 : x > y ? 1 : 0) * sort.dir;
+      const x = value(a);
+      const y = value(b);
+      const comparison = typeof x === "string" && typeof y === "string"
+        ? vietnameseCollator.compare(x, y)
+        : x < y ? -1 : x > y ? 1 : 0;
+      return comparison * sort.dir;
     });
   }, [rows, columns, sort]);
 

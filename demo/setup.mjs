@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Junctura Contributors
 // SPDX-License-Identifier: Apache-2.0
 // Prepares a running local Junctura DX-OS stack for the Junctura Health demo:
-//   npm run demo:setup [-- --tenant tenant-a] [--domain junctura.studio]
+//   npm run demo:setup [-- --tenant production] [--domain junctura.studio]
 // 1. demo accounts from seed/data/accounts.json (one shared demo password, kept locally)
 // 2. the five applications, each with a backend client and a browser (PKCE) client
 // 3. the six capabilities from contracts/, validated, approved and published
@@ -12,14 +12,13 @@
 // Safe to run again: existing accounts, applications, capabilities and grants are kept.
 import { randomBytes } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { dirname, join, resolve } from "node:path";
-import { fileURLToPath, pathToFileURL } from "node:url";
+import { join, resolve } from "node:path";
+import { pathToFileURL } from "node:url";
 import { CONTRACTS, buildManifest } from "../contracts/index.mjs";
 import { loadData } from "../seed/generate.mjs";
-import { APPS, appByName, appStaff, appWebOrigins, existingGrant, HOSPITAL_DEPLOYMENT, internalOrigins, mergeDeploymentUnits, mergeWebClient, namesFor, parseArgs, parseEnv, planGrants, portalAppOrigin, PORTAL, portalClient, portalOrigins, PORTAL_APP, providers, publicOrigin, renderAppEnv, scopedApp, staffPrincipals, userRepresentation, webClient } from "./plan.mjs";
+import { APPS, appByName, appStaff, appWebOrigins, DEFAULT_TENANT, existingGrant, HOSPITAL_DEPLOYMENT, internalOrigins, mergeDeploymentUnits, mergeWebClient, namesFor, parseArgs, parseEnv, planGrants, portalAppOrigin, PORTAL, portalClient, portalOrigins, PORTAL_APP, providers, publicOrigin, renderAppEnv, ROOT, scopedApp, staffPrincipals, userRepresentation, webClient } from "./plan.mjs";
 
-const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const OUT = join(ROOT, ".junctura", "demo");
+const OUT = namesFor().outDir;
 const CONSOLE_CLIENT = "junctura-console";
 const readEnv = path => existsSync(path) ? parseEnv(readFileSync(path, "utf8")) : {};
 const step = message => console.log(`• ${message}`);
@@ -119,6 +118,10 @@ export async function ensureApplication(stack, lib, app, owner, approver, out = 
   }
   await ensureWebClient(stack, webClient(app, await stack.mappersFor(), appWebOrigins(app, domain)));
   secretFile(join(out, `${app.name}.env`), renderAppEnv(app, { baseUrl: stack.base, tenant, appId, clientSecret }));
+  if (app.name === PORTAL_APP.name) {
+    const config = { juncturaUrl: "", issuer, clientId: app.webClientId };
+    writeFileSync(join(out, "workspace.config.json"), `${JSON.stringify(config, null, 2)}\n`);
+  }
   return { appId, subject };
 }
 
@@ -333,7 +336,7 @@ export async function ensureHospitalAccess(stack, enrolled, owner, accounts, sub
 
 async function main() {
   const options = parseArgs(process.argv.slice(2));
-  if (options.help) { console.log("Usage: npm run demo:setup [-- --tenant tenant-a] [--isolated] [--domain junctura.studio]\nSee demo/README.md."); return; }
+  if (options.help) { console.log(`Usage: npm run demo:setup [-- --tenant ${DEFAULT_TENANT}] [--isolated] [--domain junctura.studio]\nSee demo/README.md.`); return; }
   const names = namesFor(options);
   const local = { ...readEnv(join(ROOT, ".env")), ...process.env };
   const dxos = resolveDxos(local);

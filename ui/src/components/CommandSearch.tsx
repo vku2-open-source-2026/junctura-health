@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Junctura Contributors
 // SPDX-License-Identifier: Apache-2.0
 import { CornerDownLeft, LoaderCircle, Search } from "lucide-react";
-import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { useEffect, useId, useState, type ReactNode } from "react";
 import { cn } from "../lib/cn";
 import { Dialog } from "./Dialog";
 
@@ -10,7 +10,7 @@ export interface SearchResult { id: string; title: string; subtitle?: string; ba
 export interface CommandSearchProps {
   open: boolean;
   onClose: () => void;
-  /** Called on every change; may be async. The latest call wins. */
+  /** Called after typing pauses; may be async. The latest query wins. */
   onSearch: (query: string) => SearchResult[] | Promise<SearchResult[]>;
   onSelect: (result: SearchResult) => void;
   placeholder?: string;
@@ -20,21 +20,40 @@ export interface CommandSearchProps {
 /** Quick find in a dialog: type, arrow keys, Enter. Used for patients and records from any screen. */
 export function CommandSearch({ open, onClose, onSearch, onSelect, placeholder = "Tìm theo họ tên, số điện thoại, mã hồ sơ", hint = "Gõ ít nhất 2 ký tự" }: CommandSearchProps) {
   const [query, setQuery] = useState("");
-  const [results, setResults] = useState<SearchResult[]>([]);
+  const [response, setResponse] = useState<{ query: string; results: SearchResult[] | null } | null>(null);
   const [active, setActive] = useState(0);
-  const [loading, setLoading] = useState(false);
-  const ticket = useRef(0);
   const listId = useId();
+  const canSearch = query.trim().length >= 2;
+  const currentResponse = response?.query === query ? response : null;
+  const results = currentResponse?.results ?? [];
+  const loading = canSearch && !currentResponse;
 
-  useEffect(() => { if (!open) { ticket.current++; setQuery(""); setResults([]); setActive(0); setLoading(false); } }, [open]);
   useEffect(() => {
-    if (!open) return;
-    if (query.trim().length < 2) { ticket.current++; setResults([]); setLoading(false); return; }
-    const mine = ++ticket.current;
-    setLoading(true);
-    Promise.resolve(onSearch(query.trim())).then(found => { if (mine === ticket.current) { setResults(found); setActive(0); setLoading(false); } },
-      () => { if (mine === ticket.current) { setResults([]); setLoading(false); } });
-  }, [query, open, onSearch]);
+    if (!open) {
+      setQuery("");
+      setResponse(null);
+      setActive(0);
+      return;
+    }
+    if (!canSearch) return;
+
+    let current = true;
+    const timer = setTimeout(async () => {
+      try {
+        const found = await onSearch(query.trim());
+        if (current) {
+          setResponse({ query, results: found });
+          setActive(0);
+        }
+      } catch {
+        if (current) setResponse({ query, results: null });
+      }
+    }, 250);
+    return () => {
+      current = false;
+      clearTimeout(timer);
+    };
+  }, [query, canSearch, open, onSearch]);
 
   const choose = (result: SearchResult | undefined) => { if (result) { onSelect(result); onClose(); } };
   const onKeyDown = (event: React.KeyboardEvent) => {
@@ -49,7 +68,11 @@ export function CommandSearch({ open, onClose, onSearch, onSelect, placeholder =
         <div className="relative">
           <Search aria-hidden className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted" />
           <input autoFocus role="combobox" aria-expanded={results.length > 0} aria-controls={listId} aria-autocomplete="list" aria-activedescendant={results[active] ? `${listId}-${active}` : undefined}
-            aria-label="Từ khoá tìm kiếm" value={query} onChange={event => setQuery(event.target.value)} onKeyDown={onKeyDown} placeholder={placeholder}
+            aria-label="Từ khoá tìm kiếm" value={query} onChange={event => {
+              setQuery(event.target.value);
+              setResponse(null);
+              setActive(0);
+            }} onKeyDown={onKeyDown} placeholder={placeholder}
             className="w-full rounded-lg border border-control bg-surface py-2.5 pl-9 pr-9 text-base text-ink placeholder:text-placeholder" />
           {loading && <LoaderCircle aria-hidden className="absolute right-3 top-1/2 size-4 -translate-y-1/2 animate-spin text-muted" />}
         </div>
@@ -67,7 +90,9 @@ export function CommandSearch({ open, onClose, onSearch, onSelect, placeholder =
           ))}
         </ul>
         <p role="status" className="px-1 text-sm text-muted">
-          {query.trim().length < 2 ? hint : loading ? "Đang tìm" : results.length === 0 ? "Không tìm thấy kết quả" : `${results.length} kết quả`}
+          {!canSearch ? hint : loading ? "Đang tìm" : currentResponse?.results === null
+            ? "Không thể tìm kiếm lúc này. Vui lòng kiểm tra kết nối và thử lại."
+            : results.length === 0 ? "Không tìm thấy kết quả" : `${results.length} kết quả`}
         </p>
       </div>
     </Dialog>

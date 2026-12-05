@@ -8,6 +8,7 @@ const read = path => JSON.parse(readFileSync(new URL(path, import.meta.url), "ut
 const suite = read("../suite.json");
 const schema = read("../schemas/suite.schema.json");
 const packageJson = read("../package.json");
+const suiteDocs = readFileSync(new URL("../docs/SUITE.md", import.meta.url), "utf8");
 
 // A tiny validator over the JSON Schema keywords used by schemas/suite.schema.json.
 // The repository has no schema library dependency; this keeps the suite manifest
@@ -85,8 +86,8 @@ test("suite components are unique and pin the expected releases", () => {
   assert.equal(new Set(repos).size, repos.length, "duplicate repository in suite.json");
 
   const expected = new Map([
-    ["vku2-open-source-2026/junctura-dxos", { version: "0.3.0", role: "core" }],
-    ["vku2-open-source-2026/junctura-workspace", { version: "0.1.0", role: "workspace" }],
+    ["vku2-open-source-2026/junctura-dxos", { version: "0.5.0", role: "core" }],
+    ["vku2-open-source-2026/junctura-workspace", { version: "0.2.0", role: "workspace" }],
     ["vku2-open-source-2026/junctura-health", { version: packageJson.version, role: "pack" }],
     ["vku2-open-source-2026/junctura-clinic", { version: "0.2.1", role: "app" }],
     ["vku2-open-source-2026/junctura-hospital", { version: "0.2.1", role: "app" }],
@@ -100,12 +101,13 @@ test("suite components are unique and pin the expected releases", () => {
     const wanted = expected.get(component.repo);
     assert.equal(component.version, wanted.version, `${component.repo}: version`);
     assert.equal(component.role, wanted.role, `${component.repo}: role`);
+    assert.ok(suiteDocs.includes(`| \`${component.repo}\` | ${component.version} | ${component.role} |`), component.repo);
   }
 
   const core = suite.components.find(component => component.role === "core");
   assert.deepEqual(core.image, {
-    core: "ghcr.io/vku2-open-source-2026/junctura-core:v0.3.0",
-    console: "ghcr.io/vku2-open-source-2026/junctura-console:v0.3.0",
+    core: "ghcr.io/vku2-open-source-2026/junctura-core:v0.5.0",
+    console: "ghcr.io/vku2-open-source-2026/junctura-console:v0.5.0",
   });
 });
 
@@ -116,6 +118,7 @@ test("the whole-suite Compose file follows the manifest", () => {
   assert.doesNotMatch(compose, /^\s+[A-Z0-9_]*SECRET\s*:\s*\S/m, "no secret value may live in the Compose file");
   assert.match(compose, /\/junctura-health:ro/, "apps mount the shared Health data read-only");
   assert.match(compose, /JUNCTURA_PACK_DIR: \/packs\/health/, "Workspace serves the Health pack");
+  assert.match(compose, /Docker Engine on Linux[\s\S]*Docker Desktop 4\.34\+[\s\S]*host networking enabled/);
 
   const lines = compose.split("\n");
   const start = lines.indexOf("services:");
@@ -132,8 +135,10 @@ test("the whole-suite Compose file follows the manifest", () => {
   const appNames = suite.components.filter(item => item.role === "app").map(item => item.repo.split("/").at(-1).replace("junctura-", ""));
   assert.deepEqual([...services.keys()].sort(), ["workspace", "workspace-api", ...appNames].sort());
   assert.doesNotMatch(compose, /ghcr\.io\/[^ ]*junctura-(core|console)/, "DX-OS images are not part of this bundle");
-  const workspaceMounts = services.get("workspace").filter(line => /^\s+- \S+:\/\S+/.test(line));
+  const workspace = services.get("workspace");
+  const workspaceMounts = workspace.filter(line => /^\s+- \S+:\/\S+/.test(line));
   for (const mount of workspaceMounts) assert.match(mount, /:ro$/, `Workspace keeps no data of its own: ${mount.trim()}`);
+  assert.match(workspace.join("\n"), /source: \$\{WORKSPACE_CONFIG:-\.\/\.junctura\/demo\/workspace\.config\.json\}\s+target: \/srv\/portal\/config\.json\s+read_only: true\s+bind:\s+create_host_path: false/);
   const workspaceApi = services.get("workspace-api").join("\n");
   assert.match(workspaceApi, /- \.\/pack:\/packs\/health:ro/, "Workspace API mounts only the pack, read-only");
   assert.doesNotMatch(workspaceApi, /-data:/, "Workspace API keeps no local data volume");
@@ -151,4 +156,11 @@ test("the whole-suite Compose file follows the manifest", () => {
       assert.match(mount, /:ro$/, `${name}: keeps no data of its own: ${mount.trim()}`);
     }
   }
+});
+
+test("the Suite guide describes the Clinic handoff and Hospital workflow deployment", () => {
+  assert.match(suiteDocs, /`clinic_referrals` trên DX-OS/);
+  assert.doesNotMatch(suiteDocs, /Clinic[^.]*gọi Workspace/);
+  assert.match(suiteDocs, /`junctura_hospital_intake_v1`[\s\S]*`junctura-hospital`:\s+```sh\s+npm run workflow:setup/);
+  assert.match(suiteDocs, /`OIDC_WEB_CLIENT_ID=health-portal-web`/);
 });

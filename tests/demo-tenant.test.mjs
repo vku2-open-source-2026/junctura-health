@@ -17,17 +17,20 @@ const temp = () => mkdtempSync(join(tmpdir(), "junctura-tenant-"));
 const staff = loadData("accounts.json").users.find(user => user.username === "bacsi.benhvien");
 
 test("without --isolated the names, paths, client ids and origins are exactly the current ones", () => {
-  const names = namesFor({ tenant: "production", root: ROOT });
+  const setup = parseArgs([]);
+  const seed = parseSeedArgs([]);
+  assert.deepEqual(setup, { tenant: "production", domain: null, isolated: false, help: false });
+  assert.deepEqual(seed, { tenant: setup.tenant, dryRun: false, isolated: false, help: false });
+  const names = namesFor(setup);
   assert.equal(names.isolated, false);
   assert.equal(names.outDir, join(ROOT, ".junctura", "demo"));
+  assert.equal(namesFor(seed).outDir, names.outDir);
   assert.equal(names.username(staff), "bacsi.benhvien");
   assert.equal(names.clientId(APPS[0]), "health-clinic");
   assert.equal(scopedApp(APPS[0], names), APPS[0], "application objects stay untouched");
   assert.equal(portalAppOrigin(), "https://health-portal.provider.internal:8443");
   assert.equal(userRepresentation(staff, "production", "pw").id, staff.subject, "the seeded subject is still requested as the user id");
   assert.equal(parseEnv(renderAppEnv(APPS[0], { baseUrl: "http://127.0.0.1:8080", tenant: "production", appId: "a", clientSecret: "s" })).PROVIDER_HOST, "clinic.provider.internal");
-  assert.deepEqual(parseArgs([]), { tenant: "tenant-a", domain: null, isolated: false, help: false });
-  assert.deepEqual(parseSeedArgs([]), { tenant: "production", dryRun: false, isolated: false, help: false });
 });
 
 test("--isolated --tenant demo puts names, paths and clients in their own namespace", () => {

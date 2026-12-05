@@ -6,7 +6,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 import { APPS as CONTRACT_APPS, CONTRACTS, getContract } from "../contracts/index.mjs";
-import { APPS, appWebOrigins, existingGrant, internalOrigins, mergeWebClient, parseArgs, parseEnv, planGrants, portalClient, portalOrigins, PORTAL, providers, publicOrigin, renderAppEnv, splitName, staffPrincipals, userRepresentation, webClient } from "../demo/plan.mjs";
+import { APPS, appWebOrigins, existingGrant, internalOrigins, mergeWebClient, parseArgs, parseEnv, planGrants, portalClient, portalOrigins, PORTAL, PORTAL_APP, providers, publicOrigin, renderAppEnv, splitName, staffPrincipals, userRepresentation, webClient } from "../demo/plan.mjs";
 import { demoPassword, ensureAccounts, ensureApplication, ensureCapability, ensureGrant, ensureWebClient, resolveDxos } from "../demo/setup.mjs";
 import { loadData, withSubjects } from "../seed/generate.mjs";
 
@@ -243,6 +243,36 @@ test("an enrolled application is reused and its env file rewritten", async () =>
   assert.equal(parseEnv(readFileSync(join(out, "junctura-clinic.env"), "utf8")).JUNCTURA_APP_CLIENT_SECRET, "sek");
   stack.sql = async () => "22222222-2222-4222-8222-222222222222|suspended|svc-subject";
   await assert.rejects(ensureApplication(stack, lib, APPS[0], {}, {}, out), /suspended/);
+});
+
+test("demo setup writes matching Workspace sign-in settings for the API and browser", async () => {
+  const out = temp();
+  const base = "http://127.0.0.1:8180";
+  const issuer = `${base}/identity/realms/junctura`;
+  const appId = "22222222-2222-4222-8222-222222222222";
+  const clients = [];
+  const stack = {
+    base, issuer, tenant: "production",
+    sql: async () => "",
+    admin: async (path, body) => {
+      if (path.startsWith("clients?clientId=")) return reply(200, []);
+      assert.equal(path, "clients");
+      clients.push(body.clientId);
+      return reply(201);
+    },
+    must: async (response, expected) => { assert.ok(expected.includes(response.status)); return response; },
+    mappersFor: async () => [],
+  };
+  const lib = { q: value => `'${value}'`, enrollApplication: async () => ({ app: { appId }, subject: "svc", clientSecret: "demo-value" }) };
+  await ensureApplication(stack, lib, PORTAL_APP, {}, {}, out);
+
+  assert.deepEqual(clients, ["health-portal-web"]);
+  const env = parseEnv(readFileSync(join(out, `${PORTAL_APP.name}.env`), "utf8"));
+  assert.equal(env.OIDC_WEB_CLIENT_ID, clients[0]);
+  assert.equal(env.JUNCTURA_WEB_CLIENT_ID, clients[0]);
+  assert.deepEqual(JSON.parse(readFileSync(join(out, "workspace.config.json"), "utf8")), {
+    juncturaUrl: "", issuer: env.JUNCTURA_ISSUER, clientId: env.OIDC_WEB_CLIENT_ID,
+  });
 });
 
 test("capabilities are published once through validate, approve and publish", async () => {

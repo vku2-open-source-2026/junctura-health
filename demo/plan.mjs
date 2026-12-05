@@ -5,11 +5,12 @@
 // testable; demo/setup.mjs applies it to a running Junctura stack.
 import { CONTRACTS } from "../contracts/index.mjs";
 
-// Repository root, so `namesFor` can name the demo output directory. Pure URL/path
-// arithmetic, no file access, so this module also bundles for the browser.
-export const ROOT = decodeURIComponent(new URL("..", import.meta.url).pathname).replace(/\/$/, "");
-const joinPath = (...parts) => parts.filter(Boolean).join("/").replace(/\/{2,}/g, "/");
+// The portal also imports the app catalog from this module in the browser.
+const paths = globalThis.process?.getBuiltinModule?.("node:path");
+const urls = globalThis.process?.getBuiltinModule?.("node:url");
+export const ROOT = urls && paths.resolve(urls.fileURLToPath(new URL("..", import.meta.url)));
 
+export const DEFAULT_TENANT = "production";
 export const PROVIDER_PORT = 8443;
 const TENANT = /^[a-z][a-z0-9-]{0,62}$/;
 export const GRANT_DAYS = 90;
@@ -69,7 +70,7 @@ export function namesFor({ tenant, isolated = false, root = ROOT } = {}) {
   if (tenant !== undefined && !TENANT.test(tenant)) throw new Error("Invalid --tenant");
   return {
     tenant, isolated,
-    outDir: joinPath(root, ".junctura", "demo", ...(isolated ? [tenant] : [])),
+    outDir: paths.join(root, ".junctura", "demo", ...(isolated ? [tenant] : [])),
     username: account => isolated ? `${tenant}.${account.username}` : account.username,
     clientId: app => isolated ? `${app.clientId}-${tenant}` : app.clientId,
   };
@@ -239,6 +240,7 @@ export function renderAppEnv(app, { baseUrl, tenant, appId, clientSecret }) {
     line("JUNCTURA_APP_CLIENT_ID", app.clientId),
     line("JUNCTURA_APP_CLIENT_SECRET", clientSecret),
     line("JUNCTURA_WEB_CLIENT_ID", app.webClientId),
+    ...(app.name === PORTAL_APP.name ? [line("OIDC_WEB_CLIENT_ID", app.webClientId)] : []),
     line("JUNCTURA_ISSUER", `${baseUrl}/identity/realms/junctura`),
     ...(app.webPort === undefined ? [] : [line("WEB_PORT", app.webPort)]),
     ...(app.providerHost === undefined ? [] : [line("PROVIDER_HOST", app.providerHost), line("PROVIDER_PORT", PROVIDER_PORT)]),
@@ -258,7 +260,7 @@ export function parseEnv(text) {
 }
 
 export function parseArgs(argv) {
-  const options = { tenant: "tenant-a", domain: null, isolated: false, help: false };
+  const options = { tenant: DEFAULT_TENANT, domain: null, isolated: false, help: false };
   let tenantGiven = false;
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i];
