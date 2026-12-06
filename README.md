@@ -161,7 +161,11 @@ git clone https://github.com/vku2-open-source-2026/junctura-health.git
 cd junctura-health
 npm run check
 npm test
+npm run ui:install
+npm run ui:build
 ```
+
+`npm run check` và `npm test` chạy trực tiếp ở gốc repo mà không cần cài phụ thuộc. Hai lệnh `ui:*` cài phụ thuộc theo lockfile trong `ui/` rồi build thư viện giao diện tại đó.
 
 Để kiểm tra archive mã nguồn, tải `junctura-health-0.6.0.tar.gz` và `junctura-health-0.6.0.tar.gz.sha256` từ [Releases](https://github.com/vku2-open-source-2026/junctura-health/releases). Chạy các lệnh sau trong thư mục tải về.
 
@@ -183,10 +187,13 @@ Có sẵn `../junctura-dxos` (hoặc đặt `JUNCTURA_DXOS_DIR`) thì `npm test`
 # 1. Trong thư mục junctura-dxos
 npm run setup
 npm run local:up
+npm run directory:provision
 
 # 2. Trong repo này
 npm run demo:setup
 ```
+
+`demo:setup` cần thuộc tính `subject_id` do `directory:provision` chuẩn bị trong Directory để liên kết tài khoản người bệnh với định danh đã xác minh. Chỉ quản trị viên được xem và sửa thuộc tính này.
 
 `demo:setup` tạo 55 tài khoản demo, đăng ký 5 ứng dụng, công bố 6 năng lực và cấp quyền gọi theo bảng trên; chạy lại nhiều lần vẫn an toàn. Chi tiết, cổng và file sinh ra: [`demo/README.md`](demo/README.md). Sau đó chạy từng ứng dụng theo README của nó, ví dụ [junctura-clinic](https://github.com/vku2-open-source-2026/junctura-clinic#readme).
 

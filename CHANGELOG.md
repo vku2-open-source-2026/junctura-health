@@ -9,6 +9,8 @@ All notable changes to Junctura Health are recorded here. The format follows
 
 ## Unreleased
 
+- Document Directory provisioning and the UI build commands in the quickstart.
+
 ## 0.6.0
 
 - Use the shared Junctura Suite version for the component release.
