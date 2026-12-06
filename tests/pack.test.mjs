@@ -73,8 +73,8 @@ test("pack/ passes the pack reader of the supported Workspace revision", { skip 
   assert.deepEqual(units.units.map(unit => unit.id).sort(), ["bao-hiem-x", "benh-vien-x", "nha-thuoc-x", "so-y-te-x", "tram-y-te-y"]);
   assert.deepEqual(units.units.filter(unit => unit.parent == null).map(unit => unit.id), ["so-y-te-x"]);
   assert.deepEqual(units.units.filter(unit => ["nha-thuoc-x", "bao-hiem-x"].includes(unit.id)), [
-    { id: "nha-thuoc-x", unitType: "nha-thuoc", name: "Nhà thuốc X", parent: "so-y-te-x" },
-    { id: "bao-hiem-x", unitType: "bao-hiem", name: "Cơ quan bảo hiểm X", parent: "so-y-te-x" },
+    { id: "nha-thuoc-x", unitType: "nha-thuoc", name: "Nhà thuốc", parent: "so-y-te-x" },
+    { id: "bao-hiem-x", unitType: "bao-hiem", name: "Bảo hiểm y tế", parent: "so-y-te-x" },
   ]);
 
   for (const workflow of workflows) {

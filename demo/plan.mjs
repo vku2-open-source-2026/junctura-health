@@ -21,7 +21,7 @@ const LOGOUT_URIS = "post.logout.redirect.uris";
 // account) client, `webClientId` the public PKCE client its browser UI signs in with.
 export const APPS = Object.freeze([
   { name: "junctura-clinic", key: "clinic", displayName: "Trạm Y tế phường Hòa Khánh Bắc", webPort: 5181 },
-  { name: "junctura-hospital", key: "hospital", displayName: "Bệnh viện Đà Nẵng", webPort: 5182 },
+  { name: "junctura-hospital", key: "hospital", displayName: "Bệnh viện", webPort: 5182 },
   { name: "junctura-myhealth", key: "myhealth", displayName: "Sổ sức khỏe của tôi", webPort: 5183 },
   { name: "junctura-pharmacy", key: "pharmacy", displayName: "Nhà thuốc", webPort: 5184 },
   { name: "junctura-insurance", key: "insurance", displayName: "Bảo hiểm y tế", webPort: 5185 },

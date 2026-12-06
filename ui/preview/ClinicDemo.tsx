@@ -34,13 +34,13 @@ function Today({ open }: { open: (id: string) => void }) {
           <ActionList label="Việc cần xử lý" items={[
             { id: "a1", tone: "danger", title: "2 người dị ứng nặng đang chờ", detail: "Phạm Thu Dung (Sulfonamide), Nguyễn Văn An (Penicillin)", actionLabel: "Xem", onAction: () => open("HS-0004") },
             { id: "a2", tone: "warn", title: "3 mũi tiêm đến hạn hôm nay", actionLabel: "Mở lịch tiêm" },
-            { id: "a3", tone: "brand", title: "1 phiếu chuyển tuyến chưa phản hồi", detail: "Gửi Bệnh viện Đà Nẵng lúc 08:10", actionLabel: "Theo dõi" },
+            { id: "a3", tone: "brand", title: "1 phiếu chuyển tuyến chưa phản hồi", detail: "Gửi Bệnh viện lúc 08:10", actionLabel: "Theo dõi" },
           ]} />
         </Section>
         <Section title="Hoạt động gần đây">
           <Timeline label="Hoạt động gần đây" items={[
             { id: "h1", time: "2026-11-11T02:25:00Z", title: "Hoàn tất ca A06", description: "Trần Văn Hùng", tone: "ok" },
-            { id: "h2", time: "2026-11-11T02:10:00Z", title: "Bệnh viện Đà Nẵng xem phiếu chuyển tuyến", description: "Qua Junctura, mục đích tiếp nhận", tone: "brand" },
+            { id: "h2", time: "2026-11-11T02:10:00Z", title: "Bệnh viện xem phiếu chuyển tuyến", description: "Qua Junctura, mục đích tiếp nhận", tone: "brand" },
           ]} />
         </Section>
       </>}>
@@ -165,7 +165,7 @@ export function ClinicDemo({ toast }: { toast: (message: string) => void }) {
       unit={{ name: "Trung tâm Y tế Hải Châu", stations: [{ id: "s1", name: "Trạm Hoà Mỹ", detail: "Phường Hoà Mỹ" }, { id: "s2", name: "Trạm An Hải", detail: "Phường An Hải" }, { id: "s3", name: "Trạm Mỹ Khê", detail: "Phường Mỹ Khê" }], currentStationId: station, onStationChange: setStation }}
       user={{ name: "Phạm Thu Hà", role: "Bác sĩ", unit: "Trạm Hoà Mỹ" }} onSignOut={() => {}}
       search={{ onSearch, onSelect: result => open(result.id) }}
-      notifications={[{ id: "n1", tone: "danger", title: "Người dị ứng nặng đang chờ", detail: "Phạm Thu Dung, số A07", time: "5 phút trước", onClick: () => open("HS-0004") }, { id: "n2", title: "Phiếu chuyển tuyến được tiếp nhận", detail: "Bệnh viện Đà Nẵng", time: "09:05" }]}>
+      notifications={[{ id: "n1", tone: "danger", title: "Người dị ứng nặng đang chờ", detail: "Phạm Thu Dung, số A07", time: "5 phút trước", onClick: () => open("HS-0004") }, { id: "n2", title: "Phiếu chuyển tuyến được tiếp nhận", detail: "Bệnh viện", time: "09:05" }]}>
       {patient ? <Record patient={patient} back={() => setPatientId(null)} toast={toast} />
         : nav === "today" ? <Today open={open} />
         : nav === "patients" ? <Patients open={open} />

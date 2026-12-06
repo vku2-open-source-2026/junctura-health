@@ -57,7 +57,7 @@ const renderPage = (page: ReactNode, api: DeskApi) =>
 const CLINIC_ID = "aaaaaaaa-1111-4111-8111-000000000001";
 const HOSPITAL_ID = "aaaaaaaa-1111-4111-8111-000000000002";
 const CLINIC_NAME = "Trạm Y tế phường Hòa Khánh Bắc";
-const HOSPITAL_NAME = "Bệnh viện Đà Nẵng";
+const HOSPITAL_NAME = "Bệnh viện";
 
 const STATS: AppStats = {
   generatedAt: "2026-11-19T09:00:00Z",

@@ -91,7 +91,7 @@ Dị ứng mức nặng luôn nổi bật hơn các mức khác, kể cả khi t
 
 ### 4.6. Hành động không hoàn tác
 
-Thu hồi đồng thuận, huỷ đơn, gửi phiếu chuyển tuyến: hộp xác nhận nêu rõ **việc sẽ xảy ra** ("Bệnh viện Đà Nẵng sẽ không xem được tiền sử của bạn nữa"), nút xác nhận mang tên hành động ("Thu hồi đồng thuận"), không dùng "OK".
+Thu hồi đồng thuận, huỷ đơn, gửi phiếu chuyển tuyến: hộp xác nhận nêu rõ **việc sẽ xảy ra** ("Bệnh viện sẽ không xem được tiền sử của bạn nữa"), nút xác nhận mang tên hành động ("Thu hồi đồng thuận"), không dùng "OK".
 
 ### 4.7. Định dạng
 
@@ -152,7 +152,7 @@ Chúng ta tự kiểm tra và ghi kết quả; đây **không phải** chứng n
 | nhật ký truy cập | log, audit |
 | trạm y tế | clinic (trong chữ hiển thị) |
 
-- Câu ngắn, động từ rõ, nói với người dùng ("Bạn đã đồng ý cho Bệnh viện Đà Nẵng xem tiền sử đến 12/01/2027").
+- Câu ngắn, động từ rõ, nói với người dùng ("Bạn đã đồng ý cho Bệnh viện xem tiền sử đến 12/01/2027").
 - Thông báo lỗi có ba phần: chuyện gì xảy ra, vì sao (nếu biết), làm gì tiếp.
 - Không dùng viết tắt lạ; BHYT, CCCD, ICD-10 được dùng khi người dùng nghề đã quen.
 - Dữ liệu y khoa trong ví dụ và màn hình demo luôn là dữ liệu giả, ghi rõ ở chân trang của bản demo.
