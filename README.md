@@ -70,37 +70,11 @@ Một người bệnh khám ở trạm y tế xã rồi được chuyển lên b
 
 ## Kiến trúc
 
-```mermaid
-flowchart TB
-  subgraph T3["Tầng 3 · nghiệp vụ Y tế"]
-    subgraph PACK["Gói Y tế · repo này (junctura-health)"]
-      CT["contracts<br/>hợp đồng năng lực"]
-      WF["pack · workflows<br/>nhãn, biểu mẫu, quy trình"]
-      UI["ui<br/>thư viện giao diện"]
-      SD["seed · demo<br/>dữ liệu mẫu, dựng demo"]
-      SC["schemas<br/>lược đồ bản ghi Tầng 1"]
-    end
-
-    subgraph APPS["Ứng dụng ngành"]
-      CL["Clinic<br/>trạm y tế"]
-      HO["Hospital<br/>bệnh viện"]
-      MH["MyHealth<br/>người bệnh"]
-      PH["Pharmacy<br/>nhà thuốc"]
-      IN["Insurance<br/>bảo hiểm"]
-    end
-  end
-
-  WS["Tầng 2 · Junctura Workspace<br/>ứng dụng dùng chung, trung lập ngành<br/>chạy theo gói ngành"]
-  J["Junctura DX-OS · Tầng 1<br/>định danh · đồng thuận · vé gọi dùng một lần · nhật ký chuỗi băm · kho bản ghi /v2/data"]
-
-  CL & HO & MH & PH & IN --> J
-  WS --> J
-  CT -. định nghĩa .-> APPS
-  WF -. cài gói .-> WS
-  SC -. đăng ký .-> J
-  UI -. dùng chung .-> APPS
-  SD -. nạp dữ liệu .-> APPS
-```
+<p align="center">
+  <a href="docs/images/architecture.svg">
+    <img src="docs/images/architecture.svg" alt="Kiến trúc Tầng 3 Junctura Health: năm ứng dụng Y tế (MyHealth, Pharmacy, Insurance, Clinic, Hospital), cổng đồng thuận, Workspace Tầng 2, mạng Provider HTTPS, sáu hợp đồng năng lực và nền lưu trữ Tầng 1 DX-OS" width="100%">
+  </a>
+</p>
 
 Các ứng dụng (Tầng 3) lưu bản ghi nghiệp vụ của mình ở Tầng 1 qua `/v2/data` bằng `@junctura/server-client`; chúng không lưu cục bộ, không gọi thẳng nhau và không đọc cơ sở dữ liệu của nhau. Không có một trạm trung gian chung nào đứng giữa chúng: mỗi app gọi thẳng Tầng 1 bằng định danh riêng của mình, Tầng 1 kiểm tra đồng thuận, cấp vé dùng một lần và ghi audit; bên cung cấp đổi vé, kiểm tra mục đích và người bệnh, rồi mới trả dữ liệu. Junctura Workspace (Tầng 2) không giữ dữ liệu riêng: nó đọc gói ngành đã cài, gọi Tầng 1 thay mặt người dùng và hiển thị hồ sơ liên thông.
 
