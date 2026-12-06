@@ -33,6 +33,12 @@ Health tích hợp các thành phần Tầng 3. Workspace nạp gói Health đ�
 | Tầng 2 · [Workspace](https://github.com/vku2-open-source-2026/junctura-workspace) | Core | Trình duyệt người dùng |
 | Tầng 3 · Health và năm ứng dụng | Core, qua năm ứng dụng và công cụ demo | Trình duyệt người dùng và Core, qua năm ứng dụng |
 
+## Xem nhanh
+
+Ảnh chụp từ bản demo, dữ liệu là dữ liệu giả lập.
+
+<img src="docs/screenshots/suite-landing.png" alt="Trang giới thiệu Suite Y tế" width="720"><br><sub><b>Trang giới thiệu Suite Y tế</b></sub>
+
 ## Điểm nổi bật
 
 - Gói Y tế cung cấp vai trò, đơn vị mẫu, biểu mẫu và quy trình BPMN để Workspace xử lý hồ sơ chuyển tuyến, thanh toán. [Gói Workspace](pack/README.md)
