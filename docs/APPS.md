@@ -123,7 +123,7 @@ Mỗi app có landing riêng theo mẫu ở [`DESIGN.md`](DESIGN.md) mục 6. Ba
 
 ## 9. Kịch bản demo qua các app
 
-1. **MyHealth:** An cấp đồng thuận cho Bệnh viện Đà Nẵng xem tiền sử (mục đích điều trị, 120 ngày).
+1. **MyHealth:** An cấp đồng thuận cho Bệnh viện xem tiền sử (mục đích điều trị, 120 ngày).
 2. **Clinic:** y sĩ tạo phiếu chuyển tuyến `CT-2026-000123` cho An.
 3. **Hospital:** tiếp nhận An, thấy tóm tắt trước khám từ trạm; khi kê Amoxicillin hiện cảnh báo dị ứng Penicillin nặng.
 4. **Pharmacy:** xác minh đơn `DT-2026-004521`, cảnh báo dị ứng, phát thuốc.

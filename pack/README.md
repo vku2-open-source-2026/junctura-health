@@ -5,7 +5,7 @@
 
 Thư mục này là gói ngành thật của **Junctura Health — gói Y tế ở Tầng 3**, cài vào **Junctura Workspace (Tầng 2)**, theo [đặc tả gói v1 của Junctura Workspace](https://github.com/vku2-open-source-2026/junctura-workspace/blob/main/docs/PACK_FORMAT.md): `pack.json` (kê khai nhóm, loại đơn vị, loại hồ sơ, quy trình, cách mở hồ sơ và bước xử lý), `units.json` (đơn vị mẫu) và `workflows/*.bpmn20.xml` (một quy trình một tệp, có luồng nối đầy đủ từ start đến end). Workspace đọc gói qua bộ đọc gói (`readPack`) và cài qua `pack:install`; nhóm vai trò trong gói trở thành nhóm Keycloak ở Directory.
 
-Các đơn vị mẫu đều là **tổng hợp** gồm Sở Y tế Tỉnh X, Bệnh viện X, Trạm Y tế xã Y, Nhà thuốc X và Cơ quan bảo hiểm X. Gói 0.2.0 khai báo thêm nhóm Dược sĩ (`duoc-si`) và Giám định viên (`giam-dinh`).
+Các đơn vị mẫu đều là **tổng hợp** gồm Sở Y tế, Bệnh viện, Trạm Y tế, Nhà thuốc và Bảo hiểm y tế. Gói 0.2.0 khai báo thêm nhóm Dược sĩ (`duoc-si`) và Giám định viên (`giam-dinh`).
 
 ## Các quy trình và đối chiếu với hợp đồng Y tế sẵn có
 

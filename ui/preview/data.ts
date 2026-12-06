@@ -33,7 +33,7 @@ export const VACCINES = [
 export const VISITS = [
   { id: "t1", time: "2026-10-30T02:15:00Z", title: "Khám tăng huyết áp", description: "HA 150/90, chỉnh liều Amlodipine. BS. Phạm Thu Hà", tone: "brand" as const },
   { id: "t2", time: "2026-08-12T07:40:00Z", title: "Tiêm vắc-xin cúm", description: "Lô FL-2208. Điều dưỡng Lê Thị Hoa", tone: "neutral" as const },
-  { id: "t3", time: "2026-05-03T01:20:00Z", title: "Chuyển tuyến Bệnh viện Đà Nẵng", description: "Đau ngực, nghi hội chứng vành cấp. Đã tiếp nhận", tone: "warn" as const },
+  { id: "t3", time: "2026-05-03T01:20:00Z", title: "Chuyển tuyến Bệnh viện", description: "Đau ngực, nghi hội chứng vành cấp. Đã tiếp nhận", tone: "warn" as const },
 ];
 
 export const MEDICINES = [
