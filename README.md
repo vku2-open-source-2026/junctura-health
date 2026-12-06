@@ -37,7 +37,11 @@ Health tích hợp các thành phần Tầng 3. Workspace nạp gói Health đ�
 
 Ảnh chụp từ bản demo, dữ liệu là dữ liệu giả lập.
 
-<img src="docs/screenshots/suite-landing.png" alt="Trang giới thiệu Suite Y tế" width="720"><br><sub><b>Trang giới thiệu Suite Y tế</b></sub>
+<table>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/preview-1.png" alt="Năm ứng dụng trên một nền tảng"><br><sub><b>Năm ứng dụng trên một nền tảng</b></sub></td>
+  </tr>
+</table>
 
 ## Điểm nổi bật
 
