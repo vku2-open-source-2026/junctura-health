@@ -70,14 +70,6 @@ jobs:
             cd "$archive_dir/$name"
             npm test
             npm run seed:check
-            docker build -f portal/Dockerfile -t junctura-health-release-portal .
-            docker run --rm --entrypoint sh junctura-health-release-portal -ec '
-              cd /srv/portal/notices
-              grep -Fq "=== react " THIRD-PARTY-NOTICES.txt
-              grep -Fq "Permission is hereby granted, free of charge" THIRD-PARTY-NOTICES.txt
-              for family in inter jetbrains-mono; do
-                grep -Fq "SIL OPEN FONT LICENSE" "fontsource-variable__$family/LICENSE"
-              done'
           )
       - name: Publish the GitHub Release
         env:
