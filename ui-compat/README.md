@@ -7,7 +7,7 @@ SPDX-License-Identifier: Apache-2.0
 
 Điểm nhập (`src/index.ts`) là hình đích của `@junctura/health-ui` sau khi tách giao diện dùng chung: tái xuất toàn bộ 21 thành phần, token và tiện ích dùng chung từ `@junctura/ui` (RC của Junctura Workspace), giữ lại bằng tên riêng các thành phần đặc thù Y tế (`PatientBanner`, `AllergyStatus`/`AlertBanner`/`StaleNotice`/`SourceBadge`/`ConsentBadge`, `EmergencyBar`/`EmergencyDialog`, `QueueList`/`ActionList`, `AiSummaryPanel`), và thêm `HealthFrame` — bộ khung dùng AppShell của RC ôm PatientBanner của Y tế để chứng minh hai gói dựng cùng một cây React với cùng một bộ token.
 
-Gói này **không nằm trong build thường** của `ui/` hay `portal/`: nó chỉ được cài và chạy bởi `scripts/check-ui-compat.mjs`, nên khi RC chưa phát hành, các build Y tế vẫn dùng nguyên trạng.
+Gói này **không nằm trong build thường** của `ui/`: nó chỉ được cài và chạy bởi `scripts/check-ui-compat.mjs`, nên khi RC chưa phát hành, các build Y tế vẫn dùng nguyên trạng.
 
 ## Bản tương thích
 

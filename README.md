@@ -7,7 +7,7 @@
 
 # Junctura Health
 
-**Không gian y tế liên thông: luật chơi chung để trạm y tế, bệnh viện, nhà thuốc và bảo hiểm trao đổi dữ liệu (chỉ khi người bệnh đồng ý, chỉ phần cần thiết, mọi lần truy cập đều để lại dấu vết), và Junctura Workspace chạy gói Y tế, nơi các cơ sở cùng làm việc và Sở Y tế điều hành.**
+**Junctura Health đặt ra quy tắc chung để trạm y tế, bệnh viện, nhà thuốc và bảo hiểm trao đổi dữ liệu. Các bên chỉ chia sẻ phần cần thiết khi người bệnh đồng ý. Hệ thống ghi lại mọi lần truy cập. Các cơ sở cùng xử lý hồ sơ trên Junctura Workspace với gói Y tế, còn Sở Y tế điều phối công việc.**
 
 [![Checks](https://github.com/vku2-open-source-2026/junctura-health/actions/workflows/ci.yml/badge.svg)](https://github.com/vku2-open-source-2026/junctura-health/actions/workflows/ci.yml)
 [![npm](https://img.shields.io/npm/v/@junctura/health-contracts?label=health-contracts&color=176B80)](https://www.npmjs.com/package/@junctura/health-contracts)
@@ -22,45 +22,53 @@
 
 ## Giới thiệu
 
-Một người bệnh khám ở trạm y tế xã rồi được chuyển lên bệnh viện. Bệnh viện hỏi lại tiền sử, dị ứng, tiêm chủng; giấy chuyển tuyến đi bằng tay; nhà thuốc không biết đơn có xung đột dị ứng hay không; bảo hiểm phải xin cả hồ sơ để kiểm tra một khoản chi. Dữ liệu nằm rải rác, hoặc bị chia sẻ nhiều hơn mức cần thiết.
+Một người bệnh khám ở trạm y tế xã rồi được chuyển lên bệnh viện. Giấy chuyển tuyến được chuyển tay. Bệnh viện hỏi lại người bệnh về tiền sử, dị ứng và tiêm chủng. Nhà thuốc không biết người bệnh có dị ứng với thuốc nào trong đơn hay không. Bảo hiểm phải xin cả hồ sơ để kiểm tra một khoản chi. Dữ liệu có thể nằm rải rác hoặc bị chia sẻ nhiều hơn mức cần thiết.
 
-**Junctura Health** là **gói ngành Y tế ở Tầng 3** trong mô hình ba tầng của Junctura. **Tầng 1** là [Junctura DX-OS](https://github.com/vku2-open-source-2026/junctura-dxos), lõi trung lập giữ định danh, đồng thuận, vé gọi, bản ghi, lưu trữ, workflow, nhật ký và Console quản trị. **Tầng 2** là [Junctura Workspace](https://github.com/vku2-open-source-2026/junctura-workspace), ứng dụng dùng chung trung lập ngành: nó đọc gói ngành đã cài để có loại hồ sơ, biểu mẫu và quy trình, rồi cho nhân viên các cơ sở xử lý hồ sơ liên thông như chuyển tuyến, xác minh đơn thuốc, xác minh chi phí, còn Sở Y tế theo dõi hồ sơ đang chờ ở đâu. **Tầng 3** là gói Y tế này (hợp đồng năng lực, pack, schemas, thư viện `@junctura/health-ui`, dữ liệu mẫu, môi trường demo) cùng năm ứng dụng Clinic, Hospital, Pharmacy, Insurance, MyHealth. Mỗi ứng dụng lưu bản ghi nghiệp vụ của mình ở Tầng 1 qua `/v2/data` bằng `@junctura/server-client` — không SQLite, không ghi tệp dữ liệu, không volume dữ liệu — và chỉ trả lời khi được hỏi, theo một **hợp đồng năng lực** định nghĩa trước dữ liệu vào, dữ liệu ra, bên được gọi và mục đích được phép. Các ứng dụng không gọi nhau qua một trạm trung gian: mỗi app gọi thẳng Tầng 1 bằng định danh riêng của mình; Tầng 1 kiểm tra đồng thuận, cấp vé dùng một lần và ghi audit cho mỗi lần gọi.
+Junctura Health là gói ngành Y tế ở Tầng 3 trong mô hình ba tầng của Junctura.
+
+- **Tầng 1** là [Junctura DX-OS](https://github.com/vku2-open-source-2026/junctura-dxos), phần lõi dùng chung cho các ngành. DX-OS quản lý định danh, đồng thuận, vé gọi, bản ghi, lưu trữ, workflow và nhật ký, đồng thời cung cấp Console quản trị.
+- **Tầng 2** là [Junctura Workspace](https://github.com/vku2-open-source-2026/junctura-workspace), ứng dụng dùng chung cho các ngành. Workspace đọc loại hồ sơ, biểu mẫu và quy trình từ gói ngành đã cài. Nhân viên các cơ sở dùng Workspace để xử lý chuyển tuyến, xác minh đơn thuốc và xác minh chi phí. Sở Y tế theo dõi hồ sơ đang chờ ở đâu.
+- **Tầng 3** gồm gói Y tế (hợp đồng năng lực, pack, schemas, thư viện `@junctura/health-ui`, dữ liệu mẫu, môi trường demo) và năm ứng dụng Clinic, Hospital, Pharmacy, Insurance, MyHealth.
+
+Mỗi ứng dụng dùng `/v2/data` của Tầng 1 qua `@junctura/server-client` để lưu bản ghi nghiệp vụ. Ứng dụng không dùng SQLite, không ghi tệp dữ liệu và không dùng volume dữ liệu. Khi nhận yêu cầu, ứng dụng trả lời theo hợp đồng năng lực. Hợp đồng quy định trước dữ liệu đầu vào, dữ liệu đầu ra, bên được gọi và mục đích được phép.
+
+Mỗi ứng dụng dùng định danh riêng để gọi thẳng Tầng 1, không qua trạm trung gian chung. Với mỗi lần gọi, Tầng 1 kiểm tra đồng thuận, cấp vé dùng một lần và ghi audit.
 
 ### Ai làm gì trong luồng này
 
 | Bối cảnh | Ứng dụng | Thành phần Junctura giúp gì |
 | --- | --- | --- |
-| **Sở Y tế** | Junctura Workspace (Tầng 2) với gói Y tế | Điều phối hồ sơ liên thông giữa các cơ sở, duyệt quyền dùng hợp đồng trong Console |
-| **Trạm y tế xã** | Clinic (Tầng 3) | Giữ hồ sơ ban đầu, tiêm chủng, lập phiếu chuyển tuyến; chỉ trả lời khi người bệnh đồng ý |
-| **Bệnh viện** | Hospital (Tầng 3) | Tiếp nhận chuyển tuyến với hồ sơ tóm tắt và cảnh báo dị ứng; truy cập cấp cứu có ghi lý do và hậu kiểm |
+| **Sở Y tế** | Junctura Workspace (Tầng 2) với gói Y tế | Điều phối hồ sơ liên thông giữa các cơ sở và duyệt quyền dùng hợp đồng trong Console |
+| **Trạm y tế xã** | Clinic (Tầng 3) | Lưu hồ sơ ban đầu, quản lý tiêm chủng và lập phiếu chuyển tuyến. Chỉ trả lời khi người bệnh đồng ý |
+| **Bệnh viện** | Hospital (Tầng 3) | Tiếp nhận chuyển tuyến kèm hồ sơ tóm tắt và cảnh báo dị ứng. Khi truy cập cấp cứu, bệnh viện ghi lý do để rà soát sau |
 | **Người bệnh** | MyHealth (Tầng 3) | Cấp và thu hồi đồng thuận, xem ai đã truy cập dữ liệu của mình |
 | **Nhà thuốc** | Pharmacy (Tầng 3) | Xác minh đơn thuốc và dị ứng trước khi phát |
 | **Bảo hiểm** | Insurance (Tầng 3) | Xác minh chi phí chỉ bằng câu trả lời có/không, không nhận hồ sơ |
 
-`site/` là trang giới thiệu tĩnh tại `health.junctura.studio`, dẫn tới năm ứng dụng Tầng 3 (xem [site/README.md](site/README.md)).
-
-`portal/` trong repo là **Cổng Junctura Health cũ**, đã ngừng: vai trò Tầng 2 và chức năng điều phối đã chuyển sang **Junctura Workspace**. Mã còn lại chỉ để tham chiếu lịch sử, không phải ứng dụng đang chạy.
+`site/` là trang giới thiệu tĩnh tại `health.junctura.studio` và có liên kết đến năm ứng dụng Tầng 3 (xem [site/README.md](site/README.md)).
 
 ## Tính năng nổi bật
 
 **Nguyên tắc cốt lõi**
-- **Người bệnh quyết định:** mỗi truy cập cần đồng thuận, đúng mục đích; thu hồi được bất cứ lúc nào.
-- **Chỉ chia sẻ phần cần thiết:** dữ liệu trả về nhỏ nhất theo hợp đồng. Bảo hiểm chỉ nhận có/không, không nhận hồ sơ.
-- **Cấp cứu có kiểm soát:** truy cập khẩn cấp phải ghi lý do và được rà soát sau.
-- **Có thể kiểm chứng:** nhật ký chuỗi băm không sửa được; người bệnh xem lại ai đã truy cập dữ liệu của mình.
-- **An toàn khi hiển thị:** danh sách dị ứng rỗng luôn hiện là "chưa ghi nhận", không bao giờ là "không dị ứng" (trường `allergyState`).
+
+- Mỗi lần truy cập cần có đồng thuận của người bệnh và phải đúng mục đích đã được cho phép. Người bệnh có thể thu hồi đồng thuận bất cứ lúc nào.
+- Bên cung cấp chỉ trả phần dữ liệu tối thiểu theo hợp đồng. Bảo hiểm chỉ nhận câu trả lời có/không, không nhận hồ sơ.
+- Người dùng phải ghi lý do khi truy cập cấp cứu. Mỗi lần truy cập như vậy đều được rà soát sau.
+- Hệ thống ghi nhật ký theo chuỗi băm để không thể sửa lại. Người bệnh có thể xem ai đã truy cập dữ liệu của mình.
+- Khi danh sách dị ứng trống (trường `allergyState`), giao diện luôn hiện "chưa ghi nhận" và không bao giờ hiện "không dị ứng".
 
 **Trong repo này**
-- Gói ngành Y tế cài được vào Junctura Workspace tại [`pack/`](pack/README.md) (manifest, đơn vị mẫu, BPMN); [`schemas/`](schemas/README.md) khai báo lược đồ bản ghi cho `/v2/data` của Tầng 1.
-- Sáu hợp đồng năng lực, phát hành trên npm thành [`@junctura/health-contracts`](https://www.npmjs.com/package/@junctura/health-contracts).
-- Thư viện giao diện React dùng chung cho cả năm ứng dụng, phát hành thành [`@junctura/health-ui`](https://www.npmjs.com/package/@junctura/health-ui).
-- Quy trình y tế BPMN dùng chung trong [`workflows/`](workflows/README.md) và bản đóng gói trong `pack/workflows/`: chuyển tuyến, xác minh đơn thuốc, xác minh chi phí — Workspace cài gói và Tầng 1 thực thi qua chính sách nghiêm của nó.
-- Bộ sinh dữ liệu mẫu: 50 người bệnh giả lập ở Đà Nẵng, cùng seed luôn cho cùng kết quả.
-- Công cụ dựng môi trường demo: một lệnh tạo 55 tài khoản, đăng ký 5 ứng dụng, công bố 6 năng lực và cấp quyền.
+
+- Gói ngành Y tế ở [`pack/`](pack/README.md) gồm manifest, đơn vị mẫu và BPMN. Bạn có thể cài gói vào Junctura Workspace. Thư mục [`schemas/`](schemas/README.md) khai báo lược đồ bản ghi cho `/v2/data` của Tầng 1.
+- Repo phát hành sáu hợp đồng năng lực trên npm qua gói [`@junctura/health-contracts`](https://www.npmjs.com/package/@junctura/health-contracts).
+- Cả năm ứng dụng dùng chung thư viện giao diện React [`@junctura/health-ui`](https://www.npmjs.com/package/@junctura/health-ui), cũng phát hành trên npm.
+- Các quy trình BPMN dùng chung cho chuyển tuyến, xác minh đơn thuốc và xác minh chi phí nằm trong [`workflows/`](workflows/README.md). Bản đóng gói nằm trong `pack/workflows/`. Workspace cài gói, còn Tầng 1 chạy quy trình theo các chính sách bắt buộc của mình.
+- Bộ sinh dữ liệu mẫu tạo 50 người bệnh giả lập ở Đà Nẵng. Dùng cùng seed sẽ luôn cho cùng kết quả.
+- Công cụ dựng demo dùng một lệnh để tạo 55 tài khoản, đăng ký 5 ứng dụng, công bố 6 năng lực và cấp quyền.
 
 ## Giao diện
 
-Ảnh chụp từ bản demo, dữ liệu là dữ liệu giả lập.
+Ảnh chụp từ bản demo dùng dữ liệu giả lập.
 
 <table>
   <tr>
@@ -70,13 +78,26 @@ Một người bệnh khám ở trạm y tế xã rồi được chuyển lên b
 
 ## Kiến trúc
 
-<p align="center">
-  <a href="docs/images/architecture.svg">
-    <img src="docs/images/architecture.svg" alt="Kiến trúc Tầng 3 Junctura Health: năm ứng dụng Y tế (MyHealth, Pharmacy, Insurance, Clinic, Hospital), cổng đồng thuận, Workspace Tầng 2, mạng Provider HTTPS, sáu hợp đồng năng lực và nền lưu trữ Tầng 1 DX-OS" width="100%">
-  </a>
-</p>
+```mermaid
+flowchart TB
+  subgraph T3["Tầng 3: năm ứng dụng Junctura Health"]
+    MH["MyHealth<br/>(người bệnh)"]
+    CL["Clinic"]
+    HO["Hospital"]
+    PH["Pharmacy"]
+    IN["Insurance"]
+  end
+  WS["Tầng 2: Junctura Workspace<br/>(đọc gói ngành, hiển thị hồ sơ liên thông)"]
+  T1["Tầng 1: Junctura DX-OS<br/>lưu dữ liệu, kiểm tra đồng thuận, cấp vé, ghi audit"]
+  T3 -->|"/v2/data và 6 năng lực"| T1
+  WS --> T1
+```
 
-Các ứng dụng (Tầng 3) lưu bản ghi nghiệp vụ của mình ở Tầng 1 qua `/v2/data` bằng `@junctura/server-client`; chúng không lưu cục bộ, không gọi thẳng nhau và không đọc cơ sở dữ liệu của nhau. Không có một trạm trung gian chung nào đứng giữa chúng: mỗi app gọi thẳng Tầng 1 bằng định danh riêng của mình, Tầng 1 kiểm tra đồng thuận, cấp vé dùng một lần và ghi audit; bên cung cấp đổi vé, kiểm tra mục đích và người bệnh, rồi mới trả dữ liệu. Junctura Workspace (Tầng 2) không giữ dữ liệu riêng: nó đọc gói ngành đã cài, gọi Tầng 1 thay mặt người dùng và hiển thị hồ sơ liên thông.
+Ứng dụng Tầng 3 lưu bản ghi nghiệp vụ ở Tầng 1 qua `/v2/data` bằng `@junctura/server-client`. Các ứng dụng không lưu bản ghi cục bộ, không gọi trực tiếp nhau và không đọc cơ sở dữ liệu của nhau.
+
+Mỗi ứng dụng dùng định danh riêng để gọi thẳng Tầng 1, không qua trạm trung gian chung. Tầng 1 kiểm tra đồng thuận, cấp vé dùng một lần và ghi audit. Bên cung cấp đổi vé, kiểm tra mục đích và người bệnh rồi mới trả dữ liệu.
+
+Junctura Workspace (Tầng 2) đọc gói ngành đã cài và gọi Tầng 1 thay mặt người dùng để hiển thị hồ sơ liên thông. Workspace không lưu dữ liệu riêng.
 
 ### Một lần chia sẻ dữ liệu diễn ra thế nào
 
@@ -102,18 +123,17 @@ sequenceDiagram
 | Repo | Vai trò |
 | --- | --- |
 | [junctura-dxos](https://github.com/vku2-open-source-2026/junctura-dxos) | Tầng 1: định danh, đồng thuận, vé gọi, bản ghi `/v2/data`, nhật ký chuỗi băm, Console quản trị |
-| [junctura-workspace](https://github.com/vku2-open-source-2026/junctura-workspace) | Tầng 2: ứng dụng dùng chung, trung lập ngành, chạy theo gói ngành; không lưu dữ liệu riêng |
-| **junctura-health** (repo này) | Tầng 3 — gói ngành Y tế: `pack/`, `schemas/`, hợp đồng năng lực, `@junctura/health-ui`, dữ liệu mẫu, môi trường demo |
-| `portal/` của repo này | **Đã ngừng** — Cổng Junctura Health cũ (từng là giao diện Tầng 2), đã được thay bằng Junctura Workspace; mã còn trong repo để tham chiếu, không phải Tầng 2 hiện hành |
-| [junctura-clinic](https://github.com/vku2-open-source-2026/junctura-clinic) | Tầng 3 — Trạm y tế xã: hồ sơ, hàng chờ khám, tiêm chủng, chuyển tuyến |
-| [junctura-hospital](https://github.com/vku2-open-source-2026/junctura-hospital) | Tầng 3 — Bệnh viện: tiếp nhận chuyển tuyến, cảnh báo dị ứng, truy cập cấp cứu |
-| [junctura-myhealth](https://github.com/vku2-open-source-2026/junctura-myhealth) | Tầng 3 — Sổ sức khỏe: cấp và thu hồi đồng thuận, xem ai đã truy cập |
-| [junctura-pharmacy](https://github.com/vku2-open-source-2026/junctura-pharmacy) | Tầng 3 — Nhà thuốc: xác minh đơn thuốc trước khi phát |
-| [junctura-insurance](https://github.com/vku2-open-source-2026/junctura-insurance) | Tầng 3 — Bảo hiểm: xác minh chi phí, chỉ nhận có/không |
+| [junctura-workspace](https://github.com/vku2-open-source-2026/junctura-workspace) | Tầng 2: ứng dụng dùng chung cho các ngành, chạy theo gói ngành và không lưu dữ liệu riêng |
+| **junctura-health** (repo này) | Tầng 3: gói ngành Y tế gồm `pack/`, `schemas/`, hợp đồng năng lực, `@junctura/health-ui`, dữ liệu mẫu và môi trường demo |
+| [junctura-clinic](https://github.com/vku2-open-source-2026/junctura-clinic) | Tầng 3 (trạm y tế xã): quản lý hồ sơ, hàng chờ khám, tiêm chủng và chuyển tuyến |
+| [junctura-hospital](https://github.com/vku2-open-source-2026/junctura-hospital) | Tầng 3 (bệnh viện): tiếp nhận chuyển tuyến, cảnh báo dị ứng và truy cập cấp cứu |
+| [junctura-myhealth](https://github.com/vku2-open-source-2026/junctura-myhealth) | Tầng 3 (sổ sức khỏe): cấp và thu hồi đồng thuận, xem ai đã truy cập |
+| [junctura-pharmacy](https://github.com/vku2-open-source-2026/junctura-pharmacy) | Tầng 3 (nhà thuốc): xác minh đơn thuốc trước khi phát |
+| [junctura-insurance](https://github.com/vku2-open-source-2026/junctura-insurance) | Tầng 3 (bảo hiểm): xác minh chi phí, chỉ nhận câu trả lời có/không |
 
 ## Hợp đồng năng lực
 
-Định nghĩa một lần trong [`contracts/`](contracts/README.md), cài bằng `npm install @junctura/health-contracts`.
+Mỗi hợp đồng chỉ có một định nghĩa trong [`contracts/`](contracts/README.md). Cài gói bằng `npm install @junctura/health-contracts`.
 
 | Năng lực | Bên cung cấp | Bên gọi | Mục đích | Cấp cứu |
 | --- | --- | --- | --- | --- |
@@ -126,7 +146,7 @@ sequenceDiagram
 
 ## Bắt đầu nhanh
 
-**Yêu cầu:** Git, Node.js 24 (xem `.node-version`). Dựng môi trường demo cần thêm Docker và [junctura-dxos](https://github.com/vku2-open-source-2026/junctura-dxos) đặt cạnh repo này.
+Bạn cần Git và Node.js 24 (xem `.node-version`). Để dựng demo, bạn cần thêm Docker và đặt [junctura-dxos](https://github.com/vku2-open-source-2026/junctura-dxos) cạnh repo này.
 
 ### Build từ mã nguồn và kiểm thử
 
@@ -139,7 +159,7 @@ npm run ui:install
 npm run ui:build
 ```
 
-`npm run check` và `npm test` chạy trực tiếp ở gốc repo mà không cần cài phụ thuộc. Hai lệnh `ui:*` cài phụ thuộc theo lockfile trong `ui/` rồi build thư viện giao diện tại đó.
+Chạy `npm run check` và `npm test` ngay ở thư mục gốc của repo, không cần cài phụ thuộc. Hai lệnh `ui:*` lần lượt cài phụ thuộc theo lockfile trong `ui/` và build thư viện giao diện tại đó.
 
 Để kiểm tra archive mã nguồn, tải `junctura-health-0.6.0.tar.gz` và `junctura-health-0.6.0.tar.gz.sha256` từ [Releases](https://github.com/vku2-open-source-2026/junctura-health/releases). Chạy các lệnh sau trong thư mục tải về.
 
@@ -151,9 +171,9 @@ npm test
 npm run seed:check
 ```
 
-`npm run check` kiểm tra tệp được Git quản lý và chạy trong checkout Git. Khi kiểm từ archive, `npm test` vẫn chạy. Để chạy thêm kiểm tra chéo, đặt `JUNCTURA_DXOS_DIR` và `JUNCTURA_WORKSPACE_DIR` tới các thư mục cùng phiên bản trong [`suite.json`](suite.json), rồi cài phụ thuộc backend Workspace bằng `npm --prefix "$JUNCTURA_WORKSPACE_DIR/server" ci`.
+`npm run check` chạy trong checkout Git để kiểm tra các tệp Git quản lý. Với mã nguồn giải nén từ archive, bạn vẫn chạy được `npm test`. Để chạy thêm kiểm tra chéo, đặt `JUNCTURA_DXOS_DIR` và `JUNCTURA_WORKSPACE_DIR` trỏ đến các thư mục có phiên bản tương ứng trong [`suite.json`](suite.json). Sau đó cài phụ thuộc cho backend Workspace bằng `npm --prefix "$JUNCTURA_WORKSPACE_DIR/server" ci`.
 
-Có sẵn `../junctura-dxos` (hoặc đặt `JUNCTURA_DXOS_DIR`) thì `npm test` còn đối chiếu hợp đồng với bộ kiểm tra của chính Junctura.
+Nếu có sẵn `../junctura-dxos` hoặc bạn đã đặt `JUNCTURA_DXOS_DIR`, lệnh `npm test` còn đối chiếu hợp đồng với bộ kiểm tra của Junctura.
 
 ### Dựng môi trường demo
 
@@ -167,14 +187,14 @@ npm run directory:provision
 npm run demo:setup
 ```
 
-`demo:setup` cần thuộc tính `subject_id` do `directory:provision` chuẩn bị trong Directory để liên kết tài khoản người bệnh với định danh đã xác minh. Chỉ quản trị viên được xem và sửa thuộc tính này.
+`demo:setup` liên kết tài khoản người bệnh với định danh đã xác minh bằng thuộc tính `subject_id`. Lệnh `directory:provision` chuẩn bị thuộc tính này trong Directory. Chỉ quản trị viên được xem và sửa thuộc tính đó.
 
-`demo:setup` tạo 55 tài khoản demo, đăng ký 5 ứng dụng, công bố 6 năng lực và cấp quyền gọi theo bảng trên; chạy lại nhiều lần vẫn an toàn. Chi tiết, cổng và file sinh ra: [`demo/README.md`](demo/README.md). Sau đó chạy từng ứng dụng theo README của nó, ví dụ [junctura-clinic](https://github.com/vku2-open-source-2026/junctura-clinic#readme).
+Lệnh `demo:setup` tạo 55 tài khoản demo, đăng ký 5 ứng dụng, công bố 6 năng lực và cấp quyền gọi theo bảng hợp đồng năng lực. Chạy lại lệnh nhiều lần vẫn an toàn. Xem hướng dẫn, các cổng và tệp sinh ra trong [`demo/README.md`](demo/README.md). Sau đó chạy từng ứng dụng theo README của ứng dụng đó, chẳng hạn [junctura-clinic](https://github.com/vku2-open-source-2026/junctura-clinic#readme).
 
-> Chạy cả bộ (Workspace với gói Y tế và năm ứng dụng) bằng một lệnh `docker compose`:
-> xem [docs/SUITE.md](docs/SUITE.md) và [`suite.json`](suite.json).
+> Bạn có thể dùng một lệnh `docker compose` để chạy cả bộ (Workspace với gói Y tế và năm ứng dụng).
+> Xem [docs/SUITE.md](docs/SUITE.md) và [`suite.json`](suite.json).
 
-Archive Health `0.6.0` chứa pack Workspace `health@0.2.0`. Gói này định nghĩa biểu mẫu, vai, đơn vị và BPMN. Luồng bốn vai mở hồ sơ trong Workspace. Luồng Clinic → Hospital dùng phiếu chuyển tuyến và kiểm tra quyền qua Core.
+Archive Health `0.6.0` chứa pack `health@0.2.0` cho Workspace. Gói này định nghĩa biểu mẫu, vai trò, đơn vị và BPMN. Trong luồng bốn vai trò, người dùng mở hồ sơ trong Workspace. Luồng Clinic → Hospital dùng phiếu chuyển tuyến và kiểm tra quyền qua Core.
 
 ### Lệnh thường dùng
 
@@ -182,10 +202,10 @@ Archive Health `0.6.0` chứa pack Workspace `health@0.2.0`. Gói này định n
 | --- | --- |
 | `npm run check` | Kiểm tra cú pháp mã nguồn và tính hợp lệ của hợp đồng |
 | `npm run check:reuse` | Kiểm tra tuân thủ REUSE 3.3 (cần `pip install -r requirements-reuse.txt`) |
-| `npm test` | Hợp đồng, dữ liệu mẫu, logic dựng demo |
+| `npm test` | Kiểm thử hợp đồng, dữ liệu mẫu và logic dựng demo |
 | `npm run demo:setup` | Dựng môi trường demo trên Junctura DX-OS |
 | `npm run ui:install` · `ui:test` · `ui:build` | Cài, kiểm thử, build thư viện giao diện |
-| `npm run ui:preview` | Trang xem thử mọi thành phần giao diện |
+| `npm run ui:preview` | Mở trang xem thử mọi thành phần giao diện |
 
 ## Công nghệ
 
@@ -196,22 +216,22 @@ Archive Health `0.6.0` chứa pack Workspace `health@0.2.0`. Gói này định n
 | SDK Tầng 1 | [`@junctura/server-client`](https://www.npmjs.com/package/@junctura/server-client) |
 | Đóng gói, CI | npm, GitHub Actions |
 
-Thư viện bên thứ ba được khai trong `package.json` và `package-lock.json`, cài từ registry; không chép mã nguồn của chúng vào repo. Phiên bản và giấy phép: [THIRD-PARTY.md](THIRD-PARTY.md).
+Repo khai báo thư viện bên thứ ba trong `package.json` và `package-lock.json`. Khi cài, npm tải thư viện từ registry. Repo không chứa bản sao mã nguồn của các thư viện này. Xem phiên bản và giấy phép trong [THIRD-PARTY.md](THIRD-PARTY.md).
 
 ## Tài liệu
 
-Tham chiếu chi tiết: [API](docs/API.md) · [Cấu hình](docs/CONFIGURATION.md) · [Kiểm thử](docs/TESTING.md)
+Tra cứu theo chủ đề trong [API](docs/API.md), [Cấu hình](docs/CONFIGURATION.md) và [Kiểm thử](docs/TESTING.md).
 
 | | |
 | --- | --- |
-| [docs/SUITE.md](docs/SUITE.md) | Bộ Junctura Suite: bảng phiên bản, dựng cả bộ, luồng chuyển tuyến, nghiệm thu mức 3 |
-| [docs/new-app.md](docs/new-app.md) | Dựng một ứng dụng Tầng 3 mới, từng bước |
-| [docs/APPS.md](docs/APPS.md) | Tính năng và dữ liệu của từng ứng dụng; ranh giới phần AI |
+| [docs/SUITE.md](docs/SUITE.md) | Bảng phiên bản Junctura Suite, cách dựng cả bộ, luồng chuyển tuyến và nghiệm thu mức 3 |
+| [docs/new-app.md](docs/new-app.md) | Các bước dựng ứng dụng Tầng 3 mới |
+| [docs/APPS.md](docs/APPS.md) | Tính năng, dữ liệu của từng ứng dụng và phạm vi dùng AI |
 | [docs/DESIGN.md](docs/DESIGN.md) | Nguyên tắc thiết kế, quy tắc an toàn hiển thị |
-| [docs/UX.md](docs/UX.md) | Người dùng, luồng việc, bố cục |
+| [docs/UX.md](docs/UX.md) | Người dùng, luồng công việc và bố cục |
 | [contracts/README.md](contracts/README.md) | Quy tắc hợp đồng và cách đổi hợp đồng |
 | [seed/README.md](seed/README.md) | Bộ sinh dữ liệu mẫu giả lập |
-| [demo/README.md](demo/README.md) | Môi trường demo, cổng, file sinh ra |
+| [demo/README.md](demo/README.md) | Môi trường demo, các cổng và tệp sinh ra |
 | [CHANGELOG.md](CHANGELOG.md) | Lịch sử thay đổi |
 | [SECURITY.md](SECURITY.md) | Cách báo lỗ hổng bảo mật |
 | [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) | Quy tắc ứng xử |
@@ -226,7 +246,6 @@ schemas/     lược đồ collection cho bản ghi ở Tầng 1 (/v2/data)
 workflows/   quy trình y tế BPMN dùng chung (bản đóng gói trong pack/workflows/)
 ui/          thư viện giao diện (npm: @junctura/health-ui)
 site/        Trang giới thiệu tĩnh tại health.junctura.studio
-portal/      Cổng Junctura Health cũ, đã ngừng; đã được thay bằng Junctura Workspace (xem portal/README.md)
 seed/        bộ sinh dữ liệu mẫu giả lập, xác định theo seed
 demo/        dựng môi trường demo trên Junctura DX-OS
 docs/        thiết kế, UX, tính năng từng ứng dụng, hướng dẫn dựng app mới
@@ -234,7 +253,7 @@ tests/       kiểm thử hợp đồng, dữ liệu mẫu, demo
 scripts/     kiểm tra cú pháp và tuân thủ REUSE
 ```
 
-Dữ liệu mẫu là **50 người bệnh giả lập ở Đà Nẵng** do [`seed/`](seed/README.md) sinh ra; không có thông tin người thật.
+[`seed/`](seed/README.md) tạo dữ liệu cho 50 người bệnh giả lập ở Đà Nẵng. Bộ dữ liệu không chứa thông tin người thật.
 
 ## Kiểm thử
 
@@ -249,14 +268,16 @@ GitHub Actions chạy cả bốn lệnh ở mỗi Pull Request.
 
 ## Đóng góp
 
-Mọi đóng góp đều được hoan nghênh. Báo lỗi và đề xuất tại [Issues](https://github.com/vku2-open-source-2026/junctura-health/issues); lỗ hổng bảo mật báo theo [SECURITY.md](SECURITY.md). Trước khi gửi Pull Request, đọc [CONTRIBUTING.md](CONTRIBUTING.md) và [Quy tắc ứng xử](CODE_OF_CONDUCT.md). Commit theo chuẩn Conventional Commits và không bao giờ commit tệp `.env` hay khóa bí mật. Lịch sử thay đổi: [CHANGELOG.md](CHANGELOG.md).
+Dự án hoan nghênh mọi đóng góp. Bạn có thể báo lỗi hoặc gửi đề xuất tại [Issues](https://github.com/vku2-open-source-2026/junctura-health/issues). Nếu phát hiện lỗ hổng bảo mật, hãy báo theo hướng dẫn trong [SECURITY.md](SECURITY.md).
+
+Trước khi gửi Pull Request, đọc [CONTRIBUTING.md](CONTRIBUTING.md) và [Quy tắc ứng xử](CODE_OF_CONDUCT.md). Dùng chuẩn Conventional Commits và tuyệt đối không commit tệp `.env` hay khóa bí mật. Xem lịch sử thay đổi trong [CHANGELOG.md](CHANGELOG.md).
 
 ## Giấy phép
 
-Junctura Health là phần mềm tự do, phát hành theo [Apache License 2.0](LICENSE), một giấy phép nguồn mở được OSI phê chuẩn — Copyright 2026 Junctura Contributors. Bạn được dùng, sửa đổi và phân phối lại (kể cả cho mục đích thương mại), miễn là giữ lại thông báo bản quyền và giấy phép, ghi rõ các thay đổi; giấy phép cũng cấp quyền sử dụng bằng sáng chế liên quan và không kèm bảo hành.
+Junctura Health là phần mềm tự do, phát hành theo [Apache License 2.0](LICENSE), giấy phép nguồn mở được OSI phê chuẩn (Copyright 2026 Junctura Contributors). Bạn có thể dùng, sửa và phân phối lại phần mềm, kể cả cho mục đích thương mại, miễn là giữ thông báo bản quyền và giấy phép, đồng thời ghi rõ các thay đổi. Giấy phép cũng cấp quyền sử dụng bằng sáng chế liên quan. Phần mềm không kèm bảo hành.
 
 <!-- REUSE-IgnoreStart -->
-- Mỗi tệp mã nguồn đều ghi giấy phép bằng tiêu đề [SPDX](https://spdx.dev/) (`SPDX-License-Identifier: Apache-2.0`); các tệp không chứa được chú thích (JSON, dữ liệu) được khai báo trong [REUSE.toml](REUSE.toml). Dự án tuân thủ chuẩn [REUSE 3.3](https://reuse.software/), kiểm tra bằng `reuse lint`.
+- Mỗi tệp mã nguồn ghi giấy phép bằng dòng [SPDX](https://spdx.dev/) (`SPDX-License-Identifier: Apache-2.0`). Với các tệp không hỗ trợ chú thích (JSON, dữ liệu), repo khai báo giấy phép trong [REUSE.toml](REUSE.toml). Dự án tuân thủ chuẩn [REUSE 3.3](https://reuse.software/). Dùng `reuse lint` để kiểm tra.
 <!-- REUSE-IgnoreEnd -->
-- Toàn văn giấy phép: [LICENSE](LICENSE) · thông báo bản quyền: [NOTICE](NOTICE).
-- Thành phần bên thứ ba giữ giấy phép riêng và đều là giấy phép nguồn mở; chúng được khai trong `package.json`, cài từ registry, không chép hay sửa mã nguồn. Danh sách, phiên bản và giấy phép tại [THIRD-PARTY.md](THIRD-PARTY.md).
+- Xem toàn văn giấy phép trong [LICENSE](LICENSE) và thông báo bản quyền trong [NOTICE](NOTICE).
+- Mỗi thành phần bên thứ ba giữ giấy phép nguồn mở riêng. Repo khai báo các thành phần này trong `package.json` và cài từ registry, không chép hoặc sửa mã nguồn. Xem danh sách, phiên bản và giấy phép trong [THIRD-PARTY.md](THIRD-PARTY.md).

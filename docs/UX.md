@@ -5,73 +5,73 @@ SPDX-License-Identifier: Apache-2.0
 
 # Phân tích trải nghiệm và bố cục ứng dụng
 
-Tài liệu này đi từ người dùng và việc họ phải làm, rồi mới tới bố cục. Quy tắc hiển thị an toàn nằm ở [`DESIGN.md`](DESIGN.md), tính năng từng app ở [`APPS.md`](APPS.md). Phần này trả lời: màn hình nào cần có, vì sao đặt ở đó, và người dùng đi qua chúng thế nào. Lấy Clinic làm ví dụ chính vì là app có luồng việc dài nhất; mục 7 nói các app còn lại dùng lại ra sao.
+Tài liệu bắt đầu từ công việc của người dùng để xác định cần những màn hình nào, đặt ở đâu và người dùng chuyển qua lại thế nào. Clinic là ví dụ chính vì có luồng công việc dài nhất. Mục 7 mô tả cách các app khác dùng lại bố cục này. Xem quy tắc hiển thị an toàn ở [`DESIGN.md`](DESIGN.md) và tính năng từng app ở [`APPS.md`](APPS.md).
 
 ## 1. Bối cảnh làm việc ở Clinic
 
-- Trạm y tế phường hoặc phòng khám nhỏ, một đến ba người cùng dùng một máy, người bệnh đến liên tục.
-- Một ca khám ngắn, vài phút. Y sĩ vừa nhìn người bệnh vừa nhập liệu, hay bị ngắt quãng (gọi người kế tiếp, điện thoại, người nhà hỏi).
-- Nhiều người bệnh cao tuổi hoặc trẻ nhỏ; có người không nhớ rõ tiền sử và dị ứng. Sai ở dị ứng và thuốc là sai nghiêm trọng nhất.
-- Mạng và máy không ổn định. Mất dữ liệu đang gõ là mất thời gian của cả hàng người chờ.
-- Trạm có thể có hơn một điểm làm việc (tiếp đón, phòng khám, phòng tiêm); quản lý phụ trách nhiều trạm.
+- Ở trạm y tế phường hoặc phòng khám nhỏ, một đến ba nhân viên dùng chung một máy. Người bệnh đến liên tục.
+- Mỗi ca khám chỉ kéo dài vài phút. Y sĩ vừa quan sát người bệnh vừa nhập liệu. Họ thường phải dừng tay để gọi người kế tiếp, nghe điện thoại hoặc trả lời người nhà.
+- Nhiều người bệnh là người cao tuổi hoặc trẻ nhỏ. Có người không nhớ rõ tiền sử và dị ứng của mình. Sai sót liên quan đến dị ứng và thuốc là nghiêm trọng nhất.
+- Mạng và máy không ổn định. Nếu mất phần đang nhập, cả hàng phải chờ lâu hơn.
+- Một trạm có thể có nhiều điểm làm việc, như quầy tiếp đón, phòng khám và phòng tiêm. Người quản lý phụ trách nhiều trạm.
 
 ## 2. Người dùng
 
 | Vai trò | Việc chính | Điều họ cần nhất | Điều làm họ bỏ app |
 | --- | --- | --- | --- |
-| Điều dưỡng, tiếp đón | Tìm hoặc đăng ký người bệnh, đo sinh hiệu, xếp hàng, tiêm chủng | Tìm trong vài giây, ít ô bắt buộc, thấy ai đang chờ | Phải mở nhiều trang để đăng ký một người |
-| Y sĩ, bác sĩ | Khám, ghi bệnh án, kê thuốc, chuyển tuyến | Thấy dị ứng và tiền sử ngay, kê thuốc có cảnh báo, gọi người kế tiếp một thao tác | Hồ sơ rải rác, cảnh báo ở trang khác, mất dữ liệu đang nhập |
-| Quản lý trạm | Theo dõi ca, mũi tiêm quá hạn, chuyển tuyến, báo cáo, nhân viên | Thấy cái gì tồn đọng, xuất số liệu | Báo cáo phải tự tổng hợp |
-| Người kiểm tra (đơn vị chủ quản) | Xem ai đã truy cập dữ liệu và khi nào | Nhật ký lọc được, có mục đích và kết quả | Nhật ký không đọc được |
+| Điều dưỡng, tiếp đón | Tìm hoặc đăng ký người bệnh, đo sinh hiệu, xếp hàng, tiêm chủng | Tìm người bệnh trong vài giây, chỉ điền ít ô bắt buộc và thấy ngay ai đang chờ | Phải mở nhiều trang để đăng ký một người |
+| Y sĩ, bác sĩ | Khám, ghi bệnh án, kê thuốc, chuyển tuyến | Thấy ngay dị ứng và tiền sử, thấy cảnh báo khi kê thuốc, gọi người kế tiếp bằng một thao tác | Hồ sơ nằm rải rác, cảnh báo ở trang khác hoặc dữ liệu đang nhập bị mất |
+| Quản lý trạm | Theo dõi ca khám, mũi tiêm quá hạn, chuyển tuyến, báo cáo và nhân viên | Thấy việc còn tồn đọng và xuất được số liệu | Phải tự tổng hợp báo cáo |
+| Người kiểm tra (đơn vị chủ quản) | Xem ai đã truy cập dữ liệu và vào lúc nào | Lọc được nhật ký và thấy mục đích, kết quả của mỗi lần truy cập | Không đọc được nhật ký |
 
 ## 3. Nhịp một ngày
 
 | Lúc | Người dùng muốn |
 | --- | --- |
-| Đầu ngày | Biết hôm nay có bao nhiêu người hẹn, mũi tiêm đến hạn, phiếu chuyển tuyến đang chờ phản hồi |
-| Trong ngày | Lặp một vòng: tiếp đón, gọi vào, khám và ghi, kê thuốc, tiêm hoặc chuyển tuyến, hoàn tất, gọi người kế tiếp |
-| Giữa ca, bị ngắt | Quay lại đúng người đang khám dở, dữ liệu còn nguyên |
-| Cuối ngày | Biết còn ca nào chưa hoàn tất; đóng ca |
-| Cuối tháng | Xuất báo cáo ca, nhóm bệnh, tiêm chủng, chuyển tuyến |
+| Đầu ngày | Xem số người có hẹn hôm nay, số mũi tiêm đến hạn và số phiếu chuyển tuyến chờ phản hồi |
+| Trong ngày | Tiếp đón rồi gọi người bệnh vào khám. Sau khi khám và ghi bệnh án, kê thuốc, tiêm hoặc chuyển tuyến. Hoàn tất ca rồi gọi người kế tiếp. |
+| Giữa ca, bị ngắt quãng | Quay lại hồ sơ của người đang khám và tiếp tục nhập từ chỗ đã dừng |
+| Cuối ngày | Xem ca nào còn dở rồi đóng ca |
+| Cuối tháng | Xuất báo cáo về ca khám, nhóm bệnh, tiêm chủng và chuyển tuyến |
 
-Hệ quả: màn hình đầu tiên phải là **việc đang cần làm** (hàng đợi và tồn đọng), không phải biểu đồ.
+Màn hình đầu tiên dành cho hàng đợi và việc còn tồn đọng. Để biểu đồ ở màn hình khác.
 
 ## 4. User story của Clinic
 
-Ưu tiên: **P1** làm trong bản đầu, **P2** bản sau.
+Các mục **P1** làm trong bản đầu. Các mục **P2** để bản sau.
 
 | Mã | Vai trò | Tôi muốn | Để | Ưu tiên |
 | --- | --- | --- | --- | --- |
-| C1 | Điều dưỡng | tìm người bệnh bằng họ tên, số điện thoại, mã hồ sơ hoặc mã BHYT từ bất kỳ màn hình nào | không phải mở trang tìm kiếm | P1 |
-| C2 | Điều dưỡng | đăng ký người bệnh mới chỉ với các trường thật sự cần, nhận số thứ tự | đưa vào hàng đợi trong dưới một phút | P1 |
-| C3 | Điều dưỡng | đánh dấu ưu tiên (khẩn, trẻ nhỏ, người cao tuổi) | người cần được khám trước | P1 |
-| C4 | Y sĩ | thấy hàng đợi, mức ưu tiên và thời gian chờ, bấm một nút để gọi người tiếp theo | không phải đọc giấy | P1 |
-| C5 | Y sĩ | mở hồ sơ và thấy ngay tên, tuổi, trạng thái dị ứng, cảnh báo đang có | không bỏ sót an toàn | P1 |
-| C6 | Y sĩ | ghi lượt khám (lý do, sinh hiệu, chẩn đoán từ danh mục, xử trí) và dữ liệu tự lưu nháp | không mất khi bị ngắt | P1 |
+| C1 | Điều dưỡng | tìm người bệnh theo họ tên, số điện thoại, mã hồ sơ hoặc mã BHYT từ bất kỳ màn hình nào | khỏi phải mở trang tìm kiếm | P1 |
+| C2 | Điều dưỡng | chỉ điền các trường cần thiết khi đăng ký người bệnh mới và nhận số thứ tự | đưa người bệnh vào hàng đợi trong chưa đầy một phút | P1 |
+| C3 | Điều dưỡng | đánh dấu ưu tiên (khẩn, trẻ nhỏ, người cao tuổi) | người cần ưu tiên được khám trước | P1 |
+| C4 | Y sĩ | xem hàng đợi, mức ưu tiên và thời gian chờ rồi bấm một nút để gọi người tiếp theo | khỏi phải xem giấy | P1 |
+| C5 | Y sĩ | thấy ngay tên, tuổi, trạng thái dị ứng và các cảnh báo hiện có khi mở hồ sơ | tránh bỏ sót thông tin ảnh hưởng đến an toàn người bệnh | P1 |
+| C6 | Y sĩ | ghi lượt khám (lý do, sinh hiệu, chẩn đoán từ danh mục, xử trí) và để app tự lưu nháp | giữ được dữ liệu khi phải dừng giữa chừng | P1 |
 | C7 | Y sĩ | kê thuốc từ danh mục và được cảnh báo khi thuốc trùng dị ứng đã ghi nhận | tránh kê sai | P1 |
-| C8 | Y sĩ | xem tiền sử khám, thuốc đang dùng, tiêm chủng của người bệnh | quyết định đúng | P1 |
-| C9 | Điều dưỡng | thấy mũi tiêm quá hạn hoặc sắp đến hạn, ghi mũi tiêm (vắc xin, mũi thứ mấy, lô) | tiêm đủ và đúng lịch | P1 |
-| C10 | Y sĩ | tạo phiếu chuyển tuyến (bệnh viện, mức khẩn, lý do, xử trí đã làm), theo dõi trạng thái | người bệnh đến viện được tiếp nhận nhanh | P1 |
-| C11 | Y sĩ | biết bệnh viện đã xem phiếu khi nào | yên tâm phiếu đã tới | P2 |
-| C12 | Y sĩ | xem tóm tắt hồ sơ do AI tạo, có nhãn nguồn, khi đơn vị bật tính năng | đọc nhanh người bệnh có nhiều lượt khám | P2 |
-| C13 | Quản lý | thấy việc tồn đọng: ca chưa hoàn tất, mũi tiêm quá hạn, phiếu chưa được phản hồi | xử lý trước khi thành sự cố | P1 |
-| C14 | Quản lý | báo cáo theo ngày, nhóm bệnh, phường, tiêm chủng, xuất CSV | nộp báo cáo | P2 |
-| C15 | Quản lý | xem nhật ký mọi lần Junctura gọi dữ liệu của trạm (bên gọi, mục đích, cấp cứu, kết quả) | biết dữ liệu đi đâu | P1 |
+| C8 | Y sĩ | xem các lần khám trước, thuốc đang dùng và lịch sử tiêm chủng của người bệnh | đưa ra quyết định phù hợp | P1 |
+| C9 | Điều dưỡng | xem mũi tiêm quá hạn hoặc sắp đến hạn và ghi mũi tiêm (vắc xin, số thứ tự mũi, lô) | tiêm đủ và đúng lịch | P1 |
+| C10 | Y sĩ | tạo phiếu chuyển tuyến (bệnh viện, mức khẩn, lý do, xử trí đã làm) và theo dõi trạng thái phiếu | bệnh viện tiếp nhận nhanh khi người bệnh đến | P1 |
+| C11 | Y sĩ | biết bệnh viện xem phiếu vào lúc nào | chắc rằng bệnh viện đã nhận phiếu | P2 |
+| C12 | Y sĩ | xem bản tóm tắt hồ sơ do AI tạo, có nhãn nguồn, khi đơn vị bật tính năng | nắm nhanh hồ sơ của người đã khám nhiều lần | P2 |
+| C13 | Quản lý | thấy ca khám còn dở, mũi tiêm quá hạn và phiếu chuyển tuyến chưa có phản hồi | xử lý trước khi phát sinh sự cố | P1 |
+| C14 | Quản lý | lập báo cáo theo ngày, nhóm bệnh, phường và tiêm chủng rồi xuất CSV | nộp báo cáo | P2 |
+| C15 | Quản lý | xem nhật ký từng lần Junctura gọi dữ liệu của trạm (bên gọi, mục đích, cấp cứu, kết quả) | biết dữ liệu đi đâu | P1 |
 | C16 | Quản lý | quản lý nhân viên, vai trò và các trạm | cấp quyền đúng người | P2 |
 | C17 | Mọi vai trò | đổi trạm đang làm việc mà không đăng nhập lại | một người làm ở nhiều trạm | P1 |
-| C18 | Mọi vai trò | đổi cỡ chữ và chế độ sáng tối | dùng thoải mái cả ngày | P1 |
+| C18 | Mọi vai trò | chỉnh cỡ chữ và chuyển giữa chế độ sáng và tối | dùng app thoải mái cả ngày | P1 |
 
 ## 5. Nguyên tắc bố cục rút ra
 
-1. **Mở app là thấy việc cần làm.** Trang chủ là "Hôm nay": hàng đợi, tồn đọng, việc đến hạn. Số liệu tổng hợp để ở Báo cáo.
-2. **Người bệnh là ngữ cảnh.** Khi đã mở một người bệnh, mọi thứ trong vùng làm việc thuộc về người đó. Thanh định danh luôn cố định ở trên cùng, kèm trạng thái dị ứng.
-3. **Hàng đợi luôn trong tầm tay.** Đang khám vẫn thấy ai tiếp theo và có nút "Hoàn tất và gọi người kế tiếp".
-4. **Tìm kiếm toàn cục.** Một ô tìm ở thanh trên, phím `/`, tìm theo họ tên, điện thoại, mã hồ sơ, mã BHYT; kết quả đi thẳng vào hồ sơ.
-5. **Nhập liệu tại chỗ, không mất dữ liệu.** Biểu mẫu chia mục ngắn, lưu nháp tự động, chuyển tab không mất nội dung; có bước xác nhận khi hoàn tất ca.
-6. **An toàn nằm trong luồng.** Cảnh báo dị ứng hiện ngay trong lúc chọn thuốc, không để ở trang riêng.
-7. **Nói rõ nguồn dữ liệu.** Dữ liệu nhận từ nơi khác luôn có nhãn nguồn, độ mới và trạng thái đồng ý.
-8. **Bảng chỉ cho danh sách thật** (bệnh nhân, nhật ký, báo cáo). Hàng đợi là danh sách thẻ hành động, lịch sử là dòng thời gian, phần còn lại là biểu mẫu và khối thông tin ngắn.
-9. **Một việc chính mỗi màn hình**, các việc phụ ở cột bên.
+1. Khi mở app, người dùng vào trang "Hôm nay" và thấy hàng đợi, việc còn tồn và việc đến hạn. Số liệu tổng hợp nằm ở Báo cáo.
+2. Khi mở hồ sơ, toàn bộ vùng làm việc dành cho người bệnh đó. Thanh định danh luôn cố định ở trên cùng và hiển thị trạng thái dị ứng.
+3. Trong lúc khám, y sĩ vẫn thấy ai đang chờ tiếp theo và có thể bấm "Hoàn tất và gọi người kế tiếp".
+4. Ô tìm kiếm nằm trên thanh trên cùng. Bấm `/` để tìm theo họ tên, số điện thoại, mã hồ sơ hoặc mã BHYT. Chọn kết quả để mở thẳng hồ sơ.
+5. Người dùng nhập ngay tại chỗ trong biểu mẫu chia thành các mục ngắn. App tự lưu nháp để giữ nội dung khi đổi tab và yêu cầu xác nhận khi hoàn tất ca.
+6. Cảnh báo dị ứng hiện ngay lúc y sĩ chọn thuốc.
+7. Với dữ liệu nhận từ nơi khác, app luôn hiện nhãn nguồn, độ mới của dữ liệu và trạng thái đồng ý.
+8. Chỉ dùng bảng cho danh sách bệnh nhân, nhật ký và báo cáo. Hàng đợi dùng thẻ có nút thao tác, lịch sử dùng dòng thời gian. Các phần còn lại dùng biểu mẫu và khối thông tin ngắn.
+9. Mỗi màn hình dành cho một việc chính. Các việc phụ nằm ở cột bên.
 
 ## 6. Kiến trúc thông tin của Clinic
 
@@ -113,32 +113,32 @@ Cột chính                                   Cột phải
   Hoàn tất hôm nay (12)  (thu gọn)             Hoạt động gần đây (dòng thời gian)
 ```
 
-Số liệu không đứng thành bốn ô lớn: chỉ một dải ngắn, vì người dùng cần hành động, không cần ngắm số.
+Bốn ô số liệu lớn sẽ chiếm chỗ của các thao tác chính. Gom số liệu vào một dải ngắn.
 
 ### Hồ sơ người bệnh
 
-- **Tóm tắt:** dị ứng, bệnh nền, thuốc đang dùng, lượt khám gần nhất, mũi tiêm đến hạn; ô tóm tắt AI nếu bật.
-- **Khám:** biểu mẫu chia mục (lý do khám, sinh hiệu, chẩn đoán, xử trí); tự lưu nháp; nút "Hoàn tất ca".
-- **Thuốc:** danh sách thuốc đang dùng và kê mới; cảnh báo dị ứng ngay hàng thuốc.
-- **Tiêm chủng:** lịch theo tuổi, mũi quá hạn, ghi mũi tiêm.
-- **Chuyển tuyến:** các phiếu của người này và tạo phiếu mới.
-- **Lịch sử:** dòng thời gian mọi lượt khám, tiêm, chuyển tuyến, kèm nguồn.
+- **Tóm tắt** hiển thị dị ứng, bệnh nền, thuốc đang dùng, lượt khám gần nhất và mũi tiêm đến hạn. Nếu bật tính năng AI, tab này có thêm ô tóm tắt.
+- **Khám** có biểu mẫu chia theo mục (lý do khám, sinh hiệu, chẩn đoán, xử trí). App tự lưu nháp. Khi khám xong, y sĩ bấm "Hoàn tất ca".
+- **Thuốc** liệt kê thuốc đang dùng và cho phép kê thuốc mới. Cảnh báo dị ứng hiện ngay trên dòng thuốc liên quan.
+- **Tiêm chủng** hiển thị lịch tiêm theo tuổi, đánh dấu mũi quá hạn và cho phép ghi mũi đã tiêm.
+- **Chuyển tuyến** liệt kê các phiếu của người bệnh và cho phép tạo phiếu mới.
+- **Lịch sử** hiển thị mọi lượt khám, tiêm và chuyển tuyến theo dòng thời gian, kèm nguồn của từng mục.
 
 ## 7. Dùng lại cho các app khác
 
-Mọi app dùng cùng khung (thanh bên, thanh trên, tìm nhanh, menu người dùng, tiêu đề trang, vùng làm việc có cột bên). Khác nhau ở nội dung:
+Các app dùng chung thanh bên, thanh trên, ô tìm nhanh, menu người dùng và tiêu đề trang. Vùng làm việc có cột bên. Nội dung tùy theo công việc của từng app.
 
 | App | Trang mở đầu | Khác biệt về bố cục |
 | --- | --- | --- |
-| Hospital | Hàng đợi tiếp nhận theo mức khẩn | Bước tiếp nhận (nhập mã phiếu) và nhánh cấp cứu là luồng riêng, có dải "Truy cập cấp cứu" |
-| MyHealth | Tổng quan: ai đang xem dữ liệu của tôi | Điện thoại là chính: thanh điều hướng dưới, chữ lớn, mỗi màn hình một việc |
-| Pharmacy | Xác minh đơn | Một ô nhập mã nằm giữa màn hình, kết quả "hợp lệ hay không" nhìn một lần, rồi mới phát thuốc |
-| Insurance | Hàng yêu cầu xác minh | Kết quả chỉ có/không và lý do; không hiện dữ liệu y tế chi tiết |
+| Hospital | Hàng đợi tiếp nhận theo mức khẩn | Bước tiếp nhận (nhập mã phiếu) và nhánh cấp cứu có luồng riêng, với dải "Truy cập cấp cứu" |
+| MyHealth | Tổng quan về những ai đang xem dữ liệu của tôi | App chủ yếu dùng trên điện thoại, với thanh điều hướng ở dưới, chữ lớn và mỗi màn hình dành cho một việc |
+| Pharmacy | Xác minh đơn | Người phát thuốc nhập mã vào ô giữa màn hình và thấy ngay kết quả "hợp lệ hay không" trước khi phát thuốc. |
+| Insurance | Hàng yêu cầu xác minh | App chỉ hiện kết quả có hoặc không, kèm lý do. Dữ liệu y tế chi tiết được ẩn. |
 
 ## 8. Cách kiểm tra bố cục
 
-- **Đếm bước:** đăng ký một người vào hàng đợi không quá 3 thao tác; gọi người tiếp theo 1 thao tác; mở hồ sơ từ ô tìm không quá 2.
-- **Bàn phím:** `/` tìm kiếm, mũi tên trong kết quả, Enter mở; mọi nút có thể tới bằng Tab, có vòng focus.
-- **Ngắt quãng:** chuyển tab hoặc sang người khác rồi quay lại thì nội dung đang nhập còn nguyên.
-- **Màn hình:** máy tính 1280 px, máy tính bảng 768 px, điện thoại 390 px; chữ cỡ lớn (19 px) không vỡ bố cục.
-- **Trạng thái:** mỗi màn hình có đủ trạng thái trống, đang tải, lỗi, không đủ quyền.
+- Đếm thao tác. Đăng ký một người vào hàng đợi tối đa 3 thao tác, gọi người tiếp theo mất 1 thao tác và mở hồ sơ từ ô tìm mất tối đa 2 thao tác.
+- Thử dùng bàn phím. Bấm `/` để tìm, dùng phím mũi tên để di chuyển trong kết quả và bấm Enter để mở. Dùng Tab để đến từng nút và kiểm tra vòng focus.
+- Đổi tab hoặc mở hồ sơ người khác rồi quay lại. Kiểm tra phần đang nhập vẫn còn nguyên.
+- Kiểm tra bố cục ở 1280 px trên máy tính, 768 px trên máy tính bảng và 390 px trên điện thoại. Bố cục vẫn phải giữ được khi bật cỡ chữ lớn (19 px).
+- Kiểm tra mỗi màn hình có đủ trạng thái trống, đang tải, lỗi và không đủ quyền.

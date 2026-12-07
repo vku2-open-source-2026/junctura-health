@@ -8,7 +8,7 @@
 // in @junctura/health-ui. This entry point is what @junctura/health-ui becomes once
 // the RC ships: it re-exports the RC wholesale and adds only the Health-specific
 // surface, and scripts/check-ui-compat.mjs builds and smoke-tests it against the RC
-// tarball. It is not wired into the ordinary ui/ or portal/ builds while the RC is
+// tarball. It is not wired into the ordinary ui/ build while the RC is
 // unpublished.
 export * from "@junctura/ui";
 export {

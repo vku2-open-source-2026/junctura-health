@@ -3,13 +3,13 @@
 
 # Dựng một ứng dụng Tầng 3 mới
 
-Hướng dẫn cho người làm một ứng dụng Junctura Health mới (Hospital, Pharmacy, MyHealth, Insurance hoặc ứng dụng khác). Làm theo thứ tự;  mỗi bước nói rõ **dùng lại gì** và **tự viết gì**.
+Nếu bạn đang làm một ứng dụng Junctura Health mới (Hospital, Pharmacy, MyHealth, Insurance hoặc ứng dụng khác), hãy làm theo thứ tự bên dưới. Mỗi bước cho biết phần nào dùng lại được và phần nào bạn cần tự viết.
 
-Ứng dụng ở **Tầng 3**: giữ nghiệp vụ và màn hình y tế của mình; dữ liệu nghiệp vụ lưu ở **Tầng 1** (`junctura-dxos`) qua `/v2/data` bằng `@junctura/server-client`, không SQLite, không ghi tệp dữ liệu, không volume dữ liệu. Mọi trao đổi giữa các app đi qua **Tầng 1** — không app nào gọi app khác, và không có một trạm trung gian chung nào đứng giữa các app.
+Ứng dụng Tầng 3 tự xử lý nghiệp vụ và xây dựng màn hình y tế của mình. App dùng `@junctura/server-client` để lưu dữ liệu nghiệp vụ ở Tầng 1 (`junctura-dxos`) qua `/v2/data`. Không lưu dữ liệu bằng SQLite, tệp hay volume. Các app chỉ trao đổi qua Tầng 1. Chúng không gọi thẳng nhau và không có trạm trung gian chung giữa các app.
 
 ## 1. Nguyên tắc: dùng lại Tầng 1, không viết lại
 
-[Junctura DX-OS](https://github.com/vku2-open-source-2026/junctura-dxos) (Tầng 1) đã có sẵn những phần dưới đây. Ứng dụng gọi qua SDK hoặc API, không tự viết lại.
+Các chức năng do Tầng 1 đảm nhiệm trong bảng dưới đây có sẵn trong [Junctura DX-OS](https://github.com/vku2-open-source-2026/junctura-dxos). App dùng các chức năng này qua SDK hoặc API.
 
 | Việc | Ai làm | Cách dùng |
 | --- | --- | --- |
@@ -24,16 +24,14 @@ Hướng dẫn cho người làm một ứng dụng Junctura Health mới (Hospi
 | Nghiệp vụ của app, giao diện, phân quyền theo vai trò trong app | **App tự làm** | |
 | Nhật ký thao tác nội bộ của app (ai xem, ai sửa trong app) | Tầng 1 | `/v1/audit-events` (chuỗi băm); không lưu tệp cục bộ |
 
-Hai lưu ý:
-
-- **Không gọi thẳng app khác và không đọc database của app khác.** Mỗi app gọi thẳng Tầng 1 bằng định danh riêng của mình (`JUNCTURA_APP_ID`, client riêng): Tầng 1 kiểm consent, cấp vé dùng một lần và ghi audit cho mỗi lần gọi. Không có một trạm trung gian chung nào đứng giữa các app.
-- **Kho bản ghi của Tầng 1 (`/v2/data`) là nơi duy nhất lưu dữ liệu nghiệp vụ**: khai báo lược đồ bằng `PUT /v2/data-schemas/<collection>`, đọc/ghi bằng `GET/POST/PUT/PATCH /v2/data/<collection>[/<id>]` qua `@junctura/server-client`; sửa bản ghi gửi `If-Match` theo ETag. Không dùng SQLite, không ghi tệp dữ liệu, không volume dữ liệu; mọi nhu cầu tìm, lọc, sắp xếp, đếm xử lý trên dữ liệu Tầng 1, không giữ bản sao cục bộ.
+- Đừng gọi thẳng app khác hoặc đọc database của app đó. Mỗi app gọi thẳng Tầng 1 bằng định danh riêng (`JUNCTURA_APP_ID`, client riêng). Với mỗi lần gọi, Tầng 1 kiểm tra đồng thuận, cấp vé dùng một lần và ghi audit.
+- Chỉ lưu dữ liệu nghiệp vụ trong kho bản ghi của Tầng 1 (`/v2/data`). Khai báo schema bằng `PUT /v2/data-schemas/<collection>`. Đọc và ghi bằng `GET/POST/PUT/PATCH /v2/data/<collection>[/<id>]` qua `@junctura/server-client`. Khi sửa bản ghi, gửi `If-Match` theo ETag. Tìm, lọc, sắp xếp và đếm trực tiếp trên dữ liệu Tầng 1. Không giữ bản sao cục bộ.
 
 ## 2. Chuẩn bị môi trường
 
-- Node.js 24 (xem `.node-version`), Docker và Docker Compose.
-- Clone `junctura-dxos` và `junctura-health` **cùng một thư mục cha** với repo app của bạn.
-- Chạy Tầng 1 và đăng ký các app demo (xem [`demo/README.md`](../demo/README.md)):
+- Cài Node.js 24 (xem `.node-version`), Docker và Docker Compose.
+- Clone `junctura-dxos` và `junctura-health` vào cùng thư mục cha với repo app của bạn.
+- Chạy Tầng 1 và đăng ký các app demo bằng các lệnh sau (xem [`demo/README.md`](../demo/README.md)).
 
   ```sh
   # trong junctura-dxos
@@ -43,7 +41,7 @@ Hai lưu ý:
   npm run demo:setup
   ```
 
-- `demo:setup` ghi thông tin kết nối riêng của từng app vào `junctura-health/.junctura/demo/junctura-<tên>.env` (không commit). Các biến chính:
+- `demo:setup` ghi thông tin kết nối riêng của từng app vào `junctura-health/.junctura/demo/junctura-<tên>.env`. Đừng commit tệp này. Bảng dưới đây liệt kê các biến chính.
 
   | Biến | Ý nghĩa |
   | --- | --- |
@@ -56,7 +54,7 @@ Hai lưu ý:
 
 ## 3. Tạo khung ứng dụng
 
-Chưa có bộ khởi tạo tự động. Cách nhanh nhất là **sao chép khung của [`junctura-clinic`](https://github.com/vku2-open-source-2026/junctura-clinic)** rồi đổi tên:
+Repo chưa có bộ khởi tạo tự động. Cách nhanh nhất là sao chép khung dưới đây từ [`junctura-clinic`](https://github.com/vku2-open-source-2026/junctura-clinic) rồi đổi tên.
 
 ```
 junctura-<tên>/
@@ -69,7 +67,7 @@ junctura-<tên>/
   README.md, CHANGELOG.md, CONTRIBUTING.md, .env.example, .node-version
 ```
 
-Sau khi sao chép: đổi tên gói trong `package.json`, `README.md`, cổng, ID client web; **xóa mã nghiệp vụ của Clinic**, chỉ giữ phần khung (cấu hình, đăng nhập, kiểm tra token, router, `scripts/`, CI).
+Sau khi sao chép, đổi tên gói trong `package.json` và `README.md`. Đổi cả cổng và ID client web. Xóa mã nghiệp vụ của Clinic, chỉ giữ phần khung gồm cấu hình, đăng nhập, kiểm tra token, router, `scripts/` và CI.
 
 ## 4. Cài gói và đăng nhập
 
@@ -78,23 +76,23 @@ npm install @junctura/server-client @junctura/health-contracts   # máy chủ
 npm --prefix web install @junctura/health-ui                     # giao diện
 ```
 
-- **Đăng nhập (giao diện):** luồng PKCE với `JUNCTURA_WEB_CLIENT_ID`. Mật khẩu chỉ nhập trên trang của Junctura, ứng dụng không bao giờ thấy.
-- **Kiểm tra token (máy chủ):** mỗi API kiểm tra chữ ký RS256, nhà cấp, `azp` và hạn của token, rồi lấy vai trò từ danh sách tài khoản của app. Dùng lại `server/jwt.mjs` của Clinic.
-- **Vai trò:** lấy từ tài khoản Junctura. Vai trò theo app: Clinic `clinic-staff`, Hospital `physician`, Pharmacy `pharmacist`, Insurance `claims-assessor`, MyHealth `patient`. Tài khoản không thuộc app thì trả 403. Thao tác ghi phải kiểm tra quyền ở **máy chủ**, không chỉ ẩn nút trên giao diện.
+- Giao diện dùng luồng PKCE với `JUNCTURA_WEB_CLIENT_ID`. Người dùng chỉ nhập mật khẩu trên trang Junctura. App không nhận mật khẩu.
+- Với mỗi lần gọi API, máy chủ kiểm tra chữ ký RS256, bên cấp token, `azp` và hạn của token. Sau đó, máy chủ lấy vai trò từ danh sách tài khoản của app. Dùng lại `server/jwt.mjs` của Clinic.
+- Lấy vai trò từ tài khoản Junctura. Vai trò tương ứng với từng app là `clinic-staff` cho Clinic, `physician` cho Hospital, `pharmacist` cho Pharmacy, `claims-assessor` cho Insurance và `patient` cho MyHealth. Nếu tài khoản không thuộc app, máy chủ trả 403. Mọi thao tác ghi đều cần kiểm tra quyền ở máy chủ, kể cả khi giao diện đã ẩn nút.
 
 ## 5. Cung cấp năng lực (nếu app là bên cung cấp)
 
-Bảng bên cung cấp và bên gọi nằm ở [README gốc](../README.md#hợp-đồng-năng-lực). Các bước của bên cung cấp:
+Bảng trong [README gốc](../README.md#hợp-đồng-năng-lực) cho biết app nào cung cấp và app nào gọi từng năng lực. Nếu app của bạn là bên cung cấp, làm theo các bước sau.
 
-1. Dùng định nghĩa trong hợp đồng, không tự đặt schema:
+1. Dùng schema đã định nghĩa trong hợp đồng.
 
    ```js
    import { buildManifest, checkContext, validateValue, getContract } from "@junctura/health-contracts";
    const manifest = buildManifest("allergy-list", process.env.JUNCTURA_APP_ID); // đã được demo:setup công bố
    ```
 
-2. Mở một điểm cuối **HTTPS** ở `PROVIDER_HOST:PROVIDER_PORT` (tạo chứng chỉ bằng `npm run provider:pki -- <tên>` trong `junctura-dxos`). Junctura gửi `POST` với `{ invocationId, capability, input }` và tiêu đề `Authorization` mang vé.
-3. **Đổi vé trước khi làm bất cứ việc gì**, rồi kiểm tra context theo hợp đồng:
+2. Mở endpoint HTTPS ở `PROVIDER_HOST:PROVIDER_PORT`. Tạo chứng chỉ bằng `npm run provider:pki -- <tên>` trong `junctura-dxos`. Junctura gửi `POST` với `{ invocationId, capability, input }` và đặt vé trong header `Authorization`.
+3. App phải đổi vé trước mọi thao tác khác. Sau đó, kiểm tra context theo hợp đồng.
 
    ```js
    import { createJuncturaClient } from "@junctura/server-client";
@@ -110,8 +108,8 @@ Bảng bên cung cấp và bên gọi nằm ở [README gốc](../README.md#hợ
    if (!decision.allowed) return reply(403, { error: decision.reason });
    ```
 
-4. Lấy người bệnh từ `redeemed.context.dataSubject` (không lấy từ `input`), tạo dữ liệu **tối thiểu**, kiểm tra bằng `validateValue(getContract(slug).outputSchema, output)` rồi trả `200` với đúng `{ "output": ... }`.
-5. Vé chỉ dùng một lần. Vé không hợp lệ hoặc đã dùng thì `active:false`: trả 403, không trả dữ liệu.
+4. Xác định người bệnh bằng `redeemed.context.dataSubject`. Đừng lấy thông tin này từ `input`. Chỉ tạo dữ liệu cần thiết. Kiểm tra bằng `validateValue(getContract(slug).outputSchema, output)` rồi trả `200` với đúng dạng `{ "output": ... }`.
+5. Mỗi vé chỉ dùng được một lần. Nếu vé không hợp lệ hoặc đã dùng, kết quả đổi vé có `active:false`. App trả 403 và không gửi dữ liệu.
 
 ## 6. Gọi năng lực của app khác (nếu app là bên gọi)
 
@@ -125,40 +123,40 @@ const execution = await junctura.execute(
 const result = await junctura.waitForExecution(execution.executionId);
 ```
 
-- `purpose` phải nằm trong danh sách `purposes` của hợp đồng; app phải nằm trong `consumers`.
-- Chưa có đồng thuận của người bệnh thì Junctura chặn. Giao diện phải hiện rõ "không xem được vì chưa có đồng thuận", không hiện như dữ liệu rỗng.
-- Cấp cứu: thêm `emergency: true` và `justification`; chỉ với năng lực có `emergencyAccess: true`, và bị rà soát sau.
-- Hiển thị dữ liệu nhận qua Junctura kèm nguồn và thời điểm (`SourceBadge`, `StaleNotice`).
+- `purpose` phải nằm trong danh sách `purposes` của hợp đồng. App phải có tên trong `consumers`.
+- Junctura chặn yêu cầu nếu người bệnh chưa đồng thuận. Giao diện phải hiện rõ "không xem được vì chưa có đồng thuận" thay cho trạng thái dữ liệu rỗng.
+- Khi cấp cứu, chỉ thêm `emergency: true` và `justification` nếu năng lực có `emergencyAccess: true`. Các lần gọi cấp cứu sẽ được rà soát sau.
+- Khi hiển thị dữ liệu nhận qua Junctura, dùng `SourceBadge` và `StaleNotice` để hiện nguồn và thời điểm.
 
 ## 7. Giao diện
 
-- Dùng `@junctura/health-ui` cho khung ứng dụng, thanh người bệnh, cảnh báo dị ứng, bảng, form, hộp thoại. Đọc [`docs/DESIGN.md`](DESIGN.md) (quy tắc an toàn hiển thị) và [`docs/UX.md`](UX.md); tính năng từng app ở [`docs/APPS.md`](APPS.md).
-- Xem thử mọi thành phần: `npm run ui:preview` trong repo này. Màn hình thật tham khảo ở `junctura-clinic/web/src`.
-- Dữ liệu y tế: danh sách dị ứng rỗng hiển thị "chưa ghi nhận dị ứng", **không bao giờ** là "không dị ứng".
+- Dùng `@junctura/health-ui` cho khung ứng dụng, thanh người bệnh, cảnh báo dị ứng, bảng, form và hộp thoại. Xem quy tắc an toàn hiển thị trong [`docs/DESIGN.md`](DESIGN.md) và đọc thêm [`docs/UX.md`](UX.md). Tính năng của từng app có trong [`docs/APPS.md`](APPS.md).
+- Chạy `npm run ui:preview` trong repo này để xem thử tất cả thành phần. Tham khảo các màn hình đang dùng trong `junctura-clinic/web/src`.
+- Nếu danh sách dị ứng rỗng, giao diện hiển thị "chưa ghi nhận dị ứng". Đừng hiển thị "không dị ứng".
 
 ## 8. Kiểm thử và tài liệu
 
-- Kiểm thử máy chủ (`node --test`): phân quyền, kiểm tra đầu vào, đúng định dạng hợp đồng, vé không hợp lệ.
-- Kiểm thử giao diện (Vitest): màn hình chính, form, trạng thái lỗi và trạng thái trống.
-- `README.md` của app: mục "Yêu cầu", "Build từ mã nguồn", "Chạy", năng lực cung cấp và gọi, vai trò, biến môi trường.
-- `CHANGELOG.md`: ghi mọi thay đổi đáng chú ý vào mục `Unreleased`.
+- Dùng `node --test` để kiểm thử phân quyền, kiểm tra đầu vào, định dạng theo hợp đồng và cách máy chủ xử lý vé không hợp lệ.
+- Dùng Vitest để kiểm thử màn hình chính, form, trạng thái lỗi và trạng thái trống.
+- Trong `README.md` của app, viết các mục "Yêu cầu", "Build từ mã nguồn" và "Chạy". Ghi rõ app cung cấp và gọi những năng lực nào, các vai trò và biến môi trường.
+- Trong `CHANGELOG.md`, ghi mọi thay đổi đáng chú ý vào mục `Unreleased`.
 
 ## 9. Quy trình làm việc
 
-1. Mỗi việc là **một Issue** (mẫu "Công việc / Task").
-2. Tạo nhánh từ `main` theo Issue: `feat/<việc>`, `fix/<việc>`, `docs/<việc>`.
+1. Mở một Issue cho mỗi việc theo mẫu "Công việc / Task".
+2. Tạo nhánh từ `main` theo Issue. Đặt tên nhánh theo dạng `feat/<việc>`, `fix/<việc>` hoặc `docs/<việc>`.
 3. Commit theo Conventional Commits. Không push thẳng lên `main`.
-4. Mở PR: title tiếng Anh theo Conventional Commits, mô tả tiếng Việt theo mẫu, có `Closes #<số Issue>`. Cần CI xanh và một người khác duyệt.
-5. **Muốn đổi hợp đồng năng lực**: mở PR ở repo `junctura-health` (thư mục `contracts/`), không sửa ở repo app. Đổi không tương thích thì tăng major.
+4. Khi mở PR, viết tiêu đề tiếng Anh theo Conventional Commits và mô tả tiếng Việt theo mẫu. Thêm `Closes #<số Issue>` vào mô tả. PR cần CI xanh và một người khác duyệt.
+5. Nếu cần đổi hợp đồng năng lực, mở PR ở repo `junctura-health` và sửa trong thư mục `contracts/`. Không sửa hợp đồng ở repo app. Nếu thay đổi không tương thích, tăng phiên bản major.
 
 ## 10. Danh sách kiểm trước khi mở PR
 
-- [ ] `npm run check`, `npm run check:reuse`, `npm test` xanh; giao diện: `npm run web:test`, `npm run build`
-- [ ] Mọi file nguồn có header SPDX ở đầu file (mẫu trong `CONTRIBUTING.md`); file không ghi chú thích được thì khai trong `REUSE.toml`
-- [ ] Không chép thư viện vào repo; `node_modules/` không có trong commit
-- [ ] Không có bí mật (`.env`, khóa, token) trong commit; `.env.example` mô tả biến
+- [ ] Chạy thành công `npm run check`, `npm run check:reuse` và `npm test`. Với giao diện, chạy thành công `npm run web:test` và `npm run build`
+- [ ] Mọi file nguồn có header SPDX ở đầu file (theo mẫu trong `CONTRIBUTING.md`). Khai báo trong `REUSE.toml` các file không hỗ trợ chú thích
+- [ ] Không chép thư viện vào repo và không commit `node_modules/`
+- [ ] Không commit bí mật (`.env`, khóa, token). Mô tả các biến trong `.env.example`
 - [ ] Chỉ dùng dữ liệu giả lập
-- [ ] Thao tác ghi kiểm tra quyền ở máy chủ
+- [ ] Máy chủ kiểm tra quyền với mọi thao tác ghi
 - [ ] Không gọi thẳng app khác, không đọc database của app khác, không lưu dữ liệu nghiệp vụ cục bộ (không SQLite, không ghi tệp dữ liệu, không volume dữ liệu)
-- [ ] Giao diện dùng thành phần dùng chung, đúng quy tắc an toàn hiển thị
-- [ ] README và CHANGELOG đã cập nhật
+- [ ] Giao diện dùng thành phần dùng chung và tuân theo quy tắc an toàn hiển thị
+- [ ] Đã cập nhật README và CHANGELOG

@@ -3,18 +3,18 @@
 
 # Môi trường demo
 
-`npm run demo:setup` chuẩn bị một hệ thống Junctura DX-OS đang chạy cho kịch bản Junctura Health. Mọi thao tác đi qua Gateway thật, giữ nguyên tắc tách vai của Junctura: người đề xuất và người duyệt là hai tài khoản khác nhau.
+`npm run demo:setup` cấu hình hệ thống Junctura DX-OS đang chạy để thử kịch bản Junctura Health. Lệnh thực hiện mọi thao tác qua Gateway thật. Theo nguyên tắc tách vai của Junctura, người đề xuất và người duyệt dùng hai tài khoản khác nhau.
 
 ## Chuẩn bị
 
-1. Clone `junctura-dxos` **cạnh** repo này (hoặc đặt `JUNCTURA_DXOS_DIR` trong `.env`), rồi trong thư mục đó:
+1. Clone `junctura-dxos` vào thư mục cùng cấp với repo này hoặc đặt `JUNCTURA_DXOS_DIR` trong `.env`. Chạy hai lệnh sau trong thư mục `junctura-dxos`:
 
    ```sh
    npm run setup
    npm run local:up
    ```
 
-2. Trong repo này:
+2. Chạy hai lệnh sau trong repo này:
 
    ```sh
    npm run demo:setup
@@ -23,7 +23,7 @@
 
 Cả hai lệnh mặc định dùng tenant `production`. Nếu dùng `--tenant`, truyền cùng giá trị cho cả hai lệnh.
 
-Cần Docker đang chạy vì lệnh dùng công cụ vận hành của Junctura DX-OS (`scripts/lib/demo-stack.mjs`) từ thư mục bên cạnh; không có mã nào được chép sang repo này.
+Bật Docker trước khi chạy các lệnh demo. Lệnh dùng trực tiếp công cụ vận hành của Junctura DX-OS (`scripts/lib/demo-stack.mjs`) từ thư mục bên cạnh, không chép mã sang repo này.
 
 ## Lệnh tạo ra gì
 
@@ -31,27 +31,27 @@ Cần Docker đang chạy vì lệnh dùng công cụ vận hành của Junctura
 | --- | --- |
 | Tài khoản | 55 tài khoản từ `seed/data/accounts.json` (5 nhân viên, 50 người bệnh), cùng một mật khẩu demo |
 | Ứng dụng | 5 ứng dụng (`health-clinic`, `health-hospital`, `health-myhealth`, `health-pharmacy`, `health-insurance`), mỗi ứng dụng có client backend và client web (PKCE) `health-<tên>-web` |
-| Cổng cũ (backend) | `junctura-health-portal` với client backend `health-portal-backend` (bản cũ đã ngừng, thay bằng Junctura Workspace; vẫn đăng ký để chạy thử portal lịch sử, lưu bảng tin, ghi chú, tệp qua `/v2/data` và `/v2/objects`); dùng lại client web `health-portal-web`, không tạo client web mới, không công bố năng lực, không grant |
+| Ứng dụng của Workspace | Tên `junctura-health-portal` là tên đăng ký cũ, hiện dùng cho Junctura Workspace (Tầng 2). Lệnh đăng ký ứng dụng này với client backend `health-portal-backend` và client web `health-portal-web`. Workspace dùng các client này để đăng nhập và gọi Tầng 1. Ứng dụng không công bố năng lực và không cấp grant. Giữ nguyên tên để các tệp `.env.suite.workspace` đã tạo vẫn dùng được. |
 | Năng lực | 6 năng lực từ `contracts/`, đã kiểm tra, duyệt và công bố |
 | Grant | 7 grant theo đúng bảng bên cung cấp / bên gọi của hợp đồng, hạn 90 ngày |
 | Quản trị | `quantri.soyte` được quyền duyệt và rà soát trong Console |
 
-Có thể chạy lại để bổ sung cấu hình còn thiếu hoặc cập nhật cấu hình Hospital đã lệch.
+Chạy lại lệnh để bổ sung cấu hình còn thiếu hoặc chỉnh lại cấu hình Hospital nếu đã lệch.
 
-Sau khi đăng ký ứng dụng, lệnh gắn Hospital (`health-hospital`) vào đơn vị triển khai `benh-vien-x` với chủ sở hữu `so-y-te-x`, giữ các đơn vị đã gắn và cấp vai trò `editor` cho nhân viên Hospital trong seed. Cài hai đơn vị từ `pack/units.json` và thêm các nhân viên này (hiện có `bacsi.benhvien`) vào thư mục `benh-vien-x` trước. Nếu thiếu đơn vị hoặc tư cách thành viên, lệnh cảnh báo và tiếp tục các bước setup khác. Sau khi được phân công, nhân viên cần đăng nhập lại để đổi token thay mặt người dùng.
+Trước khi chạy setup, cài hai đơn vị từ `pack/units.json` và thêm nhân viên Hospital trong seed (hiện có `bacsi.benhvien`) vào thư mục `benh-vien-x`. Sau khi đăng ký ứng dụng, lệnh gắn Hospital (`health-hospital`) vào đơn vị triển khai `benh-vien-x` do `so-y-te-x` sở hữu. Lệnh giữ các đơn vị đã gắn và cấp vai trò `editor` cho các nhân viên này. Nếu thiếu đơn vị hoặc nhân viên chưa là thành viên, lệnh cảnh báo rồi tiếp tục các bước setup khác. Sau khi được phân công, nhân viên cần đăng nhập lại để đổi token thay mặt người dùng.
 
-`demo:setup` cấu hình phạm vi tùy chọn `hospital-data-unit` trong Keycloak cho client backend Hospital, kể cả khi dùng `--isolated`. Tài khoản dịch vụ nhận thuộc tính `hospital_data_unit=benh-vien-x`. Khi Hospital yêu cầu phạm vi này, mapper đưa claim chuỗi `junctura_unit` vào token truy cập và phản hồi introspection. Thuộc tính `junctura_unit` của tài khoản dịch vụ để trống để token thông thường tiếp tục dùng phạm vi toàn ứng dụng.
+`demo:setup` cấu hình phạm vi tùy chọn `hospital-data-unit` trong Keycloak cho client backend Hospital, kể cả khi dùng `--isolated`. Tài khoản dịch vụ nhận thuộc tính `hospital_data_unit=benh-vien-x`. Khi Hospital yêu cầu phạm vi này, mapper thêm claim `junctura_unit` kiểu chuỗi vào token truy cập và phản hồi introspection. Lệnh để trống thuộc tính `junctura_unit` của tài khoản dịch vụ để token thông thường vẫn có phạm vi toàn ứng dụng.
 
 ## Nạp dữ liệu demo
 
-`npm run demo:seed` nạp dữ liệu y tế mẫu (từ `seed/data/`) vào hệ thống đang chạy, sau khi `npm run demo:setup` đã xong:
+Sau khi `npm run demo:setup` chạy xong, dùng `npm run demo:seed` để nạp dữ liệu y tế mẫu từ `seed/data/` vào hệ thống đang chạy.
 
 ```sh
 npm run demo:seed -- --tenant production   # tenant phải khớp JUNCTURA_TENANT trong file env
 npm run demo:seed -- --dry-run             # chỉ in kế hoạch số lượng, không gọi mạng, không cần file env
 ```
 
-Lệnh đọc credential riêng của từng ứng dụng trong `.junctura/demo/<app>.env`, tự lấy token bằng `client_credentials` và ghi mọi thứ qua API thật của Tầng 1 bằng đúng định danh của app sở hữu:
+Lệnh đọc credential của từng ứng dụng từ `.junctura/demo/<app>.env` rồi tự lấy token bằng `client_credentials`. Mỗi thao tác ghi đi qua API thật của Tầng 1 với định danh của ứng dụng sở hữu dữ liệu.
 
 | Ứng dụng | Bản ghi | Tệp | Quy trình |
 | --- | --- | --- | --- |
@@ -59,13 +59,17 @@ Lệnh đọc credential riêng của từng ứng dụng trong `.junctura/demo/
 | junctura-hospital | `don-thuoc`, `hospital_prescriptions_v1`, `hospital_costs_v1` | đơn thuốc, kết quả xét nghiệm | `junctura_xac_minh_don_thuoc` |
 | junctura-insurance | `yeu-cau-thanh-toan` | yêu cầu thanh toán | `junctura_xac_minh_chi_phi` |
 
-Lệnh đọc và ghi ba bộ bản ghi Hospital bằng token có phạm vi `hospital-data-unit`, sau khi kiểm tra `junctura_unit` khớp `JUNCTURA_UNIT` trong `junctura-hospital.env`. Provider Hospital dùng cùng phạm vi để đọc các bản ghi này. Tệp và quy trình Hospital dùng token toàn ứng dụng. Nếu thiếu cấu hình đơn vị hoặc token sai đơn vị, lệnh dừng trước khi ghi và hướng dẫn chạy lại `demo:setup` với đúng tenant. Với demo đã nạp từ trước, lần chạy lại tạo dữ liệu trong đơn vị. Các bản ghi cũ ở phạm vi toàn ứng dụng vẫn thuộc phạm vi cũ.
+Trước khi đọc hoặc ghi ba bộ bản ghi Hospital, lệnh kiểm tra claim `junctura_unit` trong token có khớp với `JUNCTURA_UNIT` trong `junctura-hospital.env` hay không. Lệnh dùng token có phạm vi `hospital-data-unit` cho ba bộ bản ghi đó. Provider Hospital dùng cùng phạm vi để đọc chúng. Với tệp và quy trình Hospital, lệnh dùng token toàn ứng dụng. Nếu thiếu cấu hình đơn vị hoặc token sai đơn vị, lệnh dừng trước khi ghi và hướng dẫn chạy lại `demo:setup` với đúng tenant. Nếu đã nạp demo trước đó, lần chạy lại tạo dữ liệu trong đơn vị. Các bản ghi cũ vẫn nằm ở phạm vi toàn ứng dụng.
 
-Các bản ghi dùng khóa ổn định `ma` hoặc `requestId` của Hospital. Mỗi tệp có UUID suy ra từ (tenant, app, mã tài liệu) và mỗi lần chạy quy trình có `Idempotency-Key` cố định để chạy lại không tạo trùng. Hospital dùng `hospital_costs_v1` để đối chiếu với yêu cầu Insurance theo mã hồ sơ, người bệnh và số tiền. Bộ demo có 8 yêu cầu khớp và 4 yêu cầu lệch số tiền. Không đụng app pharmacy (đã có dữ liệu riêng). Không có định nghĩa quy trình nào thì lệnh báo rõ và bỏ qua phần quy trình. Cuối lệnh chỉ in bảng tổng kết theo app.
+Các bản ghi dùng khóa ổn định `ma` hoặc `requestId` của Hospital. Để chạy lại mà không tạo dữ liệu trùng, lệnh tính UUID của mỗi tệp từ tenant, app và mã tài liệu, đồng thời dùng `Idempotency-Key` cố định cho mỗi lần chạy quy trình.
+
+Hospital dùng `hospital_costs_v1` để đối chiếu các yêu cầu của Insurance theo mã hồ sơ, người bệnh và số tiền. Bộ demo có 8 yêu cầu khớp và 4 yêu cầu lệch số tiền.
+
+App pharmacy đã có dữ liệu riêng nên lệnh bỏ qua app này. Nếu không có định nghĩa quy trình nào, lệnh báo rõ rồi bỏ qua phần quy trình. Khi hoàn tất, lệnh chỉ in bảng tổng kết theo app.
 
 ## File sinh ra (không commit)
 
-Tất cả nằm trong `.junctura/demo/`, đã được `.gitignore`:
+Các file nằm trong `.junctura/demo/`. Repo đã thêm thư mục này vào `.gitignore`.
 
 | File | Nội dung |
 | --- | --- |
@@ -74,7 +78,7 @@ Tất cả nằm trong `.junctura/demo/`, đã được `.gitignore`:
 | `subjects.json` | Ánh xạ `subject` trong dữ liệu mẫu sang `subject` thật do Keycloak cấp |
 | `app-ids/` | ID ứng dụng và ánh xạ định danh demo cho container Hospital và MyHealth, không chứa client secret |
 
-Lệnh yêu cầu Keycloak giữ đúng `subject` của dữ liệu mẫu. Nếu Keycloak cấp `subject` khác, lệnh sẽ báo, và ứng dụng nạp dữ liệu bằng `withSubjects(dataset, mapping)` từ `seed/generate.mjs`.
+Lệnh yêu cầu Keycloak giữ nguyên `subject` của dữ liệu mẫu. Nếu Keycloak cấp `subject` khác, lệnh sẽ báo. Khi đó, ứng dụng dùng `withSubjects(dataset, mapping)` từ `seed/generate.mjs` để nạp dữ liệu.
 
 Chạy `npm run directory:provision` trong Core trước khi nạp demo. Sau đó, `demo:setup` liên kết từng tài khoản người bệnh giả lập với một định danh đã xác minh riêng để MyHealth đọc nhật ký truy cập của đúng người.
 
@@ -96,14 +100,14 @@ Khi các web app chạy trên subdomain riêng (ví dụ `*.junctura.studio`), t
 npm run demo:setup -- --tenant production --domain junctura.studio
 ```
 
-- Mỗi web client `health-<app>-web` nhận thêm origin `https://<app>.<domain>` (`clinic`, `hospital`, `myhealth`, `pharmacy`, `insurance`). Client `health-portal-web` của Cổng Junctura Health cũ nhận origin `https://health.<domain>`; mỗi tài khoản nhân viên được một quyền `audit.read` trên client này để bản portal lịch sử liệt kê được hồ sơ liên thông.
-- Client đã có được **cập nhật tại chỗ** qua Keycloak Admin API: chỉ thêm redirect URI, web origin và post-logout URI còn thiếu, không xoá cái nào (origin `localhost` vẫn dùng được khi dev). Chạy lại lần nữa không đổi gì.
+- Lệnh thêm origin `https://<app>.<domain>` cho từng web client `health-<app>-web` (`clinic`, `hospital`, `myhealth`, `pharmacy`, `insurance`). Cổng Junctura Health cũ dùng origin `https://health.<domain>` trên client `health-portal-web`. Lệnh cấp cho mỗi tài khoản nhân viên quyền `audit.read` trên client này để bản portal cũ liệt kê được hồ sơ liên thông.
+- Với client đã có, lệnh cập nhật tại chỗ qua Keycloak Admin API. Lệnh chỉ bổ sung redirect URI, web origin và post-logout URI còn thiếu, giữ nguyên các mục đã có. Khi dev vẫn dùng được origin `localhost`. Chạy lại lệnh không làm thay đổi cấu hình.
 - `--domain` chỉ nhận tên host (`junctura.studio`), không nhận `https://` hay dấu `/`.
-- Đăng nhập trên subdomain cần Junctura công bố issuer bằng URL công khai (`PUBLIC_URL=https://<domain>` trong `.env` của Junctura DX-OS), nếu không trang đăng nhập Keycloak sẽ trỏ về `127.0.0.1`.
+- Để đăng nhập trên subdomain, đặt `PUBLIC_URL=https://<domain>` trong `.env` của Junctura DX-OS để Junctura công bố issuer bằng URL công khai. Nếu không đặt, trang đăng nhập Keycloak sẽ trỏ về `127.0.0.1`.
 
 ## Cho Junctura gọi được ứng dụng cung cấp
 
-Sau khi chạy xong, lệnh in ra các bước này (thực hiện trong thư mục `junctura-dxos`):
+Khi setup xong, lệnh in ra các bước dưới đây. Thực hiện các bước này trong thư mục `junctura-dxos`:
 
 ```sh
 npm run provider:pki -- clinic hospital
@@ -115,29 +119,29 @@ docker compose -f compose.yaml -f compose.providers.yaml up -d core
 
 ## Tenant thứ hai (không đụng tenant chính)
 
-Server production đang chạy tenant `production` (`npm run demo:setup -- --tenant production` + `npm run demo:seed`). Để nạp cùng kịch bản y tế vào tenant thứ hai cho khách xem Console, dùng `--isolated` (bắt buộc kèm `--tenant`):
+Server production đang chạy tenant `production` (đã chạy `npm run demo:setup -- --tenant production` và `npm run demo:seed`). Để nạp cùng kịch bản y tế vào tenant thứ hai cho khách xem Console, dùng `--isolated`. Tùy chọn này yêu cầu truyền thêm `--tenant`:
 
 ```sh
 npm run demo:setup -- --tenant demo --isolated --domain junctura.studio
 npm run demo:seed -- --tenant demo --isolated
 ```
 
-Với `--isolated`, mọi thứ của tenant thứ hai nằm trong không gian tên riêng nên tenant chính không bị đụng tới:
+Với `--isolated`, lệnh dùng không gian tên riêng cho tenant thứ hai để giữ nguyên tenant chính.
 
 | Thứ | Mặc định (tenant chính) | `--isolated --tenant demo` |
 | --- | --- | --- |
 | Thư mục thông tin | `.junctura/demo/` | `.junctura/demo/demo/` (mode 0700) |
 | Tài khoản người | `bacsi.benhvien` | `demo.bacsi.benhvien` (email tương ứng) |
-| Mã Keycloak user | giữ subject của dữ liệu mẫu | Keycloak tự cấp; `subjects.json` trong thư mục tenant ghi ánh xạ subject mẫu → subject thật để `withSubjects()` dùng khi nạp dữ liệu |
+| Mã Keycloak user | Giữ subject của dữ liệu mẫu | Keycloak tự cấp. File `subjects.json` trong thư mục tenant ghi ánh xạ từ subject mẫu sang subject thật để `withSubjects()` dùng khi nạp dữ liệu. |
 | Client backend | `health-clinic`, `health-portal-backend` | `health-clinic-demo`, `health-portal-backend-demo` |
 | Host cung cấp năng lực | `clinic.provider.internal` | `clinic-demo.provider.internal` |
 
-- Client web PKCE (`health-<tên>-web`, `health-portal-web`) **dùng chung giữa các tenant**: tenant lấy từ user đăng nhập nên client không cần nhân bản; chạy với `--domain` chỉ hợp nhất (thêm) origin, không xoá origin nào.
-- Host cung cấp năng lực mang tên tenant vì origin định danh một phiên bản ứng dụng đang chạy: cùng một host trong hai tenant sẽ không phân biệt được app nào đang gọi.
-- Principal quản trị/nhân viên được ghi đúng theo tenant đó.
-- Rào chắn: nếu thư mục đích đã có `<app>.env` của tenant khác, lệnh dừng ngay từ đầu (trước mọi thao tác ghi lên Keycloak/DB) và gợi ý `--isolated`; chỉ đọc khoá `JUNCTURA_TENANT` trong file.
+- Các tenant dùng chung client web PKCE (`health-<tên>-web`, `health-portal-web`). Hệ thống lấy tenant từ user đăng nhập nên không cần tạo thêm client. Khi chạy với `--domain`, lệnh chỉ thêm origin và giữ các origin đã có.
+- Host cung cấp năng lực mang tên tenant. Origin định danh một phiên bản ứng dụng đang chạy, nên nếu hai tenant dùng cùng host thì hệ thống không phân biệt được app nào đang gọi.
+- Lệnh ghi principal quản trị và nhân viên theo đúng tenant.
+- Để kiểm tra tenant của thư mục đích, lệnh chỉ đọc khóa `JUNCTURA_TENANT` trong file `<app>.env`. Nếu file thuộc tenant khác, lệnh dừng trước khi ghi vào Keycloak hoặc DB và gợi ý dùng `--isolated`.
 
 ## Lưu ý
 
-- Chỉ dùng cho môi trường local/demo. Tài khoản và mật khẩu demo không được dùng cho hệ thống thật.
-- Dữ liệu y tế chỉ nằm ở tầng này (`seed/` và `demo/`); `junctura-dxos` (Tầng 1) không còn lệnh seed y tế riêng, nên Console chỉ hiện bộ ứng dụng do `npm run demo:setup` đăng ký.
+- Chỉ chạy bộ demo ở môi trường local hoặc demo. Không dùng tài khoản và mật khẩu demo trên hệ thống thật.
+- Dữ liệu y tế chỉ nằm ở tầng này (`seed/` và `demo/`). `junctura-dxos` (Tầng 1) đã bỏ lệnh seed y tế riêng, nên Console chỉ hiện bộ ứng dụng do `npm run demo:setup` đăng ký.
