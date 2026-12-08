@@ -68,8 +68,6 @@ Mỗi ứng dụng dùng định danh riêng để gọi thẳng Tầng 1, khôn
 
 ## Giao diện
 
-Ảnh chụp từ bản demo dùng dữ liệu giả lập.
-
 <table>
   <tr>
     <td width="50%"><img src="docs/screenshots/preview-1.png" alt="Năm ứng dụng trên một nền tảng"><br><sub><b>Năm ứng dụng trên một nền tảng</b></sub></td>
