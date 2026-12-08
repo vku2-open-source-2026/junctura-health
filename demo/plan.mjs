@@ -279,6 +279,19 @@ export function parseArgs(argv) {
   return options;
 }
 
+/** Orders two `major.minor.patch` strings: negative when `a` is older than `b`. */
+export const compareVersions = (a, b) => {
+  const [x, y] = [a, b].map(value => value.split(".").map(Number));
+  return (x[0] - y[0]) || (x[1] - y[1]) || (x[2] - y[2]);
+};
+
+/**
+ * Grants still pending or active for a capability version that a newer published version replaced.
+ * `published` maps a contract slug to the version the demo just ensured.
+ */
+export const supersededGrants = (edges, published) => edges.filter(edge => ["active", "pending"].includes(edge.state) &&
+  Object.values(published).some(item => item.capabilityId === edge.capabilityId && compareVersions(edge.version, item.version) < 0));
+
 /** A grant is already in place when the trust graph shows it pending or active. */
 export const existingGrant = (edges, { providerAppId, consumerAppId, capabilityId, version }) => edges.find(edge =>
   edge.providerAppId === providerAppId && edge.consumerAppId === consumerAppId && edge.capabilityId === capabilityId &&

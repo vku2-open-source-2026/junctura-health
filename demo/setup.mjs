@@ -18,10 +18,10 @@ import { CONTRACTS, buildManifest } from "../contracts/index.mjs";
 import { loadData } from "../seed/generate.mjs";
 import { stableUuid } from "./seed-plan.mjs";
 import {
-  APPS, appByName, appStaff, appWebOrigins, DEFAULT_TENANT, existingGrant, HOSPITAL_DATA_SCOPE, HOSPITAL_DEPLOYMENT,
+  APPS, appByName, appStaff, appWebOrigins, compareVersions, DEFAULT_TENANT, existingGrant, HOSPITAL_DATA_SCOPE, HOSPITAL_DEPLOYMENT,
   HOSPITAL_UNIT_CLAIM, internalOrigins, mergeDeploymentUnits, mergeWebClient, namesFor, parseArgs, parseEnv, planGrants,
   portalAppOrigin, PORTAL, portalClient, portalOrigins, PORTAL_APP, providers, publicOrigin, renderAppEnv, ROOT,
-  scopedApp, staffPrincipals, userRepresentation, webClient,
+  scopedApp, staffPrincipals, supersededGrants, userRepresentation, webClient,
 } from "./plan.mjs";
 
 const OUT = namesFor().outDir;
@@ -252,6 +252,35 @@ export async function ensureCapability(stack, contract, providerAppId, owner, ap
     resourceId: `${manifest.capabilityId}@${contract.version}`, resourceDigest: value.digest, resourceRevision: value.revision,
     requesterSubject: owner.id, requesterAppId: providerAppId, decision: "approve", expiresAt: new Date(Date.now() + 120000).toISOString() }), [201], `Approve ${contract.slug}`);
   return (await must(await api(`${path}/publish`, owner.token, { approvalId: (await decision.json()).approvalId }, { "If-Match": etag }), [200], `Publish ${contract.slug}`)).json();
+}
+
+const RETIRE_REASON = "Đã có phiên bản mới thay thế; đưa bản cũ vào lưu trữ để tránh gọi nhầm";
+
+/**
+ * Retires what a newer contract version replaced: revokes the grants bound to an older version of the
+ * same capability, then deprecates that older version. Run after the new version and its grants exist,
+ * so a caller never has a gap. Nothing is deleted, past calls keep their history.
+ */
+export async function retireSuperseded(stack, published, edges, owner) {
+  const { api, must } = stack;
+  for (const edge of supersededGrants(edges, published)) {
+    const read = await must(await api(`/v1/trust/grants/${edge.grantId}`, owner.token), [200], `Read grant ${edge.grantId}`);
+    step(`Revoke superseded grant ${edge.capabilityId.split(":").pop()}@${edge.version}`);
+    await must(await api(`/v1/trust/grants/${edge.grantId}/revoke`, owner.token, { reason: RETIRE_REASON }, { "If-Match": read.headers.get("etag") }), [200], `Revoke grant ${edge.grantId}`);
+  }
+  const newest = new Map(Object.values(published).map(item => [item.capabilityId, item.version]));
+  let cursor;
+  do {
+    const page = await (await must(await api(`/v1/capabilities?limit=100${cursor ? `&cursor=${encodeURIComponent(cursor)}` : ""}`, owner.token), [200], "List capabilities")).json();
+    for (const item of page.items) {
+      if (item.state !== "published" || !newest.has(item.capabilityId) || compareVersions(item.version, newest.get(item.capabilityId)) >= 0) continue;
+      const path = `/v1/capabilities/${encodeURIComponent(item.capabilityId)}/versions/${item.version}`;
+      const read = await must(await api(path, owner.token), [200], `Read ${item.capabilityId}@${item.version}`);
+      step(`Deprecate superseded ${item.capabilityId.split(":").pop()}@${item.version}`);
+      await must(await api(`${path}/deprecate`, owner.token, { reason: RETIRE_REASON }, { "If-Match": read.headers.get("etag") }), [200], `Deprecate ${item.capabilityId}@${item.version}`);
+    }
+    cursor = page.nextCursor;
+  } while (cursor);
 }
 
 export async function ensureGrant(stack, grant, enrolled, published, edges, owner, approver) {
@@ -514,6 +543,8 @@ async function main() {
   for (const contract of CONTRACTS) published[contract.slug] = await ensureCapability(stack, contract, enrolled[contract.provider].appId, owner, approver);
   const graph = await (await stack.must(await stack.api("/v1/trust/graph", approver.token), [200], "Read trust graph")).json();
   for (const grant of planGrants()) await ensureGrant(stack, grant, enrolled, published, graph.edges, owner, approver);
+  const latest = await (await stack.must(await stack.api("/v1/trust/graph", approver.token), [200], "Read trust graph")).json();
+  await retireSuperseded(stack, published, latest.edges, owner);
 
   console.log(`\n✔ Junctura Health demo is ready on ${stack.base} (${options.tenant}${names.isolated ? ", isolated" : ""}).`);
   console.log(`  Accounts: ${accounts.length} (${created} new). Shared password: ${local.DEMO_PASSWORD ? "DEMO_PASSWORD from your environment" : join(names.outDir, "accounts.env")}`);

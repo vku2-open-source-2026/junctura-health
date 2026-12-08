@@ -7,11 +7,11 @@ import { join } from "node:path";
 import { test } from "node:test";
 import { APPS as CONTRACT_APPS, CONTRACTS, getContract } from "../contracts/index.mjs";
 import {
-  APPS, appWebOrigins, existingGrant, HOSPITAL_DEPLOYMENT, internalOrigins, mergeWebClient, namesFor, parseArgs, parseEnv,
+  APPS, appWebOrigins, compareVersions, existingGrant, HOSPITAL_DEPLOYMENT, internalOrigins, mergeWebClient, namesFor, parseArgs, parseEnv,
   planGrants, portalClient, portalOrigins, PORTAL, PORTAL_APP, providers, publicOrigin, renderAppEnv, scopedApp,
-  splitName, staffPrincipals, userRepresentation, webClient,
+  splitName, staffPrincipals, supersededGrants, userRepresentation, webClient,
 } from "../demo/plan.mjs";
-import { demoPassword, ensureAccounts, ensureApplication, ensureCapability, ensureGrant, ensurePatientBindings, ensureWebClient, resolveDxos } from "../demo/setup.mjs";
+import { demoPassword, ensureAccounts, ensureApplication, ensureCapability, ensureGrant, ensurePatientBindings, ensureWebClient, resolveDxos, retireSuperseded } from "../demo/setup.mjs";
 import { loadData, withSubjects } from "../seed/generate.mjs";
 
 const reply = (status, body, headers = {}) => new Response(body === undefined ? null : JSON.stringify(body), { status, headers });
@@ -436,6 +436,33 @@ test("grants are proposed by the owner, activated by the approver, and not dupli
   await ensureGrant({ api, must }, grant, enrolled, published, [edge], { id: "o", token: "owner" }, { token: "approver" });
   assert.deepEqual(seen, []);
   assert.equal(existingGrant([{ ...edge, state: "revoked" }], edge), undefined, "a revoked grant is proposed again");
+});
+
+test("a new contract version retires the older version and its grants, never the current ones", async () => {
+  assert.ok(compareVersions("1.1.0", "1.1.1") < 0 && compareVersions("1.10.0", "1.9.9") > 0 && compareVersions("2.0.0", "2.0.0") === 0);
+  const edge = (grantId, version, state = "active") => ({ grantId, capabilityId: "urn:junctura:capability:x:cap", version, state });
+  const published = { cap: { capabilityId: "urn:junctura:capability:x:cap", version: "1.1.1" } };
+  const edges = [edge("old", "1.1.0"), edge("older-pending", "1.0.0", "pending"), edge("now", "1.1.1"), edge("gone", "1.0.0", "revoked"),
+    { ...edge("other", "1.0.0"), capabilityId: "urn:junctura:capability:x:other" }];
+  assert.deepEqual(supersededGrants(edges, published).map(item => item.grantId), ["old", "older-pending"]);
+  const calls = [];
+  const api = async (path, token, body, headers = {}) => {
+    calls.push(`${body === undefined ? "GET" : "POST"} ${path}`);
+    if (path.startsWith("/v1/trust/grants/")) return body === undefined ? reply(200, {}, { etag: '"g"' }) : (assert.equal(headers["If-Match"], '"g"'), reply(200, {}));
+    if (path.startsWith("/v1/capabilities?")) return reply(200, { items: [
+      { capabilityId: "urn:junctura:capability:x:cap", version: "1.1.0", state: "published" },
+      { capabilityId: "urn:junctura:capability:x:cap", version: "1.1.1", state: "published" },
+      { capabilityId: "urn:junctura:capability:x:cap", version: "1.0.0", state: "deprecated" },
+      { capabilityId: "urn:junctura:capability:x:other", version: "1.0.0", state: "published" }] });
+    if (path.endsWith("/versions/1.1.0")) return reply(200, {}, { etag: '"v"' });
+    if (path.endsWith("/versions/1.1.0/deprecate")) { assert.equal(headers["If-Match"], '"v"'); return reply(200, {}); }
+    throw new Error(`unexpected ${path}`);
+  };
+  const must = async (response, expected, what) => { assert.ok(expected.includes(response.status), what); return response; };
+  await retireSuperseded({ api, must }, published, edges, { token: "owner" });
+  assert.deepEqual(calls.filter(call => call.startsWith("POST")), [
+    "POST /v1/trust/grants/old/revoke", "POST /v1/trust/grants/older-pending/revoke",
+    "POST /v1/capabilities/urn%3Ajunctura%3Acapability%3Ax%3Acap/versions/1.1.0/deprecate"]);
 });
 
 test("each app web client puts its backend client in the access token audience", () => {
