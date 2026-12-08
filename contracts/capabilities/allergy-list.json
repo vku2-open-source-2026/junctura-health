@@ -1,6 +1,6 @@
 {
   "slug": "allergy-list",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "provider": "junctura-clinic",
   "consumers": [
     "junctura-hospital",
@@ -77,5 +77,5 @@
     "description": "Chỉ đọc; không thay đổi dữ liệu của bên cung cấp.",
     "idempotency": "none"
   },
-  "timeoutMs": 2000
+  "timeoutMs": 8000
 }

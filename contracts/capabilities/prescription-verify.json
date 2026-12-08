@@ -1,6 +1,6 @@
 {
   "slug": "prescription-verify",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "provider": "junctura-hospital",
   "consumers": [
     "junctura-pharmacy"
@@ -101,5 +101,5 @@
     "description": "Chỉ đọc; không thay đổi dữ liệu của bên cung cấp.",
     "idempotency": "none"
   },
-  "timeoutMs": 2000
+  "timeoutMs": 8000
 }

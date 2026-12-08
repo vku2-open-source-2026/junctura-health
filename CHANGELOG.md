@@ -9,6 +9,7 @@ Trang này ghi lại mọi thay đổi đáng chú ý của Junctura Health. Đ�
 
 ## Unreleased
 
+- Nâng thời hạn gọi cả sáu năng lực lên 8 giây, tăng phiên bản vá của từng hợp đồng và nâng gói `@junctura/health-contracts` lên 1.2.0.
 - Bổ sung vào hướng dẫn bắt đầu nhanh cách thiết lập Directory và các lệnh build giao diện.
 
 ## 0.6.0

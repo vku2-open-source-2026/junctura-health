@@ -31,6 +31,13 @@ test("six contracts, one file each, with consistent metadata", () => {
   }
 });
 
+test("every contract has an 8000 ms timeout within the Core limits", () => {
+  for (const { slug, timeoutMs } of CONTRACTS) {
+    assert.ok(timeoutMs >= 100 && timeoutMs <= 10000, slug);
+    assert.equal(timeoutMs, 8000, slug);
+  }
+});
+
 test("allergy outputs say whether allergies were recorded (an empty list is never \"none\")", () => {
   for (const slug of ["allergy-list", "pre-visit-summary"]) {
     const schema = getContract(slug).outputSchema;
@@ -85,9 +92,9 @@ test("built manifests have the provider's identifiers", () => {
   assert.ok(!("extra" in getContract("referral-summary").inputSchema.properties), "manifests are copies");
 });
 
-test("referral-summary 1.0.0 keeps the manifest description used by released consumers", () => {
+test("referral-summary 1.0.1 keeps the manifest description used by released consumers", () => {
   const manifest = buildManifest("referral-summary", PROVIDER);
-  assert.equal(manifest.version, "1.0.0");
+  assert.equal(manifest.version, "1.0.1");
   assert.equal(manifest.outputSchema.properties.provisionalDiagnosis.properties.code.description, "Mã ICD-10.");
   assert.match(example("referral-summary").output.provisionalDiagnosis.code, /^DEMO-/);
 });
