@@ -143,7 +143,7 @@ Khi truy cập cấp cứu, bệnh viện ghi lý do và Tầng 1 đánh dấu l
 
 - Gói ngành, hợp đồng và thư viện giao diện nằm chung một repo để đổi cùng nhau và phát hành cùng phiên bản Suite.
 - Mỗi hợp đồng chỉ có một định nghĩa. Ví dụ và dữ liệu mẫu dùng mã `DEMO-` trong trường chuỗi hiện có.
-- Giữ nguyên manifest `referral-summary@1.0.0` đã công bố, vì Tầng 1 tính digest từ toàn bộ manifest, kể cả phần mô tả.
+- Mỗi phiên bản manifest đã công bố là bất biến. Tầng 1 tính digest từ toàn bộ manifest, kể cả phần mô tả và thời hạn gọi.
 - Mỗi ứng dụng gọi thẳng Tầng 1 bằng định danh riêng, không qua trạm trung gian chung.
 - Dữ liệu mẫu hoàn toàn giả lập và xác định theo seed, không chứa thông tin người thật.
 - Phát hành đồng bộ: các thành phần của Suite cùng một phiên bản. Xem [SUITE.md](SUITE.md#phát-hành-đồng-bộ).
