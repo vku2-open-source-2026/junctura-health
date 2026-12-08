@@ -76,26 +76,27 @@ Mỗi ứng dụng dùng định danh riêng để gọi thẳng Tầng 1, khôn
 
 ## Kiến trúc
 
-```mermaid
-flowchart TB
-  subgraph T3["Tầng 3: năm ứng dụng Junctura Health"]
-    MH["MyHealth<br/>(người bệnh)"]
-    CL["Clinic"]
-    HO["Hospital"]
-    PH["Pharmacy"]
-    IN["Insurance"]
-  end
-  WS["Tầng 2: Junctura Workspace<br/>(đọc gói ngành, hiển thị hồ sơ liên thông)"]
-  T1["Tầng 1: Junctura DX-OS<br/>lưu dữ liệu, kiểm tra đồng thuận, cấp vé, ghi audit"]
-  T3 -->|"/v2/data và 6 năng lực"| T1
-  WS --> T1
-```
+<p align="center">
+  <a href="docs/images/architecture.svg"><img src="docs/images/architecture.svg" alt="Kiến trúc Tầng 3 Junctura Health: người bệnh và nhân viên cơ sở dùng năm ứng dụng gọi thẳng Tầng 1; gói ngành Y tế gồm hợp đồng, pack, lược đồ và thư viện giao diện; pack được cài vào Workspace Tầng 2" width="100%"></a>
+</p>
 
-Ứng dụng Tầng 3 lưu bản ghi nghiệp vụ ở Tầng 1 qua `/v2/data` bằng `@junctura/server-client`. Các ứng dụng không lưu bản ghi cục bộ, không gọi trực tiếp nhau và không đọc cơ sở dữ liệu của nhau.
+- **Tầng 1 · Junctura DX-OS.** [junctura-dxos](https://github.com/vku2-open-source-2026/junctura-dxos) lưu dữ liệu, kiểm tra đồng thuận, cấp vé dùng một lần và ghi audit. Tầng này không có từ vựng y tế.
+- **Tầng 2 · Junctura Workspace.** [junctura-workspace](https://github.com/vku2-open-source-2026/junctura-workspace) đọc gói Y tế đã cài để hiển thị hồ sơ liên thông. Workspace không lưu dữ liệu riêng.
+- **Tầng 3 · Junctura Health (repo này).** Repo chứa gói ngành (hợp đồng, pack, lược đồ, thư viện giao diện, dữ liệu mẫu, công cụ demo). Năm ứng dụng Clinic, Hospital, MyHealth, Pharmacy, Insurance nằm ở repo riêng.
 
-Mỗi ứng dụng dùng định danh riêng để gọi thẳng Tầng 1, không qua trạm trung gian chung. Tầng 1 kiểm tra đồng thuận, cấp vé dùng một lần và ghi audit. Bên cung cấp đổi vé, kiểm tra mục đích và người bệnh rồi mới trả dữ liệu.
+Ứng dụng Tầng 3 lưu bản ghi nghiệp vụ ở Tầng 1 qua `/v2/data` bằng `@junctura/server-client`. Các ứng dụng không lưu bản ghi cục bộ, không gọi trực tiếp nhau và không đọc cơ sở dữ liệu của nhau. Mỗi ứng dụng dùng định danh riêng để gọi thẳng Tầng 1. Tầng 1 kiểm tra đồng thuận, cấp vé dùng một lần và ghi audit. Bên cung cấp đổi vé, kiểm tra mục đích và người bệnh rồi mới trả dữ liệu.
 
-Junctura Workspace (Tầng 2) đọc gói ngành đã cài và gọi Tầng 1 thay mặt người dùng để hiển thị hồ sơ liên thông. Workspace không lưu dữ liệu riêng.
+Chi tiết: [Kiến trúc](docs/ARCHITECTURE.md) · [Thiết kế và an toàn hiển thị](docs/DESIGN.md) · [Mô hình ba tầng](https://github.com/vku2-open-source-2026/junctura-dxos/blob/main/docs/TIER_MODEL.md).
+
+### Bên trong gói Y tế
+
+| Thư mục | Nội dung |
+| --- | --- |
+| `contracts/` | Sáu hợp đồng năng lực, phát hành trên npm (`@junctura/health-contracts`) |
+| `pack/` | Gói `health` cho Workspace: nhóm, loại đơn vị, loại hồ sơ, biểu mẫu, BPMN |
+| `schemas/` | Lược đồ collection cho bản ghi ở Tầng 1 (`/v2/data`) |
+| `ui/` | Thư viện giao diện React `@junctura/health-ui` |
+| `seed/`, `demo/` | Dữ liệu mẫu giả lập và công cụ dựng demo trên Tầng 1 |
 
 ### Một lần chia sẻ dữ liệu diễn ra thế nào
 
@@ -222,6 +223,7 @@ Tra cứu theo chủ đề trong [API](docs/API.md), [Cấu hình](docs/CONFIGUR
 
 | | |
 | --- | --- |
+| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Vị trí Tầng 3, thành phần của gói, luồng chia sẻ, gói cho Workspace, hạn chế |
 | [docs/SUITE.md](docs/SUITE.md) | Bảng phiên bản Junctura Suite, cách dựng cả bộ, luồng chuyển tuyến và nghiệm thu mức 3 |
 | [docs/new-app.md](docs/new-app.md) | Các bước dựng ứng dụng Tầng 3 mới |
 | [docs/APPS.md](docs/APPS.md) | Tính năng, dữ liệu của từng ứng dụng và phạm vi dùng AI |
@@ -246,7 +248,7 @@ ui/          thư viện giao diện (npm: @junctura/health-ui)
 site/        Trang giới thiệu tĩnh tại health.junctura.studio
 seed/        bộ sinh dữ liệu mẫu giả lập, xác định theo seed
 demo/        dựng môi trường demo trên Junctura DX-OS
-docs/        thiết kế, UX, tính năng từng ứng dụng, hướng dẫn dựng app mới
+docs/        kiến trúc, thiết kế, UX, tính năng từng ứng dụng, hướng dẫn dựng app mới
 tests/       kiểm thử hợp đồng, dữ liệu mẫu, demo
 scripts/     kiểm tra cú pháp và tuân thủ REUSE
 ```
