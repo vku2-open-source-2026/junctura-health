@@ -1,0 +1,16 @@
+[
+  "MedicationDispense.authorizingPrescription.reference",
+  "MedicationDispense.id",
+  "MedicationDispense.medicationCodeableConcept.coding.code",
+  "MedicationDispense.medicationCodeableConcept.coding.display",
+  "MedicationDispense.medicationCodeableConcept.coding.system",
+  "MedicationDispense.medicationCodeableConcept.text",
+  "MedicationDispense.note.text",
+  "MedicationDispense.performer.actor.reference",
+  "MedicationDispense.quantity.unit",
+  "MedicationDispense.quantity.value",
+  "MedicationDispense.resourceType",
+  "MedicationDispense.status",
+  "MedicationDispense.subject.reference",
+  "MedicationDispense.whenHandedOver"
+]

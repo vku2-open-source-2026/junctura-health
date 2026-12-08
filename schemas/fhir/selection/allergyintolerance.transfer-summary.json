@@ -1,0 +1,16 @@
+[
+  "AllergyIntolerance.clinicalStatus.coding.code",
+  "AllergyIntolerance.clinicalStatus.coding.display",
+  "AllergyIntolerance.clinicalStatus.coding.system",
+  "AllergyIntolerance.clinicalStatus.text",
+  "AllergyIntolerance.code.coding.code",
+  "AllergyIntolerance.code.coding.display",
+  "AllergyIntolerance.code.coding.system",
+  "AllergyIntolerance.code.text",
+  "AllergyIntolerance.criticality",
+  "AllergyIntolerance.id",
+  "AllergyIntolerance.patient.reference",
+  "AllergyIntolerance.reaction.manifestation.text",
+  "AllergyIntolerance.reaction.severity",
+  "AllergyIntolerance.resourceType"
+]

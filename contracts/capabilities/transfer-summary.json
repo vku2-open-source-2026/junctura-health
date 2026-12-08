@@ -1,0 +1,38 @@
+{
+  "slug": "transfer-summary",
+  "version": "2.0.0",
+  "provider": "junctura-hospital",
+  "consumers": [
+    "junctura-hospital"
+  ],
+  "purposes": [
+    "transfer_intake"
+  ],
+  "emergencyAccess": false,
+  "title": "Hồ sơ chuyển viện",
+  "description": "Bundle FHIR gửi từ bệnh viện chuyển đi đến bệnh viện tiếp nhận, gồm phiếu chuyển viện, lượt khám, chẩn đoán, dị ứng đã ghi nhận, đơn thuốc nếu có và người bệnh tối thiểu.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "transferId": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 64,
+        "description": "ID ServiceRequest của phiếu chuyển viện."
+      }
+    },
+    "required": [
+      "transferId"
+    ],
+    "additionalProperties": false
+  },
+  "outputSchema": {
+    "$ref": "../../schemas/fhir/generated/bundle.transfer-summary.json"
+  },
+  "sideEffects": {
+    "kind": "none",
+    "description": "Chỉ đọc; không thay đổi dữ liệu của bên cung cấp.",
+    "idempotency": "none"
+  },
+  "timeoutMs": 8000
+}

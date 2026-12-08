@@ -46,5 +46,12 @@
       "version": "0.6.0",
       "role": "app"
     }
-  ]
+  ],
+  "capabilities": {
+    "pre-visit-summary": "chưa FHIR",
+    "vaccination-history": "chưa FHIR",
+    "vaccination-due": "chưa FHIR",
+    "health-record-view": "chưa FHIR",
+    "claim-verify": "chưa FHIR"
+  }
 }

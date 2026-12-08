@@ -18,6 +18,7 @@
   },
   "scripts": {
     "check": "node scripts/check.mjs",
+    "check:fhir": "node scripts/check-fhir.mjs",
     "check:reuse": "node scripts/check-reuse.mjs",
     "check:hygiene": "node scripts/check-commit-hygiene.mjs",
     "check:ui-compat": "node scripts/check-ui-compat.mjs",

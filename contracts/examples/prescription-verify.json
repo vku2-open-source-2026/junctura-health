@@ -1,19 +1,58 @@
 {
   "input": {
-    "prescriptionCode": "DT-2026-004521"
+    "medicationRequestId": "DT-AMOXICILLIN-AN",
+    "hospitalId": "benh-vien-2"
   },
   "output": {
-    "valid": true,
-    "issuedAt": "2026-10-29T03:00:00.000Z",
-    "expiresAt": "2026-11-03T03:00:00.000Z",
-    "items": [
+    "resourceType": "Bundle",
+    "type": "collection",
+    "entry": [
       {
-        "name": "Clopidogrel",
-        "strength": "75 mg",
-        "quantity": 30,
-        "instructions": "Uống 1 viên/ngày sau ăn sáng"
+        "resource": {
+          "resourceType": "MedicationRequest",
+          "id": "DT-AMOXICILLIN-AN",
+          "status": "draft",
+          "intent": "order",
+          "medicationCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://www.whocc.no/atc",
+                "code": "J01CA04"
+              }
+            ],
+            "text": "Amoxicillin"
+          },
+          "subject": {
+            "reference": "Patient/P0001"
+          },
+          "requester": {
+            "reference": "Organization/benh-vien-2"
+          },
+          "dosageInstruction": [
+            {
+              "text": "Uống 1 viên x 3 lần/ngày"
+            }
+          ],
+          "dispenseRequest": {
+            "validityPeriod": {
+              "start": "2026-10-29T03:00:00.000Z",
+              "end": "2026-11-03T03:00:00.000Z"
+            }
+          }
+        }
+      },
+      {
+        "resource": {
+          "resourceType": "Patient",
+          "id": "P0001",
+          "name": [
+            {
+              "text": "Nguyễn Văn An"
+            }
+          ],
+          "birthDate": "1968"
+        }
       }
-    ],
-    "dispensed": false
+    ]
   }
 }

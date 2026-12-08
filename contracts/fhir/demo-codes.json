@@ -1,0 +1,31 @@
+{
+  "description": "Danh mục con chỉ dùng cho demo. Tên thông dụng do nhóm tự viết.",
+  "systems": {
+    "http://www.whocc.no/atc": {
+      "J01C": "Nhóm penicillin",
+      "J01CA04": "Amoxicillin",
+      "N02BA01": "Aspirin"
+    },
+    "http://hl7.org/fhir/sid/icd-10": {
+      "R07.4": "Đau ngực",
+      "J45.9": "Hen",
+      "J06.9": "Viêm đường hô hấp trên"
+    },
+    "http://terminology.hl7.org/CodeSystem/v3-ActCode": {
+      "AMB": "Ngoại trú",
+      "IMP": "Nội trú"
+    },
+    "http://terminology.hl7.org/CodeSystem/discharge-disposition": {
+      "other-hcf": "Chuyển đến cơ sở y tế khác"
+    },
+    "http://terminology.hl7.org/CodeSystem/organization-type": {
+      "prov": "Cơ sở cung cấp dịch vụ y tế"
+    },
+    "http://terminology.hl7.org/CodeSystem/condition-clinical": {
+      "active": "Đang diễn tiến"
+    },
+    "http://terminology.hl7.org/CodeSystem/allergyintolerance-clinical": {
+      "active": "Đang theo dõi"
+    }
+  }
+}

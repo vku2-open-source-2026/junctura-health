@@ -1,0 +1,228 @@
+{
+  "$defs": {
+    "AllergyIntolerance": {
+      "additionalProperties": false,
+      "properties": {
+        "clinicalStatus": {
+          "additionalProperties": false,
+          "properties": {
+            "coding": {
+              "items": {
+                "additionalProperties": false,
+                "properties": {
+                  "code": {
+                    "pattern": "^[^\\s]+(\\s[^\\s]+)*$",
+                    "type": "string"
+                  },
+                  "display": {
+                    "pattern": "^[ \\r\\n\\t\\S]+$",
+                    "type": "string"
+                  },
+                  "system": {
+                    "pattern": "^\\S*$",
+                    "type": "string"
+                  }
+                },
+                "required": [],
+                "type": "object"
+              },
+              "minItems": 1,
+              "type": "array"
+            },
+            "text": {
+              "pattern": "^[ \\r\\n\\t\\S]+$",
+              "type": "string"
+            }
+          },
+          "required": [],
+          "type": "object"
+        },
+        "code": {
+          "additionalProperties": false,
+          "properties": {
+            "coding": {
+              "items": {
+                "additionalProperties": false,
+                "properties": {
+                  "code": {
+                    "pattern": "^[^\\s]+(\\s[^\\s]+)*$",
+                    "type": "string"
+                  },
+                  "display": {
+                    "pattern": "^[ \\r\\n\\t\\S]+$",
+                    "type": "string"
+                  },
+                  "system": {
+                    "pattern": "^\\S*$",
+                    "type": "string"
+                  }
+                },
+                "required": [],
+                "type": "object"
+              },
+              "minItems": 1,
+              "type": "array"
+            },
+            "text": {
+              "pattern": "^[ \\r\\n\\t\\S]+$",
+              "type": "string"
+            }
+          },
+          "required": [],
+          "type": "object"
+        },
+        "criticality": {
+          "enum": [
+            "low",
+            "high",
+            "unable-to-assess"
+          ],
+          "type": "string"
+        },
+        "id": {
+          "pattern": "^[A-Za-z0-9\\-\\.]{1,64}$",
+          "type": "string"
+        },
+        "patient": {
+          "additionalProperties": false,
+          "properties": {
+            "reference": {
+              "pattern": "^[ \\r\\n\\t\\S]+$",
+              "type": "string"
+            }
+          },
+          "required": [],
+          "type": "object"
+        },
+        "reaction": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "manifestation": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "text": {
+                      "pattern": "^[ \\r\\n\\t\\S]+$",
+                      "type": "string"
+                    }
+                  },
+                  "required": [],
+                  "type": "object"
+                },
+                "minItems": 1,
+                "type": "array"
+              },
+              "severity": {
+                "enum": [
+                  "mild",
+                  "moderate",
+                  "severe"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "manifestation"
+            ],
+            "type": "object"
+          },
+          "minItems": 1,
+          "type": "array"
+        },
+        "resourceType": {
+          "enum": [
+            "AllergyIntolerance"
+          ],
+          "type": "string"
+        }
+      },
+      "required": [
+        "patient",
+        "resourceType"
+      ],
+      "type": "object"
+    },
+    "Patient": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[A-Za-z0-9\\-\\.]{1,64}$",
+          "type": "string"
+        },
+        "resourceType": {
+          "enum": [
+            "Patient"
+          ],
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "resourceType"
+      ],
+      "type": "object"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "entry": {
+      "allOf": [
+        {
+          "contains": {
+            "properties": {
+              "resource": {
+                "$ref": "#/$defs/Patient"
+              }
+            },
+            "required": [
+              "resource"
+            ]
+          },
+          "maxContains": 1,
+          "minContains": 1
+        }
+      ],
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "resource": {
+            "oneOf": [
+              {
+                "$ref": "#/$defs/Patient"
+              },
+              {
+                "$ref": "#/$defs/AllergyIntolerance"
+              }
+            ]
+          }
+        },
+        "required": [
+          "resource"
+        ],
+        "type": "object"
+      },
+      "minItems": 1,
+      "type": "array"
+    },
+    "resourceType": {
+      "enum": [
+        "Bundle"
+      ],
+      "type": "string"
+    },
+    "type": {
+      "enum": [
+        "collection"
+      ],
+      "type": "string"
+    }
+  },
+  "required": [
+    "entry",
+    "resourceType",
+    "type"
+  ],
+  "type": "object"
+}

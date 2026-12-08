@@ -1,17 +1,24 @@
 // SPDX-FileCopyrightText: 2026 Junctura Contributors
 // SPDX-License-Identifier: Apache-2.0
 export type Schema =
-  | { type: "object"; description?: string; properties: Record<string, Schema>; required: string[]; additionalProperties: false }
-  | { type: "array"; description?: string; items: Schema; minItems?: number; maxItems: number }
-  | { type: "string"; description?: string; minLength?: number; maxLength: number }
-  | { type: "integer" | "number"; description?: string; minimum: number; maximum: number }
-  | { type: "boolean" | "null"; description?: string };
+  | {
+      type: "object"; description?: string; properties: Record<string, Schema>; required: string[]; additionalProperties: false;
+      $schema?: "https://json-schema.org/draft/2020-12/schema"; $defs?: Record<string, Schema>;
+    }
+  | {
+      type: "array"; description?: string; items: Schema; minItems?: number; maxItems?: number;
+      allOf?: { contains: object; minContains: number; maxContains?: number }[];
+    }
+  | { type: "string"; description?: string; minLength?: number; maxLength?: number; pattern?: string; enum?: string[] }
+  | { type: "integer" | "number"; description?: string; minimum?: number; maximum?: number }
+  | { type: "boolean" | "null"; description?: string }
+  | { oneOf: { $ref: string }[] };
 export type AppName = "junctura-clinic" | "junctura-hospital" | "junctura-myhealth" | "junctura-pharmacy" | "junctura-insurance";
 export type Contract = Readonly<{
   slug: string; version: string; provider: AppName; consumers: AppName[]; purposes: string[]; emergencyAccess: boolean;
   title: string; description: string; inputSchema: Schema; outputSchema: Schema;
   sideEffects: { kind: "none" | "non-idempotent" | "idempotent"; description: string; idempotency: "none" | "provider-key" };
-  timeoutMs: number;
+  timeoutMs: number; fhirProfile?: string;
 }>;
 export const PURPOSE: RegExp;
 export const APPS: readonly AppName[];

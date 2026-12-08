@@ -1,0 +1,8 @@
+[
+  "Patient.birthDate",
+  "Patient.id",
+  "Patient.name.family",
+  "Patient.name.given",
+  "Patient.name.text",
+  "Patient.resourceType"
+]

@@ -1,0 +1,44 @@
+{
+  "input": {
+    "resourceType": "MedicationDispense",
+    "id": "PHAT-DT-2026-004529",
+    "status": "completed",
+    "medicationCodeableConcept": {
+      "coding": [
+        {
+          "system": "http://www.whocc.no/atc",
+          "code": "J01CA04"
+        }
+      ],
+      "text": "Amoxicillin"
+    },
+    "subject": {
+      "reference": "Patient/P0033"
+    },
+    "authorizingPrescription": [
+      {
+        "reference": "MedicationRequest/DT-2026-004529"
+      }
+    ],
+    "performer": [
+      {
+        "actor": {
+          "reference": "Organization/nha-thuoc-demo"
+        }
+      }
+    ],
+    "quantity": {
+      "value": 21,
+      "unit": "viên"
+    },
+    "whenHandedOver": "2026-04-28T08:13:00.000Z",
+    "note": [
+      {
+        "text": "Đã bàn giao thuốc tại nhà thuốc demo."
+      }
+    ]
+  },
+  "output": {
+    "accepted": true
+  }
+}

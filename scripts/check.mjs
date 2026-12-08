@@ -41,3 +41,6 @@ assert.ok(existsSync("LICENSES/Apache-2.0.txt"), "LICENSES/Apache-2.0.txt requir
 assert.ok(readFileSync("NOTICE", "utf8").includes("Copyright 2026 Junctura Contributors"), "NOTICE attribution");
 for (const doc of ["README.md", "CHANGELOG.md", "CONTRIBUTING.md"]) assert.ok(existsSync(doc), `${doc} required`);
 console.log(`SPDX headers (${checked} files), license files and dependency hygiene verified`);
+
+const fhir = spawnSync(process.execPath, ["scripts/check-fhir.mjs"], { stdio: "inherit" });
+assert.equal(fhir.status, 0, "FHIR profiles and capability examples");

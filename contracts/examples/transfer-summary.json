@@ -1,0 +1,142 @@
+{
+  "input": {
+    "transferId": "CT-BINH-CHUYEN-VIEN"
+  },
+  "output": {
+    "resourceType": "Bundle",
+    "type": "collection",
+    "entry": [
+      {
+        "resource": {
+          "resourceType": "Patient",
+          "id": "P0002"
+        }
+      },
+      {
+        "resource": {
+          "resourceType": "Encounter",
+          "id": "encounter-P0002",
+          "status": "finished",
+          "class": {
+            "system": "http://terminology.hl7.org/CodeSystem/v3-ActCode",
+            "code": "IMP"
+          },
+          "subject": {
+            "reference": "Patient/P0002"
+          },
+          "period": {
+            "start": "2026-09-15"
+          },
+          "serviceProvider": {
+            "reference": "Organization/benh-vien-1"
+          },
+          "hospitalization": {
+            "dischargeDisposition": {
+              "coding": [
+                {
+                  "system": "http://terminology.hl7.org/CodeSystem/discharge-disposition",
+                  "code": "other-hcf"
+                }
+              ],
+              "text": "Chuyển viện"
+            }
+          }
+        }
+      },
+      {
+        "resource": {
+          "resourceType": "Condition",
+          "id": "condition-P0002",
+          "subject": {
+            "reference": "Patient/P0002"
+          },
+          "code": {
+            "coding": [
+              {
+                "system": "http://hl7.org/fhir/sid/icd-10",
+                "code": "J45.9"
+              }
+            ],
+            "text": "Khò khè và khó thở tái diễn"
+          },
+          "clinicalStatus": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/condition-clinical",
+                "code": "active"
+              }
+            ],
+            "text": "Đang diễn tiến"
+          }
+        }
+      },
+      {
+        "resource": {
+          "resourceType": "AllergyIntolerance",
+          "id": "allergy-P0002",
+          "patient": {
+            "reference": "Patient/P0002"
+          },
+          "code": {
+            "coding": [
+              {
+                "system": "http://www.whocc.no/atc",
+                "code": "N02BA01"
+              }
+            ],
+            "text": "Aspirin"
+          },
+          "clinicalStatus": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/allergyintolerance-clinical",
+                "code": "active"
+              }
+            ],
+            "text": "Đang theo dõi"
+          },
+          "reaction": [
+            {
+              "manifestation": [
+                {
+                  "text": "Phù mạch, sưng môi"
+                }
+              ],
+              "severity": "moderate"
+            }
+          ]
+        }
+      },
+      {
+        "resource": {
+          "resourceType": "ServiceRequest",
+          "id": "CT-BINH-CHUYEN-VIEN",
+          "status": "active",
+          "intent": "order",
+          "priority": "routine",
+          "subject": {
+            "reference": "Patient/P0002"
+          },
+          "requester": {
+            "reference": "Organization/benh-vien-1"
+          },
+          "performer": [
+            {
+              "reference": "Organization/benh-vien-2"
+            }
+          ],
+          "basedOn": [
+            {
+              "reference": "ServiceRequest/CT-BINH-CHUYEN-TUYEN"
+            }
+          ],
+          "reasonCode": [
+            {
+              "text": "Bệnh viện tiếp nhận quá tải."
+            }
+          ]
+        }
+      }
+    ]
+  }
+}
