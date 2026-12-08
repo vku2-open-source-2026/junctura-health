@@ -1,0 +1,80 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "address": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "district": {
+            "pattern": "^[ \\r\\n\\t\\S]+$",
+            "type": "string"
+          },
+          "text": {
+            "pattern": "^[ \\r\\n\\t\\S]+$",
+            "type": "string"
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "minItems": 1,
+      "type": "array"
+    },
+    "birthDate": {
+      "pattern": "^([0-9]([0-9]([0-9][1-9]|[1-9]0)|[1-9]00)|[1-9]000)(-(0[1-9]|1[0-2])(-(0[1-9]|[1-2][0-9]|3[0-1]))?)?$",
+      "type": "string"
+    },
+    "gender": {
+      "enum": [
+        "male",
+        "female",
+        "other",
+        "unknown"
+      ],
+      "type": "string"
+    },
+    "id": {
+      "pattern": "^[A-Za-z0-9\\-\\.]{1,64}$",
+      "type": "string"
+    },
+    "name": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "family": {
+            "pattern": "^[ \\r\\n\\t\\S]+$",
+            "type": "string"
+          },
+          "given": {
+            "items": {
+              "pattern": "^[ \\r\\n\\t\\S]+$",
+              "type": "string"
+            },
+            "minItems": 1,
+            "type": "array"
+          },
+          "text": {
+            "pattern": "^[ \\r\\n\\t\\S]+$",
+            "type": "string"
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "minItems": 1,
+      "type": "array"
+    },
+    "resourceType": {
+      "enum": [
+        "Patient"
+      ],
+      "type": "string"
+    }
+  },
+  "required": [
+    "id",
+    "resourceType"
+  ],
+  "type": "object"
+}

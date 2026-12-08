@@ -9,9 +9,13 @@
 import allergyList from "./capabilities/allergy-list.json" with { type: "json" };
 import claimVerify from "./capabilities/claim-verify.json" with { type: "json" };
 import preVisitSummary from "./capabilities/pre-visit-summary.json" with { type: "json" };
+import prescriptionDispensed from "./capabilities/prescription-dispensed.json" with { type: "json" };
 import prescriptionVerify from "./capabilities/prescription-verify.json" with { type: "json" };
 import referralSummary from "./capabilities/referral-summary.json" with { type: "json" };
+import transferSummary from "./capabilities/transfer-summary.json" with { type: "json" };
 import vaccinationHistory from "./capabilities/vaccination-history.json" with { type: "json" };
+
+import { getProfile, validateResource } from "./fhir/index.mjs";
 
 const SLUG = /^[a-z][a-z0-9-]{0,62}$/;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
@@ -24,7 +28,21 @@ const deepFreeze = value => {
   return value;
 };
 
-export const CONTRACTS = deepFreeze([allergyList, claimVerify, preVisitSummary, prescriptionVerify, referralSummary, vaccinationHistory]);
+function resolveProfile(contract) {
+  for (const payload of ["inputSchema", "outputSchema"]) {
+    const ref = contract[payload].$ref;
+    if (ref) {
+      const name = ref.split("/").at(-1).replace(/\.json$/, "");
+      return { ...contract, fhirProfile: name, [payload]: getProfile(name) };
+    }
+  }
+  return contract;
+}
+
+export const CONTRACTS = deepFreeze([
+  allergyList, claimVerify, preVisitSummary, prescriptionDispensed, prescriptionVerify,
+  referralSummary, transferSummary, vaccinationHistory,
+].map(resolveProfile));
 
 export function getContract(slug) {
   const contract = CONTRACTS.find(item => item.slug === slug);
@@ -59,6 +77,7 @@ export function buildManifest(slugOrContract, providerAppId) {
  * an empty array means valid.
  */
 export function validateValue(schema, value, path = "") {
+  if (schema.$schema) return validateResource(schema, value, { path });
   const issues = [];
   const fail = message => issues.push({ path: path || "/", message });
   switch (schema.type) {

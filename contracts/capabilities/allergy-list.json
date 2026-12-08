@@ -1,6 +1,6 @@
 {
   "slug": "allergy-list",
-  "version": "1.1.1",
+  "version": "2.0.0",
   "provider": "junctura-clinic",
   "consumers": [
     "junctura-hospital",
@@ -12,7 +12,7 @@
   ],
   "emergencyAccess": true,
   "title": "Danh sách dị ứng",
-  "description": "Các chất gây dị ứng đã ghi nhận của người bệnh, dùng để cảnh báo khi kê đơn hoặc phát thuốc.",
+  "description": "Bundle FHIR gồm người bệnh tối thiểu và các dị ứng đã ghi nhận. Không có mục dị ứng không xác nhận người bệnh không dị ứng.",
   "inputSchema": {
     "type": "object",
     "description": "Không có tham số: người bệnh được xác định qua context.dataSubject.",
@@ -21,56 +21,7 @@
     "additionalProperties": false
   },
   "outputSchema": {
-    "type": "object",
-    "properties": {
-      "allergies": {
-        "type": "array",
-        "items": {
-          "type": "object",
-          "properties": {
-            "substance": {
-              "type": "string",
-              "maxLength": 120,
-              "description": "Chất gây dị ứng, ví dụ Penicillin."
-            },
-            "severity": {
-              "type": "string",
-              "maxLength": 16,
-              "description": "mild | moderate | severe"
-            },
-            "reaction": {
-              "type": "string",
-              "maxLength": 240,
-              "description": "Biểu hiện đã ghi nhận."
-            }
-          },
-          "required": [
-            "substance",
-            "severity",
-            "reaction"
-          ],
-          "additionalProperties": false
-        },
-        "maxItems": 50
-      },
-      "allergyState": {
-        "type": "string",
-        "maxLength": 16,
-        "description": "recorded | none-known | not-recorded. Mảng allergies rỗng chỉ có nghĩa là không dị ứng khi giá trị là none-known (nhân viên đã xác nhận). not-recorded là chưa ghi nhận: người bệnh chưa được hỏi hoặc chưa nhập, không phải không dị ứng."
-      },
-      "updatedAt": {
-        "type": "string",
-        "minLength": 20,
-        "maxLength": 30,
-        "description": "Thời điểm ISO 8601 (UTC)."
-      }
-    },
-    "required": [
-      "allergies",
-      "allergyState",
-      "updatedAt"
-    ],
-    "additionalProperties": false
+    "$ref": "../../schemas/fhir/generated/bundle.allergy-list.json"
   },
   "sideEffects": {
     "kind": "none",

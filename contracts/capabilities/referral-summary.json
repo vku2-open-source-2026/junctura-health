@@ -1,6 +1,6 @@
 {
   "slug": "referral-summary",
-  "version": "1.0.1",
+  "version": "2.0.0",
   "provider": "junctura-clinic",
   "consumers": [
     "junctura-hospital"
@@ -10,7 +10,7 @@
   ],
   "emergencyAccess": false,
   "title": "Hồ sơ chuyển tuyến",
-  "description": "Phiếu chuyển tuyến điện tử từ trạm y tế: lý do chuyển, chẩn đoán sơ bộ và xử trí đã làm.",
+  "description": "Bundle FHIR gồm phiếu chuyển tuyến, chẩn đoán, lượt khám và người bệnh tối thiểu.",
   "inputSchema": {
     "type": "object",
     "properties": {
@@ -27,75 +27,7 @@
     "additionalProperties": false
   },
   "outputSchema": {
-    "type": "object",
-    "properties": {
-      "referralId": {
-        "type": "string",
-        "maxLength": 64
-      },
-      "issuedAt": {
-        "type": "string",
-        "minLength": 20,
-        "maxLength": 30,
-        "description": "Thời điểm ISO 8601 (UTC)."
-      },
-      "fromFacility": {
-        "type": "string",
-        "maxLength": 160,
-        "description": "Cơ sở chuyển đi."
-      },
-      "toFacility": {
-        "type": "string",
-        "maxLength": 160,
-        "description": "Cơ sở tiếp nhận."
-      },
-      "urgency": {
-        "type": "string",
-        "maxLength": 16,
-        "description": "routine | urgent | emergency"
-      },
-      "reason": {
-        "type": "string",
-        "maxLength": 500,
-        "description": "Lý do chuyển tuyến."
-      },
-      "provisionalDiagnosis": {
-        "type": "object",
-        "properties": {
-          "code": {
-            "type": "string",
-            "maxLength": 16,
-            "description": "Mã ICD-10."
-          },
-          "name": {
-            "type": "string",
-            "maxLength": 160,
-            "description": "Tên chẩn đoán."
-          }
-        },
-        "required": [
-          "code",
-          "name"
-        ],
-        "additionalProperties": false
-      },
-      "treatmentGiven": {
-        "type": "string",
-        "maxLength": 1000,
-        "description": "Xử trí đã thực hiện trước khi chuyển."
-      }
-    },
-    "required": [
-      "referralId",
-      "issuedAt",
-      "fromFacility",
-      "toFacility",
-      "urgency",
-      "reason",
-      "provisionalDiagnosis",
-      "treatmentGiven"
-    ],
-    "additionalProperties": false
+    "$ref": "../../schemas/fhir/generated/bundle.referral-summary.json"
   },
   "sideEffects": {
     "kind": "none",

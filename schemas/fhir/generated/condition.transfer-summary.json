@@ -1,0 +1,100 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "clinicalStatus": {
+      "additionalProperties": false,
+      "properties": {
+        "coding": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "code": {
+                "pattern": "^[^\\s]+(\\s[^\\s]+)*$",
+                "type": "string"
+              },
+              "display": {
+                "pattern": "^[ \\r\\n\\t\\S]+$",
+                "type": "string"
+              },
+              "system": {
+                "pattern": "^\\S*$",
+                "type": "string"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "minItems": 1,
+          "type": "array"
+        },
+        "text": {
+          "pattern": "^[ \\r\\n\\t\\S]+$",
+          "type": "string"
+        }
+      },
+      "required": [],
+      "type": "object"
+    },
+    "code": {
+      "additionalProperties": false,
+      "properties": {
+        "coding": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "code": {
+                "pattern": "^[^\\s]+(\\s[^\\s]+)*$",
+                "type": "string"
+              },
+              "display": {
+                "pattern": "^[ \\r\\n\\t\\S]+$",
+                "type": "string"
+              },
+              "system": {
+                "pattern": "^\\S*$",
+                "type": "string"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "minItems": 1,
+          "type": "array"
+        },
+        "text": {
+          "pattern": "^[ \\r\\n\\t\\S]+$",
+          "type": "string"
+        }
+      },
+      "required": [],
+      "type": "object"
+    },
+    "id": {
+      "pattern": "^[A-Za-z0-9\\-\\.]{1,64}$",
+      "type": "string"
+    },
+    "resourceType": {
+      "enum": [
+        "Condition"
+      ],
+      "type": "string"
+    },
+    "subject": {
+      "additionalProperties": false,
+      "properties": {
+        "reference": {
+          "pattern": "^[ \\r\\n\\t\\S]+$",
+          "type": "string"
+        }
+      },
+      "required": [],
+      "type": "object"
+    }
+  },
+  "required": [
+    "resourceType",
+    "subject"
+  ],
+  "type": "object"
+}

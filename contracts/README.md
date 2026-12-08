@@ -10,19 +10,23 @@ Nguồn duy nhất cho các năng lực mà ứng dụng Tầng 3 cung cấp và
 | Đường dẫn | Nội dung |
 | --- | --- |
 | `capabilities/<slug>.json` | Một hợp đồng: phiên bản, bên cung cấp, bên gọi, mục đích được phép, có cho cấp cứu không, tiêu đề, mô tả, schema vào/ra, thời gian chờ |
-| `examples/<slug>.json` | Một cặp `input`/`output` hợp lệ, dùng cho test và dữ liệu demo |
+| `examples/<slug>.json` | Cặp `input`/`output` chính và các cặp bổ sung trong `additionalExamples` nếu có |
 | `index.mjs`, `index.d.ts` | Thư viện dùng chung (không phụ thuộc thư viện ngoài) |
 
-Schema dùng đúng profile payload của Junctura: `object` (bắt buộc `properties`, `required`, `additionalProperties: false`), `array` (bắt buộc `maxItems`), `string` (bắt buộc `maxLength`), `integer`/`number` (bắt buộc `minimum`/`maximum`), `boolean`, `null`. Profile không có `enum` hay `pattern`, nên các giá trị cố định (ví dụ `severity`: `mild | moderate | severe`) được ghi trong `description` và do bên cung cấp đảm bảo.
+Các hợp đồng chưa dùng FHIR dùng profile payload của Junctura: `object` (bắt buộc `properties`, `required`, `additionalProperties: false`), `array` (bắt buộc `maxItems`), `string` (bắt buộc `maxLength`), `integer`/`number` (bắt buộc `minimum`/`maximum`), `boolean`, `null`. Profile không có `enum` hay `pattern`, nên các giá trị cố định (ví dụ `severity`: `mild | moderate | severe`) được ghi trong `description` và do bên cung cấp đảm bảo.
+
+Trong phiên bản 2.0.0, `allergy-list`, `referral-summary`, `transfer-summary` và `prescription-verify` trả Bundle FHIR R4. `prescription-dispensed` nhận MedicationDispense. Mỗi hợp đồng tham chiếu một [profile rút gọn](../schemas/fhir/SOURCE.md), được gói thư viện nạp vào schema của payload tương ứng. `validateValue` kiểm tra profile và danh mục mã demo. Khả năng lõi đăng ký manifest có schema FHIR cần được xác minh riêng.
+
+Ví dụ xác minh đơn của An dùng đơn Amoxicillin giả lập ở trạng thái nháp để minh họa xung đột với dị ứng penicillin. Ví dụ ghi nhận phát thuốc dùng một đơn Amoxicillin đã phát trong seed. Mã QR dùng ID MedicationRequest và ID bệnh viện kê đơn, tương ứng với `medicationRequestId` và `hospitalId` trong đầu vào xác minh.
 
 ## Quy tắc chung
 
-- Mọi năng lực đều về **một người bệnh**. Người bệnh không nằm trong `input` mà đi qua `context.dataSubject` (Keycloak `sub` của người bệnh); Junctura kiểm tra đồng thuận của người đó trước khi cấp vé.
+- Mọi năng lực đều về **một người bệnh**. Junctura kiểm tra đồng thuận qua `context.dataSubject` (Keycloak `sub` của người bệnh) trước khi cấp vé. Payload FHIR có thể mang resource Patient tối thiểu hoặc tham chiếu Patient.
 - Bên gọi luôn khai `context.purpose`, phải nằm trong `purposes` của hợp đồng.
 - `emergency: true` (truy cập cấp cứu) chỉ dùng được với năng lực có `emergencyAccess: true`, kèm `justification`, và bị rà soát sau.
-- **Dị ứng luôn kèm `allergyState`** (`allergy-list`, `pre-visit-summary`): `recorded` (có dị ứng đã ghi nhận), `none-known` (nhân viên đã xác nhận chưa biết dị ứng nào) hoặc `not-recorded` (chưa ghi nhận). Mảng `allergies` rỗng với `not-recorded` **không** có nghĩa là không dị ứng; bên gọi phải hiển thị "chưa ghi nhận dị ứng".
+- `pre-visit-summary` dùng `allergyState`: `recorded` (có dị ứng đã ghi nhận), `none-known` (nhân viên đã xác nhận chưa biết dị ứng nào) hoặc `not-recorded` (chưa ghi nhận). Mảng `allergies` rỗng với `not-recorded` **không** có nghĩa là không dị ứng; bên gọi phải hiển thị "chưa ghi nhận dị ứng". Với `allergy-list`, Bundle chỉ chứa Patient khi không có resource dị ứng đã ghi nhận.
 - Dữ liệu trả về là **tối thiểu**: ví dụ `claim-verify` chỉ trả `matches` có/không, không có chẩn đoán.
-- DX-OS tính digest từ toàn bộ manifest, bao gồm phần mô tả và `timeoutMs`. Mọi thay đổi manifest cần một phiên bản hợp đồng mới. Cả sáu hợp đồng hiện có thời hạn gọi 8 giây. Ví dụ và hồ sơ giả lập dùng mã `DEMO-` trong trường chuỗi hiện có.
+- DX-OS tính digest từ toàn bộ manifest, bao gồm phần mô tả và `timeoutMs`. Mọi thay đổi manifest cần một phiên bản hợp đồng mới. Các hợp đồng có thời hạn gọi 8 giây.
 
 ## Dùng trong ứng dụng
 
@@ -30,7 +34,7 @@ Schema dùng đúng profile payload của Junctura: `object` (bắt buộc `prop
 import { buildManifest, checkContext, validateValue, getContract } from "@junctura/health-contracts";
 
 // Bên cung cấp: đăng ký manifest với ID ứng dụng đã enroll.
-const manifest = buildManifest("allergy-list", process.env.JUNCTURA_APP_ID);
+const manifest = buildManifest("pre-visit-summary", process.env.JUNCTURA_APP_ID);
 
 // Bên cung cấp: sau khi đổi vé (SDK redeemTicket), kiểm tra context rồi mới trả dữ liệu.
 const decision = checkContext("allergy-list", redeemed.context);

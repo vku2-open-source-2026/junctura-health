@@ -1,0 +1,11 @@
+[
+  "Patient.address.district",
+  "Patient.address.text",
+  "Patient.birthDate",
+  "Patient.gender",
+  "Patient.id",
+  "Patient.name.family",
+  "Patient.name.given",
+  "Patient.name.text",
+  "Patient.resourceType"
+]

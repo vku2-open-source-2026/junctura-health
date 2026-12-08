@@ -1,0 +1,151 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "basedOn": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "reference": {
+            "pattern": "^[ \\r\\n\\t\\S]+$",
+            "type": "string"
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "minItems": 1,
+      "type": "array"
+    },
+    "id": {
+      "pattern": "^[A-Za-z0-9\\-\\.]{1,64}$",
+      "type": "string"
+    },
+    "intent": {
+      "enum": [
+        "proposal",
+        "plan",
+        "directive",
+        "order",
+        "original-order",
+        "reflex-order",
+        "filler-order",
+        "instance-order",
+        "option"
+      ],
+      "pattern": "^[^\\s]+(\\s[^\\s]+)*$",
+      "type": "string"
+    },
+    "performer": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "reference": {
+            "pattern": "^[ \\r\\n\\t\\S]+$",
+            "type": "string"
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "minItems": 1,
+      "type": "array"
+    },
+    "priority": {
+      "enum": [
+        "routine",
+        "urgent",
+        "asap",
+        "stat"
+      ],
+      "pattern": "^[^\\s]+(\\s[^\\s]+)*$",
+      "type": "string"
+    },
+    "reasonCode": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "coding": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "code": {
+                  "pattern": "^[^\\s]+(\\s[^\\s]+)*$",
+                  "type": "string"
+                },
+                "display": {
+                  "pattern": "^[ \\r\\n\\t\\S]+$",
+                  "type": "string"
+                },
+                "system": {
+                  "pattern": "^\\S*$",
+                  "type": "string"
+                }
+              },
+              "required": [],
+              "type": "object"
+            },
+            "minItems": 1,
+            "type": "array"
+          },
+          "text": {
+            "pattern": "^[ \\r\\n\\t\\S]+$",
+            "type": "string"
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "minItems": 1,
+      "type": "array"
+    },
+    "requester": {
+      "additionalProperties": false,
+      "properties": {
+        "reference": {
+          "pattern": "^[ \\r\\n\\t\\S]+$",
+          "type": "string"
+        }
+      },
+      "required": [],
+      "type": "object"
+    },
+    "resourceType": {
+      "enum": [
+        "ServiceRequest"
+      ],
+      "type": "string"
+    },
+    "status": {
+      "enum": [
+        "draft",
+        "active",
+        "on-hold",
+        "revoked",
+        "completed",
+        "entered-in-error",
+        "unknown"
+      ],
+      "pattern": "^[^\\s]+(\\s[^\\s]+)*$",
+      "type": "string"
+    },
+    "subject": {
+      "additionalProperties": false,
+      "properties": {
+        "reference": {
+          "pattern": "^[ \\r\\n\\t\\S]+$",
+          "type": "string"
+        }
+      },
+      "required": [],
+      "type": "object"
+    }
+  },
+  "required": [
+    "intent",
+    "resourceType",
+    "status",
+    "subject"
+  ],
+  "type": "object"
+}

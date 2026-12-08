@@ -1,0 +1,806 @@
+{
+  "$defs": {
+    "AllergyIntolerance": {
+      "additionalProperties": false,
+      "properties": {
+        "clinicalStatus": {
+          "additionalProperties": false,
+          "properties": {
+            "coding": {
+              "items": {
+                "additionalProperties": false,
+                "properties": {
+                  "code": {
+                    "pattern": "^[^\\s]+(\\s[^\\s]+)*$",
+                    "type": "string"
+                  },
+                  "display": {
+                    "pattern": "^[ \\r\\n\\t\\S]+$",
+                    "type": "string"
+                  },
+                  "system": {
+                    "pattern": "^\\S*$",
+                    "type": "string"
+                  }
+                },
+                "required": [],
+                "type": "object"
+              },
+              "minItems": 1,
+              "type": "array"
+            },
+            "text": {
+              "pattern": "^[ \\r\\n\\t\\S]+$",
+              "type": "string"
+            }
+          },
+          "required": [],
+          "type": "object"
+        },
+        "code": {
+          "additionalProperties": false,
+          "properties": {
+            "coding": {
+              "items": {
+                "additionalProperties": false,
+                "properties": {
+                  "code": {
+                    "pattern": "^[^\\s]+(\\s[^\\s]+)*$",
+                    "type": "string"
+                  },
+                  "display": {
+                    "pattern": "^[ \\r\\n\\t\\S]+$",
+                    "type": "string"
+                  },
+                  "system": {
+                    "pattern": "^\\S*$",
+                    "type": "string"
+                  }
+                },
+                "required": [],
+                "type": "object"
+              },
+              "minItems": 1,
+              "type": "array"
+            },
+            "text": {
+              "pattern": "^[ \\r\\n\\t\\S]+$",
+              "type": "string"
+            }
+          },
+          "required": [],
+          "type": "object"
+        },
+        "criticality": {
+          "enum": [
+            "low",
+            "high",
+            "unable-to-assess"
+          ],
+          "type": "string"
+        },
+        "id": {
+          "pattern": "^[A-Za-z0-9\\-\\.]{1,64}$",
+          "type": "string"
+        },
+        "patient": {
+          "additionalProperties": false,
+          "properties": {
+            "reference": {
+              "pattern": "^[ \\r\\n\\t\\S]+$",
+              "type": "string"
+            }
+          },
+          "required": [],
+          "type": "object"
+        },
+        "reaction": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "manifestation": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "text": {
+                      "pattern": "^[ \\r\\n\\t\\S]+$",
+                      "type": "string"
+                    }
+                  },
+                  "required": [],
+                  "type": "object"
+                },
+                "minItems": 1,
+                "type": "array"
+              },
+              "severity": {
+                "enum": [
+                  "mild",
+                  "moderate",
+                  "severe"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "manifestation"
+            ],
+            "type": "object"
+          },
+          "minItems": 1,
+          "type": "array"
+        },
+        "resourceType": {
+          "enum": [
+            "AllergyIntolerance"
+          ],
+          "type": "string"
+        }
+      },
+      "required": [
+        "patient",
+        "resourceType"
+      ],
+      "type": "object"
+    },
+    "Condition": {
+      "additionalProperties": false,
+      "properties": {
+        "clinicalStatus": {
+          "additionalProperties": false,
+          "properties": {
+            "coding": {
+              "items": {
+                "additionalProperties": false,
+                "properties": {
+                  "code": {
+                    "pattern": "^[^\\s]+(\\s[^\\s]+)*$",
+                    "type": "string"
+                  },
+                  "display": {
+                    "pattern": "^[ \\r\\n\\t\\S]+$",
+                    "type": "string"
+                  },
+                  "system": {
+                    "pattern": "^\\S*$",
+                    "type": "string"
+                  }
+                },
+                "required": [],
+                "type": "object"
+              },
+              "minItems": 1,
+              "type": "array"
+            },
+            "text": {
+              "pattern": "^[ \\r\\n\\t\\S]+$",
+              "type": "string"
+            }
+          },
+          "required": [],
+          "type": "object"
+        },
+        "code": {
+          "additionalProperties": false,
+          "properties": {
+            "coding": {
+              "items": {
+                "additionalProperties": false,
+                "properties": {
+                  "code": {
+                    "pattern": "^[^\\s]+(\\s[^\\s]+)*$",
+                    "type": "string"
+                  },
+                  "display": {
+                    "pattern": "^[ \\r\\n\\t\\S]+$",
+                    "type": "string"
+                  },
+                  "system": {
+                    "pattern": "^\\S*$",
+                    "type": "string"
+                  }
+                },
+                "required": [],
+                "type": "object"
+              },
+              "minItems": 1,
+              "type": "array"
+            },
+            "text": {
+              "pattern": "^[ \\r\\n\\t\\S]+$",
+              "type": "string"
+            }
+          },
+          "required": [],
+          "type": "object"
+        },
+        "id": {
+          "pattern": "^[A-Za-z0-9\\-\\.]{1,64}$",
+          "type": "string"
+        },
+        "resourceType": {
+          "enum": [
+            "Condition"
+          ],
+          "type": "string"
+        },
+        "subject": {
+          "additionalProperties": false,
+          "properties": {
+            "reference": {
+              "pattern": "^[ \\r\\n\\t\\S]+$",
+              "type": "string"
+            }
+          },
+          "required": [],
+          "type": "object"
+        }
+      },
+      "required": [
+        "resourceType",
+        "subject"
+      ],
+      "type": "object"
+    },
+    "Encounter": {
+      "additionalProperties": false,
+      "properties": {
+        "class": {
+          "additionalProperties": false,
+          "properties": {
+            "code": {
+              "pattern": "^[^\\s]+(\\s[^\\s]+)*$",
+              "type": "string"
+            },
+            "display": {
+              "pattern": "^[ \\r\\n\\t\\S]+$",
+              "type": "string"
+            },
+            "system": {
+              "pattern": "^\\S*$",
+              "type": "string"
+            }
+          },
+          "required": [],
+          "type": "object"
+        },
+        "hospitalization": {
+          "additionalProperties": false,
+          "properties": {
+            "dischargeDisposition": {
+              "additionalProperties": false,
+              "properties": {
+                "coding": {
+                  "items": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "code": {
+                        "pattern": "^[^\\s]+(\\s[^\\s]+)*$",
+                        "type": "string"
+                      },
+                      "display": {
+                        "pattern": "^[ \\r\\n\\t\\S]+$",
+                        "type": "string"
+                      },
+                      "system": {
+                        "pattern": "^\\S*$",
+                        "type": "string"
+                      }
+                    },
+                    "required": [],
+                    "type": "object"
+                  },
+                  "minItems": 1,
+                  "type": "array"
+                },
+                "text": {
+                  "pattern": "^[ \\r\\n\\t\\S]+$",
+                  "type": "string"
+                }
+              },
+              "required": [],
+              "type": "object"
+            }
+          },
+          "required": [],
+          "type": "object"
+        },
+        "id": {
+          "pattern": "^[A-Za-z0-9\\-\\.]{1,64}$",
+          "type": "string"
+        },
+        "period": {
+          "additionalProperties": false,
+          "properties": {
+            "end": {
+              "pattern": "^([0-9]([0-9]([0-9][1-9]|[1-9]0)|[1-9]00)|[1-9]000)(-(0[1-9]|1[0-2])(-(0[1-9]|[1-2][0-9]|3[0-1])(T([01][0-9]|2[0-3]):[0-5][0-9]:([0-5][0-9]|60)(\\.[0-9]+)?(Z|(\\+|-)((0[0-9]|1[0-3]):[0-5][0-9]|14:00)))?)?)?$",
+              "type": "string"
+            },
+            "start": {
+              "pattern": "^([0-9]([0-9]([0-9][1-9]|[1-9]0)|[1-9]00)|[1-9]000)(-(0[1-9]|1[0-2])(-(0[1-9]|[1-2][0-9]|3[0-1])(T([01][0-9]|2[0-3]):[0-5][0-9]:([0-5][0-9]|60)(\\.[0-9]+)?(Z|(\\+|-)((0[0-9]|1[0-3]):[0-5][0-9]|14:00)))?)?)?$",
+              "type": "string"
+            }
+          },
+          "required": [],
+          "type": "object"
+        },
+        "resourceType": {
+          "enum": [
+            "Encounter"
+          ],
+          "type": "string"
+        },
+        "serviceProvider": {
+          "additionalProperties": false,
+          "properties": {
+            "reference": {
+              "pattern": "^[ \\r\\n\\t\\S]+$",
+              "type": "string"
+            }
+          },
+          "required": [],
+          "type": "object"
+        },
+        "status": {
+          "enum": [
+            "planned",
+            "arrived",
+            "triaged",
+            "in-progress",
+            "onleave",
+            "finished",
+            "cancelled",
+            "entered-in-error",
+            "unknown"
+          ],
+          "type": "string"
+        },
+        "subject": {
+          "additionalProperties": false,
+          "properties": {
+            "reference": {
+              "pattern": "^[ \\r\\n\\t\\S]+$",
+              "type": "string"
+            }
+          },
+          "required": [],
+          "type": "object"
+        }
+      },
+      "required": [
+        "class",
+        "resourceType",
+        "status"
+      ],
+      "type": "object"
+    },
+    "MedicationRequest": {
+      "additionalProperties": false,
+      "properties": {
+        "dispenseRequest": {
+          "additionalProperties": false,
+          "properties": {
+            "validityPeriod": {
+              "additionalProperties": false,
+              "properties": {
+                "end": {
+                  "pattern": "^([0-9]([0-9]([0-9][1-9]|[1-9]0)|[1-9]00)|[1-9]000)(-(0[1-9]|1[0-2])(-(0[1-9]|[1-2][0-9]|3[0-1])(T([01][0-9]|2[0-3]):[0-5][0-9]:([0-5][0-9]|60)(\\.[0-9]+)?(Z|(\\+|-)((0[0-9]|1[0-3]):[0-5][0-9]|14:00)))?)?)?$",
+                  "type": "string"
+                },
+                "start": {
+                  "pattern": "^([0-9]([0-9]([0-9][1-9]|[1-9]0)|[1-9]00)|[1-9]000)(-(0[1-9]|1[0-2])(-(0[1-9]|[1-2][0-9]|3[0-1])(T([01][0-9]|2[0-3]):[0-5][0-9]:([0-5][0-9]|60)(\\.[0-9]+)?(Z|(\\+|-)((0[0-9]|1[0-3]):[0-5][0-9]|14:00)))?)?)?$",
+                  "type": "string"
+                }
+              },
+              "required": [],
+              "type": "object"
+            }
+          },
+          "required": [],
+          "type": "object"
+        },
+        "dosageInstruction": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "text": {
+                "pattern": "^[ \\r\\n\\t\\S]+$",
+                "type": "string"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "minItems": 1,
+          "type": "array"
+        },
+        "id": {
+          "pattern": "^[A-Za-z0-9\\-\\.]{1,64}$",
+          "type": "string"
+        },
+        "intent": {
+          "enum": [
+            "proposal",
+            "plan",
+            "order",
+            "original-order",
+            "reflex-order",
+            "filler-order",
+            "instance-order",
+            "option"
+          ],
+          "pattern": "^[^\\s]+(\\s[^\\s]+)*$",
+          "type": "string"
+        },
+        "medicationCodeableConcept": {
+          "additionalProperties": false,
+          "properties": {
+            "coding": {
+              "items": {
+                "additionalProperties": false,
+                "properties": {
+                  "code": {
+                    "pattern": "^[^\\s]+(\\s[^\\s]+)*$",
+                    "type": "string"
+                  },
+                  "display": {
+                    "pattern": "^[ \\r\\n\\t\\S]+$",
+                    "type": "string"
+                  },
+                  "system": {
+                    "pattern": "^\\S*$",
+                    "type": "string"
+                  }
+                },
+                "required": [],
+                "type": "object"
+              },
+              "minItems": 1,
+              "type": "array"
+            },
+            "text": {
+              "pattern": "^[ \\r\\n\\t\\S]+$",
+              "type": "string"
+            }
+          },
+          "required": [],
+          "type": "object"
+        },
+        "requester": {
+          "additionalProperties": false,
+          "properties": {
+            "reference": {
+              "pattern": "^[ \\r\\n\\t\\S]+$",
+              "type": "string"
+            }
+          },
+          "required": [],
+          "type": "object"
+        },
+        "resourceType": {
+          "enum": [
+            "MedicationRequest"
+          ],
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "active",
+            "on-hold",
+            "cancelled",
+            "completed",
+            "entered-in-error",
+            "stopped",
+            "draft",
+            "unknown"
+          ],
+          "pattern": "^[^\\s]+(\\s[^\\s]+)*$",
+          "type": "string"
+        },
+        "subject": {
+          "additionalProperties": false,
+          "properties": {
+            "reference": {
+              "pattern": "^[ \\r\\n\\t\\S]+$",
+              "type": "string"
+            }
+          },
+          "required": [],
+          "type": "object"
+        }
+      },
+      "required": [
+        "id",
+        "intent",
+        "medicationCodeableConcept",
+        "resourceType",
+        "status",
+        "subject"
+      ],
+      "type": "object"
+    },
+    "Patient": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[A-Za-z0-9\\-\\.]{1,64}$",
+          "type": "string"
+        },
+        "resourceType": {
+          "enum": [
+            "Patient"
+          ],
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "resourceType"
+      ],
+      "type": "object"
+    },
+    "ServiceRequest": {
+      "additionalProperties": false,
+      "properties": {
+        "basedOn": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "reference": {
+                "pattern": "^[ \\r\\n\\t\\S]+$",
+                "type": "string"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "minItems": 1,
+          "type": "array"
+        },
+        "id": {
+          "pattern": "^[A-Za-z0-9\\-\\.]{1,64}$",
+          "type": "string"
+        },
+        "intent": {
+          "enum": [
+            "proposal",
+            "plan",
+            "directive",
+            "order",
+            "original-order",
+            "reflex-order",
+            "filler-order",
+            "instance-order",
+            "option"
+          ],
+          "pattern": "^[^\\s]+(\\s[^\\s]+)*$",
+          "type": "string"
+        },
+        "performer": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "reference": {
+                "pattern": "^[ \\r\\n\\t\\S]+$",
+                "type": "string"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "minItems": 1,
+          "type": "array"
+        },
+        "priority": {
+          "enum": [
+            "routine",
+            "urgent",
+            "asap",
+            "stat"
+          ],
+          "pattern": "^[^\\s]+(\\s[^\\s]+)*$",
+          "type": "string"
+        },
+        "reasonCode": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "coding": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "code": {
+                      "pattern": "^[^\\s]+(\\s[^\\s]+)*$",
+                      "type": "string"
+                    },
+                    "display": {
+                      "pattern": "^[ \\r\\n\\t\\S]+$",
+                      "type": "string"
+                    },
+                    "system": {
+                      "pattern": "^\\S*$",
+                      "type": "string"
+                    }
+                  },
+                  "required": [],
+                  "type": "object"
+                },
+                "minItems": 1,
+                "type": "array"
+              },
+              "text": {
+                "pattern": "^[ \\r\\n\\t\\S]+$",
+                "type": "string"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "minItems": 1,
+          "type": "array"
+        },
+        "requester": {
+          "additionalProperties": false,
+          "properties": {
+            "reference": {
+              "pattern": "^[ \\r\\n\\t\\S]+$",
+              "type": "string"
+            }
+          },
+          "required": [],
+          "type": "object"
+        },
+        "resourceType": {
+          "enum": [
+            "ServiceRequest"
+          ],
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "draft",
+            "active",
+            "on-hold",
+            "revoked",
+            "completed",
+            "entered-in-error",
+            "unknown"
+          ],
+          "pattern": "^[^\\s]+(\\s[^\\s]+)*$",
+          "type": "string"
+        },
+        "subject": {
+          "additionalProperties": false,
+          "properties": {
+            "reference": {
+              "pattern": "^[ \\r\\n\\t\\S]+$",
+              "type": "string"
+            }
+          },
+          "required": [],
+          "type": "object"
+        }
+      },
+      "required": [
+        "intent",
+        "resourceType",
+        "status",
+        "subject"
+      ],
+      "type": "object"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "entry": {
+      "allOf": [
+        {
+          "contains": {
+            "properties": {
+              "resource": {
+                "$ref": "#/$defs/Patient"
+              }
+            },
+            "required": [
+              "resource"
+            ]
+          },
+          "maxContains": 1,
+          "minContains": 1
+        },
+        {
+          "contains": {
+            "properties": {
+              "resource": {
+                "$ref": "#/$defs/Encounter"
+              }
+            },
+            "required": [
+              "resource"
+            ]
+          },
+          "minContains": 1
+        },
+        {
+          "contains": {
+            "properties": {
+              "resource": {
+                "$ref": "#/$defs/Condition"
+              }
+            },
+            "required": [
+              "resource"
+            ]
+          },
+          "minContains": 1
+        },
+        {
+          "contains": {
+            "properties": {
+              "resource": {
+                "$ref": "#/$defs/ServiceRequest"
+              }
+            },
+            "required": [
+              "resource"
+            ]
+          },
+          "maxContains": 1,
+          "minContains": 1
+        }
+      ],
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "resource": {
+            "oneOf": [
+              {
+                "$ref": "#/$defs/Patient"
+              },
+              {
+                "$ref": "#/$defs/Encounter"
+              },
+              {
+                "$ref": "#/$defs/Condition"
+              },
+              {
+                "$ref": "#/$defs/ServiceRequest"
+              },
+              {
+                "$ref": "#/$defs/AllergyIntolerance"
+              },
+              {
+                "$ref": "#/$defs/MedicationRequest"
+              }
+            ]
+          }
+        },
+        "required": [
+          "resource"
+        ],
+        "type": "object"
+      },
+      "minItems": 1,
+      "type": "array"
+    },
+    "resourceType": {
+      "enum": [
+        "Bundle"
+      ],
+      "type": "string"
+    },
+    "type": {
+      "enum": [
+        "collection"
+      ],
+      "type": "string"
+    }
+  },
+  "required": [
+    "entry",
+    "resourceType",
+    "type"
+  ],
+  "type": "object"
+}

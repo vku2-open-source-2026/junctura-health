@@ -1,0 +1,35 @@
+{
+  "provider": "junctura-hospital",
+  "consumers": [
+    "junctura-pharmacy"
+  ],
+  "purposes": [
+    "dispensing"
+  ],
+  "emergencyAccess": false,
+  "title": "Ghi nhận phát thuốc",
+  "description": "Nhà thuốc gửi MedicationDispense đến bệnh viện đã kê đơn.",
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "accepted": {
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "accepted"
+    ],
+    "additionalProperties": false
+  },
+  "sideEffects": {
+    "kind": "idempotent",
+    "description": "Ghi nhận lần phát thuốc theo ID MedicationDispense.",
+    "idempotency": "provider-key"
+  },
+  "timeoutMs": 8000,
+  "slug": "prescription-dispensed",
+  "version": "2.0.0",
+  "inputSchema": {
+    "$ref": "../../schemas/fhir/generated/medicationdispense.prescription-dispensed.json"
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "pattern": "^[A-Za-z0-9\\-\\.]{1,64}$",
+      "type": "string"
+    },
+    "resourceType": {
+      "enum": [
+        "Patient"
+      ],
+      "type": "string"
+    }
+  },
+  "required": [
+    "id",
+    "resourceType"
+  ],
+  "type": "object"
+}

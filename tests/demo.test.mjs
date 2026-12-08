@@ -46,7 +46,7 @@ test("the plan covers every application and contract", () => {
   assert.deepEqual(internalOrigins(), ["https://clinic.provider.internal:8443", "https://hospital.provider.internal:8443"]);
   const grants = planGrants();
   assert.equal(grants.length, CONTRACTS.reduce((sum, c) => sum + c.consumers.length, 0));
-  assert.equal(grants.length, 7);
+  assert.equal(grants.length, 9);
   assert.ok(grants.some(g => g.slug === "allergy-list" && g.consumer === "junctura-pharmacy"));
   assert.ok(!grants.some(g => g.consumer === "junctura-insurance" && g.slug !== "claim-verify"), "insurance only verifies claims");
   for (const app of APPS) assert.equal(new URL(app.origin).origin, app.origin);

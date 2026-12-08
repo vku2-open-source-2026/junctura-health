@@ -1,0 +1,16 @@
+[
+  "Encounter.class.code",
+  "Encounter.class.display",
+  "Encounter.class.system",
+  "Encounter.hospitalization.dischargeDisposition.coding.code",
+  "Encounter.hospitalization.dischargeDisposition.coding.display",
+  "Encounter.hospitalization.dischargeDisposition.coding.system",
+  "Encounter.hospitalization.dischargeDisposition.text",
+  "Encounter.id",
+  "Encounter.period.end",
+  "Encounter.period.start",
+  "Encounter.resourceType",
+  "Encounter.serviceProvider.reference",
+  "Encounter.status",
+  "Encounter.subject.reference"
+]

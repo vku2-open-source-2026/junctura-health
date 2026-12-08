@@ -15,18 +15,18 @@ const example = slug => JSON.parse(readFileSync(new URL(`../contracts/examples/$
 const dxos = [process.env.JUNCTURA_DXOS_DIR, ".junctura-dxos", "../junctura-dxos"]
   .filter(Boolean).map(dir => resolve(dir, "src/modules/capability/registry/manifest.mjs")).find(existsSync);
 
-test("six contracts, one file each, with consistent metadata", () => {
+test("eight contracts, one file each, with consistent metadata", () => {
   const files = readdirSync(new URL("../contracts/capabilities/", import.meta.url)).filter(name => name.endsWith(".json")).sort();
   assert.deepEqual(CONTRACTS.map(c => `${c.slug}.json`), files);
   assert.deepEqual(CONTRACTS.map(c => c.slug).sort(),
-    ["allergy-list", "claim-verify", "pre-visit-summary", "prescription-verify", "referral-summary", "vaccination-history"]);
+    ["allergy-list", "claim-verify", "pre-visit-summary", "prescription-dispensed", "prescription-verify", "referral-summary", "transfer-summary", "vaccination-history"]);
   for (const c of CONTRACTS) {
     assert.match(c.version, /^\d+\.\d+\.\d+$/, c.slug);
     assert.ok(APPS.includes(c.provider), `${c.slug}: provider`);
-    assert.ok(c.consumers.length && c.consumers.every(app => APPS.includes(app) && app !== c.provider), `${c.slug}: consumers`);
+    assert.ok(c.consumers.length && c.consumers.every(app => APPS.includes(app) && (app !== c.provider || c.slug === "transfer-summary")), `${c.slug}: consumers`);
     assert.ok(c.purposes.length && c.purposes.every(p => PURPOSE.test(p)), `${c.slug}: purposes`);
     assert.equal(typeof c.emergencyAccess, "boolean");
-    assert.equal(c.sideEffects.kind, "none", `${c.slug}: health reads have no side effects`);
+    assert.equal(c.sideEffects.kind, c.slug === "prescription-dispensed" ? "idempotent" : "none", c.slug);
     assert.ok(Object.isFrozen(c) && Object.isFrozen(c.outputSchema));
   }
 });
@@ -38,17 +38,15 @@ test("every contract has an 8000 ms timeout within the Core limits", () => {
   }
 });
 
-test("allergy outputs say whether allergies were recorded (an empty list is never \"none\")", () => {
-  for (const slug of ["allergy-list", "pre-visit-summary"]) {
-    const schema = getContract(slug).outputSchema;
-    assert.ok(schema.required.includes("allergyState"), `${slug}: allergyState is required`);
-    assert.match(schema.properties.allergyState.description, /none-known/, slug);
-    assert.match(schema.properties.allergyState.description, /not-recorded/, slug);
-    assert.equal(example(slug).output.allergyState, "recorded", slug);
-    const empty = structuredClone(example(slug).output);
-    delete empty.allergyState;
-    assert.ok(validateValue(schema, empty).some(issue => issue.path === "/allergyState"), `${slug}: output without allergyState is invalid`);
-  }
+test("pre-visit summary retains the allergy recording state", () => {
+  const slug = "pre-visit-summary", schema = getContract(slug).outputSchema;
+  assert.ok(schema.required.includes("allergyState"));
+  assert.match(schema.properties.allergyState.description, /none-known/);
+  assert.match(schema.properties.allergyState.description, /not-recorded/);
+  const output = example(slug).output;
+  assert.equal(output.allergyState, "recorded");
+  delete output.allergyState;
+  assert.ok(validateValue(schema, output).some(issue => issue.path === "/allergyState"));
 });
 
 test("every example input and output matches its schema", () => {
@@ -92,14 +90,17 @@ test("built manifests have the provider's identifiers", () => {
   assert.ok(!("extra" in getContract("referral-summary").inputSchema.properties), "manifests are copies");
 });
 
-test("referral-summary 1.0.1 keeps the manifest description used by released consumers", () => {
-  const manifest = buildManifest("referral-summary", PROVIDER);
-  assert.equal(manifest.version, "1.0.1");
-  assert.equal(manifest.outputSchema.properties.provisionalDiagnosis.properties.code.description, "Mã ICD-10.");
-  assert.match(example("referral-summary").output.provisionalDiagnosis.code, /^DEMO-/);
+test("referral-summary 2.0.0 exposes the FHIR profile and denies emergency access", () => {
+  const contract = getContract("referral-summary");
+  assert.equal(contract.fhirProfile, "bundle.referral-summary");
+  assert.equal(contract.version, "2.0.0");
+  assert.equal(contract.emergencyAccess, false);
+  assert.deepEqual(buildManifest(contract, PROVIDER).outputSchema, contract.outputSchema);
 });
 
-test("built manifests pass Junctura's own manifest validator", { skip: dxos ? false : "junctura-dxos checkout not found (set JUNCTURA_DXOS_DIR)" }, async () => {
+test("manifests using the Junctura payload profile pass Core validation", { skip: dxos ? false : "junctura-dxos checkout not found (set JUNCTURA_DXOS_DIR)" }, async () => {
   const { validateManifest } = await import(pathToFileURL(dxos).href);
-  for (const c of CONTRACTS) assert.deepEqual(validateManifest(buildManifest(c, PROVIDER)), [], c.slug);
+  for (const c of CONTRACTS.filter(contract => !contract.fhirProfile)) {
+    assert.deepEqual(validateManifest(buildManifest(c, PROVIDER)), [], c.slug);
+  }
 });
