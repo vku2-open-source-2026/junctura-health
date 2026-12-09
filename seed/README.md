@@ -21,6 +21,6 @@ npm run check:fhir
 
 ## Dữ liệu cho các lệnh demo hiện tại
 
-`legacy/` chứa ba tệp theo định dạng của các app hiện tại (`accounts.json` nằm ở `data/` vì các app đọc ở đó). `clinic.json` và `hospital.json` lưu dữ liệu 50 người bệnh giả lập, phiếu chuyển tuyến, đơn thuốc và hồ sơ chi phí. `insurance.json` lưu yêu cầu thanh toán. `data/accounts.json` lưu tài khoản tổng hợp. Mỗi người bệnh có `subject` cố định để ánh xạ tài khoản. Mật khẩu demo được cung cấp khi dựng môi trường.
+`data/` chứa bốn tệp theo định dạng các app hiện tại đọc, gồm `accounts.json`; `fhir/` chứa các resource FHIR mẫu. `clinic.json` và `hospital.json` lưu dữ liệu 50 người bệnh giả lập, phiếu chuyển tuyến, đơn thuốc và hồ sơ chi phí. `insurance.json` lưu yêu cầu thanh toán. `data/accounts.json` lưu tài khoản tổng hợp. Mỗi người bệnh có `subject` cố định để ánh xạ tài khoản. Mật khẩu demo được cung cấp khi dựng môi trường.
 
-`npm run seed:generate` và `npm run seed:check` cũng xử lý các tệp trong `legacy/`. `rebase(dataset, "YYYY-MM-DD")` dịch ngày trong các tập legacy theo cùng khoảng cách tính từ mốc `2026-11-01`. `views.mjs` giữ các ánh xạ bản ghi mà các app hiện tại dùng. Xem cách nạp tại [hướng dẫn demo](../demo/README.md).
+`npm run seed:generate` và `npm run seed:check` cũng xử lý các tệp trong `data/` và `fhir/`. `rebase(dataset, "YYYY-MM-DD")` dịch ngày trong các tập trong `data/` theo cùng khoảng cách tính từ mốc `2026-11-01`. `views.mjs` giữ các ánh xạ bản ghi mà các app hiện tại dùng. Xem cách nạp tại [hướng dẫn demo](../demo/README.md).

@@ -16,7 +16,7 @@ const referralExample = read("../contracts/examples/referral-summary.json");
 const transferExample = read("../contracts/examples/transfer-summary.json");
 const dispenseExample = read("../contracts/examples/prescription-dispensed.json");
 const drugs = read("../schemas/registry/data/drugs.json");
-const clinic = read("../seed/legacy/clinic.json");
+const clinic = read("../seed/data/clinic.json");
 const source = process.env.FHIR_R4_SCHEMA;
 const official = source ? readJson(source) : undefined;
 const patientProfile = "patient.minimal";
@@ -160,7 +160,7 @@ test("FHIR examples use the synthetic patients and distinguish the draft amoxici
 });
 
 test("An's draft prescription matches his penicillin allergy by registry group", () => {
-  const seed = read("../seed/data/an.json");
+  const seed = read("../seed/fhir/an.json");
   const pick = type => seed.find(({ resourceType }) => resourceType === type);
   const patient = pick("Patient");
   const allergy = pick("AllergyIntolerance");
@@ -179,7 +179,7 @@ test("An's draft prescription matches his penicillin allergy by registry group",
 });
 
 test("Bình's FHIR transfer connects A to B and refers back to the original referral", () => {
-  const seed = read("../seed/data/binh.json");
+  const seed = read("../seed/fhir/binh.json");
   const patient = seed.find(({ resourceType }) => resourceType === "Patient");
   const requests = seed.filter(({ resourceType }) => resourceType === "ServiceRequest");
   const [initial, transfer] = requests;

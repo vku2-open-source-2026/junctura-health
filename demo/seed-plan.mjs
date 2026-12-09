@@ -1,6 +1,6 @@
 // SPDX-FileCopyrightText: 2026 Junctura Contributors
 // SPDX-License-Identifier: Apache-2.0
-// What the demo seed writes, derived from the synthetic data in seed/legacy/.
+// What the demo seed writes, derived from the synthetic data in seed/data/.
 // Pure data and functions (no network, no files, no secrets) so the plan is
 // testable; demo/seed.mjs applies it to a running Junctura stack through each
 // application's own credentials. Records use a stable `ma` or Hospital
