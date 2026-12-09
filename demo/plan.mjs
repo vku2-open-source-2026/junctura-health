@@ -229,8 +229,15 @@ export function mergeWebClient(existing, desired) {
   const logoutUris = union(logout(existing), logout(desired));
   const baseUrl = existing.baseUrl || desired.baseUrl;
   if (baseUrl !== existing.baseUrl) changed = true;
+  // A client left over from another tenant run keeps that tenant in its hardcoded claim.
+  const protocolMappers = (existing.protocolMappers ?? []).map(mapper => {
+    const want = desired.protocolMappers?.find(item => item.name === mapper.name)?.config?.["claim.value"];
+    if (want === undefined || mapper.config?.["claim.value"] === want) return mapper;
+    changed = true;
+    return { ...mapper, config: { ...mapper.config, "claim.value": want } };
+  });
   if (!changed) return null;
-  return { ...existing, ...(baseUrl ? { baseUrl } : {}), redirectUris, webOrigins, attributes: { ...existing.attributes, [LOGOUT_URIS]: logoutUris.join("##") } };
+  return { ...existing, ...(baseUrl ? { baseUrl } : {}), redirectUris, webOrigins, protocolMappers, attributes: { ...existing.attributes, [LOGOUT_URIS]: logoutUris.join("##") } };
 }
 
 // "BS. Phạm Minh Quang" -> first name "Quang", last name "BS. Phạm Minh" (Vietnamese order).

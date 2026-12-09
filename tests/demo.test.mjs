@@ -236,6 +236,7 @@ function fakeIdentity({ honorIds = true, existing = {} } = {}) {
       users.set(body.username, `kc-${body.username}`);
       return reply(201, undefined, { location: `http://kc/users/kc-${body.username}` });
     }
+    if (method === "GET" && /^users\/[^/]+$/.test(path)) return reply(200, { id: path.slice(6), attributes: { tenant_id: ["tenant-a"] } });
     return reply(204);
   };
   const must = async (response, expected, what) => { assert.ok(expected.includes(response.status), what); return response; };
