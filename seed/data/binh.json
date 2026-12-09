@@ -1,0 +1,238 @@
+[
+  {
+    "id": "P0002",
+    "name": [
+      {
+        "text": "Trần Thị Bình"
+      }
+    ],
+    "gender": "female",
+    "birthDate": "1975",
+    "address": [
+      {
+        "text": "Hòa Minh"
+      }
+    ],
+    "resourceType": "Patient"
+  },
+  {
+    "id": "allergy-P0002",
+    "patient": {
+      "reference": "Patient/P0002"
+    },
+    "code": {
+      "coding": [
+        {
+          "system": "http://www.whocc.no/atc",
+          "code": "N02BA01"
+        }
+      ],
+      "text": "Aspirin"
+    },
+    "clinicalStatus": {
+      "coding": [
+        {
+          "system": "http://terminology.hl7.org/CodeSystem/allergyintolerance-clinical",
+          "code": "active"
+        }
+      ],
+      "text": "Đang theo dõi"
+    },
+    "reaction": [
+      {
+        "manifestation": [
+          {
+            "text": "Phù mạch, sưng môi"
+          }
+        ],
+        "severity": "moderate"
+      }
+    ],
+    "resourceType": "AllergyIntolerance"
+  },
+  {
+    "id": "cb67702c-2d1a-5599-adad-a353f27b9c6c",
+    "subject": {
+      "reference": "Patient/P0002"
+    },
+    "status": "finished",
+    "period": {
+      "start": "2026-09-15"
+    },
+    "class": {
+      "system": "http://terminology.hl7.org/CodeSystem/v3-ActCode",
+      "code": "AMB"
+    },
+    "serviceProvider": {
+      "reference": "Organization/tram-y-te-y"
+    },
+    "resourceType": "Encounter"
+  },
+  {
+    "id": "encounter-P0002",
+    "subject": {
+      "reference": "Patient/P0002"
+    },
+    "status": "finished",
+    "period": {
+      "start": "2026-09-15",
+      "end": "2026-09-15"
+    },
+    "class": {
+      "system": "http://terminology.hl7.org/CodeSystem/v3-ActCode",
+      "code": "IMP"
+    },
+    "serviceProvider": {
+      "reference": "Organization/benh-vien-a"
+    },
+    "hospitalization": {
+      "dischargeDisposition": {
+        "coding": [
+          {
+            "system": "http://terminology.hl7.org/CodeSystem/discharge-disposition",
+            "code": "other-hcf"
+          }
+        ],
+        "text": "Chuyển viện"
+      }
+    },
+    "resourceType": "Encounter"
+  },
+  {
+    "id": "73b36b22-3ed5-5f6b-a764-10213a961d9e",
+    "subject": {
+      "reference": "Patient/P0002"
+    },
+    "status": "finished",
+    "period": {
+      "start": "2026-09-15"
+    },
+    "class": {
+      "system": "http://terminology.hl7.org/CodeSystem/v3-ActCode",
+      "code": "IMP"
+    },
+    "serviceProvider": {
+      "reference": "Organization/benh-vien-b"
+    },
+    "resourceType": "Encounter"
+  },
+  {
+    "id": "condition-P0002",
+    "subject": {
+      "reference": "Patient/P0002"
+    },
+    "code": {
+      "coding": [
+        {
+          "system": "http://hl7.org/fhir/sid/icd-10",
+          "code": "J45.9"
+        }
+      ],
+      "text": "Khò khè và khó thở tái diễn"
+    },
+    "clinicalStatus": {
+      "coding": [
+        {
+          "system": "http://terminology.hl7.org/CodeSystem/condition-clinical",
+          "code": "active"
+        }
+      ],
+      "text": "Đang diễn tiến"
+    },
+    "resourceType": "Condition"
+  },
+  {
+    "id": "2a4f8101-0b64-54a3-a595-01ed6ee23a32",
+    "subject": {
+      "reference": "Patient/P0002"
+    },
+    "code": {
+      "coding": [
+        {
+          "system": "http://hl7.org/fhir/sid/icd-10",
+          "code": "J06.9"
+        }
+      ],
+      "text": "Viêm đường hô hấp trên"
+    },
+    "resourceType": "Condition"
+  },
+  {
+    "id": "CT-BINH-CHUYEN-TUYEN",
+    "subject": {
+      "reference": "Patient/P0002"
+    },
+    "intent": "order",
+    "status": "active",
+    "priority": "routine",
+    "requester": {
+      "reference": "Organization/tram-y-te-y"
+    },
+    "performer": [
+      {
+        "reference": "Organization/benh-vien-a"
+      }
+    ],
+    "reasonCode": [
+      {
+        "coding": [
+          {
+            "system": "http://hl7.org/fhir/sid/icd-10",
+            "code": "J45.9"
+          }
+        ],
+        "text": "Hen"
+      }
+    ],
+    "resourceType": "ServiceRequest"
+  },
+  {
+    "id": "CT-BINH-CHUYEN-VIEN",
+    "subject": {
+      "reference": "Patient/P0002"
+    },
+    "intent": "order",
+    "status": "active",
+    "priority": "routine",
+    "requester": {
+      "reference": "Organization/benh-vien-a"
+    },
+    "performer": [
+      {
+        "reference": "Organization/benh-vien-b"
+      }
+    ],
+    "reasonCode": [
+      {
+        "text": "qua-tai"
+      }
+    ],
+    "basedOn": [
+      {
+        "reference": "ServiceRequest/CT-BINH-CHUYEN-TUYEN"
+      }
+    ],
+    "resourceType": "ServiceRequest"
+  },
+  {
+    "id": "9ad67715-3e27-5ba5-aabb-c88bde27ce64",
+    "subject": {
+      "reference": "Patient/P0002"
+    },
+    "status": "active",
+    "intent": "order",
+    "medicationCodeableConcept": {
+      "coding": [
+        {
+          "system": "http://www.whocc.no/atc",
+          "code": "R03AC02"
+        }
+      ],
+      "text": "Salbutamol dạng hít"
+    },
+    "requester": {
+      "reference": "Organization/benh-vien-b"
+    },
+    "resourceType": "MedicationRequest"
+  }
+]

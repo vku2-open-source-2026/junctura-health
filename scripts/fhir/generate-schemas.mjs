@@ -146,6 +146,7 @@ export function generateSchemas(official, selections = selectionDir) {
     profiles[profile] = { $schema: draft, ...selectResource(official, paths, type, counts && Object.keys(counts)) };
     if (counts) bundleRules(profiles[profile], counts);
     if (type === "Patient") requireSelected(profiles[profile], profile, ["id"]);
+    if (type === "Organization") requireSelected(profiles[profile], profile, ["id", "name", "type"]);
     if (capability === "prescription-verify" && type === "Patient") {
       const patient = profiles[profile];
       requireSelected(patient, profile, ["birthDate", "name"]);

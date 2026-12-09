@@ -7,9 +7,15 @@
       "name": "Sở Y tế"
     },
     {
-      "id": "benh-vien-x",
+      "id": "benh-vien-a",
       "unitType": "benh-vien",
-      "name": "Bệnh viện",
+      "name": "Bệnh viện A",
+      "parent": "so-y-te-x"
+    },
+    {
+      "id": "benh-vien-b",
+      "unitType": "benh-vien",
+      "name": "Bệnh viện B",
       "parent": "so-y-te-x"
     },
     {

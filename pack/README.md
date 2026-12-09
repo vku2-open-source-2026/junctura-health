@@ -5,7 +5,7 @@
 
 Thư mục này là gói ngành thật của **Junctura Health — gói Y tế ở Tầng 3**, cài vào **Junctura Workspace (Tầng 2)**, theo [đặc tả gói v1 của Junctura Workspace](https://github.com/vku2-open-source-2026/junctura-workspace/blob/main/docs/PACK_FORMAT.md): `pack.json` (kê khai nhóm, loại đơn vị, loại hồ sơ, quy trình, cách mở hồ sơ và bước xử lý), `units.json` (đơn vị mẫu) và `workflows/*.bpmn20.xml` (một quy trình một tệp, có luồng nối đầy đủ từ start đến end). Workspace đọc gói qua bộ đọc gói (`readPack`) và cài qua `pack:install`; nhóm vai trò trong gói trở thành nhóm Keycloak ở Directory.
 
-Các đơn vị mẫu đều là **tổng hợp** gồm Sở Y tế, Bệnh viện, Trạm Y tế, Nhà thuốc và Bảo hiểm y tế. Gói 0.2.0 khai báo thêm nhóm Dược sĩ (`duoc-si`) và Giám định viên (`giam-dinh`).
+Các đơn vị mẫu đều là **tổng hợp**. Bệnh viện A và Bệnh viện B cùng thuộc Sở Y tế. Gói còn có Trạm Y tế, Nhà thuốc và Bảo hiểm y tế.
 
 ## Các quy trình và đối chiếu với hợp đồng Y tế sẵn có
 
@@ -13,13 +13,15 @@ ID quy trình trong gói là ổn định vĩnh viễn. Nơi một ID trùng v�
 
 | Quy trình của gói | Định nghĩa BPMN Y tế sẵn có (`workflows/`, Tầng 3) | Hợp đồng năng lực (`contracts/`) | Bản ghi lược đồ (`schemas/`) |
 | --- | --- | --- | --- |
-| `chuyentuyen` | `junctura_chuyen_tuyen` — `workflows/chuyen-tuyen.bpmn20.xml`, cùng chiều trạm y tế gửi — bệnh viện duyệt — hoàn tất | `referral-summary` | `clinic/clinic_referrals`, `hospital/hospital_admissions_v1` |
+| `chuyentuyen` | `junctura_chuyen_tuyen` — `workflows/chuyen-tuyen.bpmn20.xml`, cùng luồng tiếp nhận và chuyển viện | `referral-summary`, `transfer-summary` | `clinic/clinic_referrals`, `hospital/hospital_admissions_v1` |
 | `thanhtoan` | *(mới — không trùng `junctura_xac_minh_chi_phi`, quy trình đó là bảo hiểm xác minh chi phí, không phải duyệt chi)* | `claim-verify` (cùng mảnh chi phí điều trị) | `hospital/hospital_costs_v1`, `insurance/insurance_claims` |
 
 Ghi chú ánh xạ:
 
 - ID quy trình của gói là **khóa gọn không dấu gạch** (`chuyentuyen`, `thanhtoan`): bộ đọc gói yêu cầu `process/@id` của BPMN trùng `id` quy trình trong `pack.json`, còn chính sách nghi của Tầng 1 (DX-OS) chỉ nhận key `^[a-z][a-z0-9_]{2,63}$` — nên khóa gọn dùng chung cho cả hai nơi. `recordType` giữ nguyên ID công khai có dấu gạch (`chuyen-tuyen`, `thanh-toan`), và hai dạng viết là hai tên của cùng một nghiệp vụ, không phải một định danh dùng hai nơi.
-- BPMN của gói gắn `flowable:candidateGroups` đúng vai trò (`role`) của từng bước trong `pack.json` (`y-ta`, `bac-si`, `tai-chinh`, `lanh-dao`) — nhóm vai trò trong gói trở thành nhóm Keycloak ở Directory. Mỗi bước có nhiều quyết định (`steps[].decisions`) rẽ nhánh tại `exclusiveGateway` theo ID quyết định (`${decision == '…'}`): `reject` kết thúc hồ sơ mà không duyệt, `request-info` lặp về bước trước đó, `approve`/`forward` đi tới bước kế tiếp đã khai báo.
+- BPMN của gói gắn `flowable:candidateGroups` theo vai trò của từng bước. Gán nhóm `tiep-nhan-benh-vien-a` và `tiep-nhan-benh-vien-b` cho nhân viên tiếp nhận ở bệnh viện tương ứng.
+- Trạm và bệnh viện mở hồ sơ bằng vai trò `y-ta`. Khi bắt đầu, ứng dụng chuyển giá trị trường `don-vi-nhan` vào biến quy trình `donViNhan`. Cổng chọn đơn vị giao bước tiếp nhận cho nhóm của A hoặc B. Bước tiếp nhận cho phép **Nhận**, **Trả lại** và **Chuyển viện**. Khi trả lại, ứng dụng kiểm lý do có nội dung sau khi bỏ khoảng trắng hai đầu và gửi biến `reason`.
+- Khi chọn **Chuyển viện**, nhân viên chọn bệnh viện còn lại và xác nhận một trong hai lý do `qua-tai` hoặc `nguoi-benh-yeu-cau`. Khi hoàn tất bước xác nhận, ứng dụng cập nhật biến `donViNhan` từ trường `don-vi-nhan` và gửi mã lý do trong `decision` của cùng lượt hoàn tất. BPMN kiểm cả hai giá trị rồi quay lại cổng chọn đơn vị trong cùng một lượt chạy.
 - `tests/pack.test.mjs` giữ bảng trên không trôi: nó kiểm key `junctura_chuyen_tuyen` vẫn tồn tại trong `workflows/`, hai ID quy trình của gói trùng bảng, mọi quyết định được định tuyến đúng và cả hai định nghĩa của gói qua chính sách nghi của DX-OS (`validateDefinition(includeTasks: true)`).
 
 ## Phiên bản tương thích

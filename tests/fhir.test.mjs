@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import {
-  buildAllergyIntolerance, buildBundle, buildMedicationRequest, buildPatient,
+  buildAllergyIntolerance, buildBundle, buildMedicationRequest, buildPatient, getDemoCatalog,
   readAllergyIntolerance, readBundle, validateOfficial, validateResource,
 } from "../contracts/fhir/index.mjs";
 import { generateSchemas, generatedDir, readJson, selectResource, serializeSchema } from "../scripts/fhir/generate-schemas.mjs";
@@ -13,7 +13,7 @@ const read = path => readJson(new URL(path, import.meta.url));
 const allergyExample = read("../contracts/examples/allergy-list.json");
 const verifyExample = read("../contracts/examples/prescription-verify.json");
 const referralExample = read("../contracts/examples/referral-summary.json");
-const clinic = read("../seed/data/clinic.json");
+const clinic = read("../seed/legacy/clinic.json");
 const source = process.env.FHIR_R4_SCHEMA;
 const official = source ? readJson(source) : undefined;
 const patientProfile = "patient.minimal";
@@ -120,4 +120,57 @@ test("FHIR examples use the synthetic patients and distinguish the draft amoxici
   assert.equal(identity.birthDate, String(an.birthYear));
   assert.equal(rx.status, "draft");
   assert.equal(rx.medicationCodeableConcept.coding[0].code, "J01CA04");
+});
+
+test("An's draft prescription matches his penicillin allergy prefix in the shared catalog", () => {
+  const seed = read("../seed/data/an.json");
+  const pick = type => seed.find(({ resourceType }) => resourceType === type);
+  const patient = pick("Patient");
+  const allergy = pick("AllergyIntolerance");
+  const rx = pick("MedicationRequest");
+  const [group] = allergy.code.coding;
+  const [drug] = rx.medicationCodeableConcept.coding;
+  assert.equal(patient.name[0].text, "Nguyễn Văn An");
+  assert.equal(allergy.patient.reference, `Patient/${patient.id}`);
+  assert.equal(rx.subject.reference, allergy.patient.reference);
+  assert.equal(rx.status, "draft");
+  assert.equal(group.system, drug.system);
+  assert.equal(group.code, "J01C");
+  assert.equal(drug.code, "J01CA04");
+  assert.ok(Object.hasOwn(getDemoCatalog().allergyGroups, group.code));
+  assert.ok(drug.code.startsWith(group.code));
+  assert.equal(rx.id, verifyExample.input.medicationRequestId);
+  assert.equal(rx.requester.reference, `Organization/${verifyExample.input.hospitalId}`);
+});
+
+test("Bình's FHIR transfer connects A to B and refers back to the original referral", () => {
+  const seed = read("../seed/data/binh.json");
+  const patient = seed.find(({ resourceType }) => resourceType === "Patient");
+  const requests = seed.filter(({ resourceType }) => resourceType === "ServiceRequest");
+  const [initial, transfer] = requests;
+  assert.equal(patient.name[0].text, "Trần Thị Bình");
+  assert.equal(initial.requester.reference, "Organization/tram-y-te-y");
+  assert.equal(transfer.requester.reference, initial.performer[0].reference);
+  assert.equal(transfer.requester.reference, "Organization/benh-vien-a");
+  assert.equal(transfer.performer[0].reference, "Organization/benh-vien-b");
+  assert.equal(transfer.basedOn[0].reference, `ServiceRequest/${initial.id}`);
+  assert.equal(transfer.reasonCode[0].text, "qua-tai");
+  const encounter = seed.find(resource => resource.serviceProvider?.reference === transfer.requester.reference);
+  assert.equal(encounter.status, "finished");
+  assert.equal(encounter.hospitalization.dischargeDisposition.coding[0].code, "other-hcf");
+  const rx = seed.find(({ resourceType }) => resourceType === "MedicationRequest");
+  assert.equal(rx.requester.reference, transfer.performer[0].reference);
+});
+
+test("the ATC and ICD-10 subsets contain exactly the codes used by the FHIR seed", () => {
+  const resources = [...read("../seed/data/an.json"), ...read("../seed/data/binh.json")];
+  const { systems } = getDemoCatalog();
+  for (const system of ["http://www.whocc.no/atc", "http://hl7.org/fhir/sid/icd-10"]) {
+    const used = new Set(resources.flatMap(resource =>
+      [resource.code, resource.medicationCodeableConcept, ...(resource.reasonCode ?? [])]
+        .flatMap(concept => concept?.coding ?? [])
+        .filter(coding => coding.system === system)
+        .map(coding => coding.code)));
+    assert.deepEqual(used, new Set(Object.keys(systems[system])));
+  }
 });

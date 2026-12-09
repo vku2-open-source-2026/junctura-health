@@ -1,7 +1,7 @@
 {
   "formatVersion": 1,
   "id": "health",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "name": "Gói Y tế",
   "description": "Gói ngành Y tế của Junctura Health: quy trình chuyển tuyến giữa trạm y tế và bệnh viện, và quy trình thanh toán giữa bệnh viện với sở y tế. Toàn bộ đơn vị và dữ liệu chỉ mang tính tổng hợp, không phải người hay đơn vị thật.",
   "language": "vi",
@@ -16,6 +16,14 @@
       "id": "bac-si",
       "name": "Bác sĩ",
       "description": "Khám, chỉ định điều trị và phản hồi kết quả."
+    },
+    {
+      "id": "tiep-nhan-benh-vien-a",
+      "name": "Tiếp nhận Bệnh viện A"
+    },
+    {
+      "id": "tiep-nhan-benh-vien-b",
+      "name": "Tiếp nhận Bệnh viện B"
     },
     {
       "id": "tai-chinh",
@@ -64,7 +72,7 @@
     {
       "id": "chuyen-tuyen",
       "name": "Hồ sơ chuyển tuyến",
-      "description": "Chuyển người bệnh từ trạm y tế lên bệnh viện tuyến trên."
+      "description": "Chuyển người bệnh từ trạm y tế hoặc giữa hai bệnh viện."
     },
     {
       "id": "thanh-toan",
@@ -76,17 +84,24 @@
     {
       "id": "chuyentuyen",
       "name": "Chuyển tuyến",
-      "description": "Trạm y tế gửi người bệnh, bệnh viện tiếp nhận, điều trị và phản hồi kết quả về trạm.",
+      "description": "Trạm y tế hoặc bệnh viện gửi hồ sơ. Bệnh viện nhận, trả lại hoặc chuyển đến bệnh viện còn lại.",
       "recordType": "chuyen-tuyen",
       "bpmn": "workflows/chuyen-tuyen.bpmn20.xml",
-      "senderUnitTypes": ["tram-y-te"],
+      "senderUnitTypes": ["tram-y-te", "benh-vien"],
       "receiverUnitTypes": ["benh-vien", "tram-y-te"],
       "senderGroups": ["y-ta"],
-      "receiverGroups": ["y-ta", "bac-si"],
+      "receiverGroups": ["tiep-nhan-benh-vien-a", "tiep-nhan-benh-vien-b", "bac-si"],
       "open": {
         "role": "y-ta",
         "form": {
           "fields": [
+            {
+              "id": "don-vi-nhan",
+              "label": "Đơn vị nhận",
+              "type": "select",
+              "options": ["benh-vien-a", "benh-vien-b"],
+              "required": true
+            },
             {
               "id": "ly-do-chuyen-tuyen",
               "label": "Lý do chuyển tuyến",
@@ -104,10 +119,9 @@
       },
       "steps": [
         {
-          "id": "tiep-nhan-benh-nhan",
-          "name": "Tiếp nhận người bệnh",
-          "description": "Bệnh viện ghi nhận người bệnh được chuyển tuyến và gán mã chuyển tuyến.",
-          "role": "y-ta",
+          "id": "tiep-nhan-a",
+          "name": "Tiếp nhận tại Bệnh viện A",
+          "role": "tiep-nhan-benh-vien-a",
           "unitTypes": ["benh-vien"],
           "deadlineDays": 1,
           "form": {
@@ -121,15 +135,114 @@
           },
           "decisions": [
             {
-              "id": "tiep-nhan",
-              "label": "Tiếp nhận điều trị",
+              "id": "nhan",
+              "label": "Nhận",
               "outcome": "approve"
             },
             {
-              "id": "tu-choi-tiep-nhan",
-              "label": "Từ chối tiếp nhận",
+              "id": "tra-lai",
+              "label": "Trả lại",
               "outcome": "reject",
               "requiresReason": true
+            },
+            {
+              "id": "chuyen-vien",
+              "label": "Chuyển viện",
+              "outcome": "forward"
+            }
+          ]
+        },
+        {
+          "id": "chuyen-vien-a",
+          "name": "Chọn đơn vị và lý do chuyển viện",
+          "role": "tiep-nhan-benh-vien-a",
+          "unitTypes": ["benh-vien"],
+          "deadlineDays": 1,
+          "form": {
+            "fields": [
+              {
+                "id": "don-vi-nhan",
+                "label": "Đơn vị nhận mới",
+                "type": "select",
+                "options": ["benh-vien-b"],
+                "required": true
+              }
+            ]
+          },
+          "decisions": [
+            {
+              "id": "qua-tai",
+              "label": "Chuyển viện vì quá tải",
+              "outcome": "forward"
+            },
+            {
+              "id": "nguoi-benh-yeu-cau",
+              "label": "Chuyển viện theo yêu cầu của người bệnh",
+              "outcome": "forward"
+            }
+          ]
+        },
+        {
+          "id": "tiep-nhan-b",
+          "name": "Tiếp nhận tại Bệnh viện B",
+          "role": "tiep-nhan-benh-vien-b",
+          "unitTypes": ["benh-vien"],
+          "deadlineDays": 1,
+          "form": {
+            "fields": [
+              {
+                "id": "ma-chuyen-tuyen",
+                "label": "Mã chuyển tuyến",
+                "type": "text"
+              }
+            ]
+          },
+          "decisions": [
+            {
+              "id": "nhan",
+              "label": "Nhận",
+              "outcome": "approve"
+            },
+            {
+              "id": "tra-lai",
+              "label": "Trả lại",
+              "outcome": "reject",
+              "requiresReason": true
+            },
+            {
+              "id": "chuyen-vien",
+              "label": "Chuyển viện",
+              "outcome": "forward"
+            }
+          ]
+        },
+        {
+          "id": "chuyen-vien-b",
+          "name": "Chọn đơn vị và lý do chuyển viện",
+          "role": "tiep-nhan-benh-vien-b",
+          "unitTypes": ["benh-vien"],
+          "deadlineDays": 1,
+          "form": {
+            "fields": [
+              {
+                "id": "don-vi-nhan",
+                "label": "Đơn vị nhận mới",
+                "type": "select",
+                "options": ["benh-vien-a"],
+                "required": true
+              }
+            ]
+          },
+          "decisions": [
+            {
+              "id": "qua-tai",
+              "label": "Chuyển viện vì quá tải",
+              "outcome": "forward"
+            },
+            {
+              "id": "nguoi-benh-yeu-cau",
+              "label": "Chuyển viện theo yêu cầu của người bệnh",
+              "outcome": "forward"
             }
           ]
         },
@@ -146,12 +259,6 @@
                 "id": "chan-doan",
                 "label": "Chẩn đoán",
                 "type": "text-multiline"
-              },
-              {
-                "id": "phuong-an",
-                "label": "Phương án điều trị",
-                "type": "select",
-                "options": ["Điều trị tại bệnh viện", "Chuyển tiếp tuyến trên"]
               }
             ]
           },
@@ -160,12 +267,6 @@
               "id": "dieu-tri",
               "label": "Tiếp nhận điều trị",
               "outcome": "approve"
-            },
-            {
-              "id": "chuyen-tiep",
-              "label": "Chuyển tiếp tuyến trên",
-              "outcome": "forward",
-              "requiresReason": true
             },
             {
               "id": "tu-choi",
@@ -177,10 +278,10 @@
         },
         {
           "id": "phan-hoi-ket-qua",
-          "name": "Phản hồi kết quả về trạm",
-          "description": "Bệnh viện gửi kết luận điều trị về trạm y tế gửi người bệnh.",
+          "name": "Phản hồi kết quả về đơn vị gửi",
+          "description": "Bệnh viện gửi kết luận điều trị về đơn vị gửi người bệnh.",
           "role": "bac-si",
-          "unitTypes": ["tram-y-te"],
+          "unitTypes": ["tram-y-te", "benh-vien"],
           "deadlineDays": 3,
           "form": {
             "fields": [
@@ -199,7 +300,7 @@
           "decisions": [
             {
               "id": "gui-ket-qua",
-              "label": "Gửi kết quả về trạm y tế",
+              "label": "Gửi kết quả",
               "outcome": "approve"
             }
           ]

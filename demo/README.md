@@ -29,7 +29,7 @@ Bật Docker trước khi chạy các lệnh demo. Lệnh dùng trực tiếp c�
 
 | Thành phần | Chi tiết |
 | --- | --- |
-| Tài khoản | 55 tài khoản từ `seed/data/accounts.json` (5 nhân viên, 50 người bệnh), cùng một mật khẩu demo |
+| Tài khoản | 55 tài khoản từ `seed/legacy/accounts.json` (5 nhân viên, 50 người bệnh), cùng một mật khẩu demo |
 | Ứng dụng | 5 ứng dụng (`health-clinic`, `health-hospital`, `health-myhealth`, `health-pharmacy`, `health-insurance`), mỗi ứng dụng có client backend và client web (PKCE) `health-<tên>-web` |
 | Ứng dụng của Workspace | Tên `junctura-health-portal` là tên đăng ký cũ, hiện dùng cho Junctura Workspace (Tầng 2). Lệnh đăng ký ứng dụng này với client backend `health-portal-backend` và client web `health-portal-web`. Workspace dùng các client này để đăng nhập và gọi Tầng 1. Ứng dụng không công bố năng lực và không cấp grant. Giữ nguyên tên để các tệp `.env.suite.workspace` đã tạo vẫn dùng được. |
 | Năng lực | 6 năng lực từ `contracts/`, đã kiểm tra, duyệt và công bố |
@@ -38,13 +38,13 @@ Bật Docker trước khi chạy các lệnh demo. Lệnh dùng trực tiếp c�
 
 Chạy lại lệnh để bổ sung cấu hình còn thiếu hoặc chỉnh lại cấu hình Hospital nếu đã lệch.
 
-Trước khi chạy setup, cài hai đơn vị từ `pack/units.json` và thêm nhân viên Hospital trong seed (hiện có `bacsi.benhvien`) vào thư mục `benh-vien-x`. Sau khi đăng ký ứng dụng, lệnh gắn Hospital (`health-hospital`) vào đơn vị triển khai `benh-vien-x` do `so-y-te-x` sở hữu. Lệnh giữ các đơn vị đã gắn và cấp vai trò `editor` cho các nhân viên này. Nếu thiếu đơn vị hoặc nhân viên chưa là thành viên, lệnh cảnh báo rồi tiếp tục các bước setup khác. Sau khi được phân công, nhân viên cần đăng nhập lại để đổi token thay mặt người dùng.
+Trước khi chạy setup, cài các đơn vị từ `pack/units.json` và thêm nhân viên Hospital trong seed (hiện có `bacsi.benhvien`) vào thư mục `benh-vien-a`. Sau khi đăng ký ứng dụng, lệnh gắn Hospital (`health-hospital`) vào đơn vị triển khai `benh-vien-a` do `so-y-te-x` sở hữu. Lệnh giữ các đơn vị đã gắn và cấp vai trò `editor` cho các nhân viên này. Nếu thiếu đơn vị hoặc nhân viên chưa là thành viên, lệnh cảnh báo rồi tiếp tục các bước setup khác. Sau khi được phân công, nhân viên cần đăng nhập lại để đổi token thay mặt người dùng.
 
-`demo:setup` cấu hình phạm vi tùy chọn `hospital-data-unit` trong Keycloak cho client backend Hospital, kể cả khi dùng `--isolated`. Tài khoản dịch vụ nhận thuộc tính `hospital_data_unit=benh-vien-x`. Khi Hospital yêu cầu phạm vi này, mapper thêm claim `junctura_unit` kiểu chuỗi vào token truy cập và phản hồi introspection. Lệnh để trống thuộc tính `junctura_unit` của tài khoản dịch vụ để token thông thường vẫn có phạm vi toàn ứng dụng.
+`demo:setup` cấu hình phạm vi tùy chọn `hospital-data-unit` trong Keycloak cho client backend Hospital, kể cả khi dùng `--isolated`. Tài khoản dịch vụ nhận thuộc tính `hospital_data_unit=benh-vien-a`. Khi Hospital yêu cầu phạm vi này, mapper thêm claim `junctura_unit` kiểu chuỗi vào token truy cập và phản hồi introspection. Lệnh để trống thuộc tính `junctura_unit` của tài khoản dịch vụ để token thông thường vẫn có phạm vi toàn ứng dụng.
 
 ## Nạp dữ liệu demo
 
-Sau khi `npm run demo:setup` chạy xong, dùng `npm run demo:seed` để nạp dữ liệu y tế mẫu từ `seed/data/` vào hệ thống đang chạy.
+Sau khi `npm run demo:setup` chạy xong, dùng `npm run demo:seed` để nạp dữ liệu y tế mẫu từ `seed/legacy/` vào hệ thống đang chạy.
 
 ```sh
 npm run demo:seed -- --tenant production   # tenant phải khớp JUNCTURA_TENANT trong file env
@@ -73,7 +73,7 @@ Các file nằm trong `.junctura/demo/`. Repo đã thêm thư mục này vào `.
 
 | File | Nội dung |
 | --- | --- |
-| `<repo-app>.env` | Thông tin kết nối riêng của từng ứng dụng gồm `JUNCTURA_URL`, `JUNCTURA_APP_ID`, client backend và secret, client web, cổng. Tệp `junctura-hospital.env` có thêm `JUNCTURA_UNIT=benh-vien-x`. |
+| `<repo-app>.env` | Thông tin kết nối riêng của từng ứng dụng gồm `JUNCTURA_URL`, `JUNCTURA_APP_ID`, client backend và secret, client web, cổng. Tệp `junctura-hospital.env` có thêm `JUNCTURA_UNIT=benh-vien-a`. |
 | `accounts.env` | Mật khẩu demo dùng chung, sinh ngẫu nhiên một lần nếu không đặt `DEMO_PASSWORD` |
 | `subjects.json` | Ánh xạ `subject` trong dữ liệu mẫu sang `subject` thật do Keycloak cấp |
 | `app-ids/` | ID ứng dụng và ánh xạ định danh demo cho container Hospital và MyHealth, không chứa client secret |

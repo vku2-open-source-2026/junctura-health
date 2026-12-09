@@ -1,0 +1,49 @@
+{
+  "sources": {
+    "http://www.whocc.no/atc": {
+      "publisher": "WHO Collaborating Centre for Drug Statistics Methodology",
+      "url": "https://atcddd.fhi.no/atc_ddd_index/",
+      "terms": "https://atcddd.fhi.no/copyright_disclaimer/",
+      "version": "ATC/DDD Index 2026",
+      "date": "2026-01-20"
+    },
+    "http://hl7.org/fhir/sid/icd-10": {
+      "publisher": "World Health Organization",
+      "url": "https://icd.who.int/browse10/2019/en",
+      "terms": "https://icd.who.int/browse10/Content/statichtml/ICD10Volume2_en_2019.pdf#page=2",
+      "version": "ICD-10, Sixth Edition (2019)",
+      "date": "2019"
+    }
+  },
+  "drugs": [
+    { "atc": "J01CA04", "name": "Amoxicillin" },
+    { "atc": "N02BA01", "name": "Aspirin" },
+    { "atc": "R03AC02", "name": "Salbutamol dạng hít" }
+  ],
+  "allergyGroups": {
+    "J01C": "Nhóm penicillin"
+  },
+  "diagnoses": {
+    "R07.4": "Đau ngực",
+    "J45.9": "Hen",
+    "J06.9": "Viêm đường hô hấp trên"
+  },
+  "hl7": {
+    "http://terminology.hl7.org/CodeSystem/v3-ActCode": {
+      "AMB": "Ngoại trú",
+      "IMP": "Nội trú"
+    },
+    "http://terminology.hl7.org/CodeSystem/discharge-disposition": {
+      "other-hcf": "Chuyển đến cơ sở y tế khác"
+    },
+    "http://terminology.hl7.org/CodeSystem/organization-type": {
+      "prov": "Cơ sở cung cấp dịch vụ y tế"
+    },
+    "http://terminology.hl7.org/CodeSystem/condition-clinical": {
+      "active": "Đang diễn tiến"
+    },
+    "http://terminology.hl7.org/CodeSystem/allergyintolerance-clinical": {
+      "active": "Đang theo dõi"
+    }
+  }
+}

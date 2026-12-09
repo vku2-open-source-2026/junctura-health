@@ -1,52 +1,26 @@
 <!-- SPDX-FileCopyrightText: 2026 Junctura Contributors -->
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 
-# Dữ liệu mẫu giả lập
+# Dữ liệu mẫu Junctura Health
 
-Toàn bộ dữ liệu ở đây là **giả lập**, do bộ sinh của dự án (`generate.mjs`) tạo ra từ bộ từ vựng nhóm tự viết (`catalog/`). Danh mục [chẩn đoán mẫu](catalog/diagnoses.json) dùng mã `DEMO-` và nhãn tiếng Việt do nhóm soạn theo Apache-2.0. Clinic đọc cùng danh mục qua `JUNCTURA_HEALTH_DIR`. Mã vắc xin theo CVX. Nguồn thuật toán sinh số giả ngẫu nhiên được ghi trong [THIRD-PARTY.md](../THIRD-PARTY.md).
+`data/` chứa các resource FHIR R4 giả lập theo profile rút gọn của `@junctura/health-fhir`. Bộ sinh dùng seed và mốc ngày cố định, giữ ID của các hồ sơ đã xuất hiện trong ví dụ hợp đồng và tạo ID ổn định cho các resource còn lại. Mọi tham chiếu trong seed trỏ đến resource có trong cùng thư mục.
 
-```sh
-npm run seed:generate   # ghi lại seed/data/*.json
-npm run seed:check      # báo lỗi nếu dữ liệu đã commit không khớp bộ sinh
-```
-
-Bộ sinh hiện vẫn xuất mã hồ sơ Insurance theo định dạng cũ. Giữ hai tệp `data/hospital.json` và `data/insurance.json` đã commit khi chạy demo claim-verify.
-
-Cùng seed (`junctura-health/v1`) luôn ra các file giống hệt nhau từng byte.
-
-## Các file
-
-| File | Ứng dụng dùng | Nội dung |
-| --- | --- | --- |
-| `data/clinic.json` | junctura-clinic | 50 người bệnh: dị ứng, bệnh mạn, thuốc đang dùng, lượt khám, tiêm chủng; phiếu chuyển tuyến |
-| `data/hospital.json` | junctura-hospital | Đơn thuốc và hồ sơ chi phí điều trị |
-| `data/insurance.json` | junctura-insurance | Yêu cầu thanh toán bảo hiểm nhận được (có vài yêu cầu không khớp bệnh viện) |
-| `data/accounts.json` | Junctura (Keycloak) | Tài khoản demo: nhân viên các cơ sở và mỗi người bệnh một tài khoản |
-
-Mỗi người bệnh có `subject` cố định. Tài khoản Keycloak được tạo với đúng `subject` đó, nên `context.dataSubject` khi gọi năng lực trỏ thẳng tới hồ sơ người bệnh. **Không lưu mật khẩu**: khi dựng hệ thống demo, mật khẩu lấy từ `.env`.
-
-## Nạp vào hệ thống demo
+| Tệp | Nội dung |
+| --- | --- |
+| `data/organizations.json` | Trạm Y tế, Bệnh viện A và Bệnh viện B từ danh mục đơn vị của gói |
+| `data/an.json` | An được chuyển tuyến từ trạm tới A. Dị ứng penicillin (`J01C`) khớp tiền tố của Amoxicillin (`J01CA04`) trong đơn nháp dùng để minh họa cảnh báo. |
+| `data/binh.json` | Bình được chuyển tuyến từ trạm tới A rồi chuyển viện tới B vì quá tải. Lượt khám ở A kết thúc với `other-hcf`. Phiếu chuyển viện tham chiếu phiếu ban đầu bằng `basedOn`. |
 
 ```sh
-npm run demo:setup -- --tenant production
-npm run demo:seed
+npm run seed:generate
+npm run seed:check
+npm run check:fhir
 ```
 
-`demo:setup` đăng ký ứng dụng, công bố năng lực và cấp grant. `demo:seed` nạp dữ liệu vào đúng app sở hữu, gồm bản ghi `benh-nhan`, `chuyen-tuyen`, `don-thuoc`, `hospital_costs_v1`, `yeu-cau-thanh-toan`, tài liệu và hồ sơ quy trình. Chạy lại không tạo trùng. Xem chi tiết ở `demo/README.md`.
+`seed:check` so sánh từng byte với đầu ra tái sinh. `check:fhir` kiểm profile, mã và tham chiếu của seed. Nguồn của danh mục ATC và ICD-10 được ghi trong [tài liệu nguồn FHIR](../schemas/fhir/SOURCE.md).
 
-## Hai người bệnh trong kịch bản demo
+## Dữ liệu cho các lệnh demo hiện tại
 
-| Tài khoản | Người bệnh | Dùng trong cảnh |
-| --- | --- | --- |
-| `benhnhan.an` | Nguyễn Văn An, 1968, dị ứng Penicillin nặng, tăng huyết áp, đái tháo đường; chuyển tuyến `CT-2026-000123`, đơn nguồn `DT-2026-004521` (Hospital cấp mã mới khi seed, xem dòng "Mã đơn demo" trong output seed), hồ sơ `HS-0L5HE99LTOGN3XSFROHPJ5E9J` | Đồng thuận, chuyển tuyến, tóm tắt trước khám, cảnh báo dị ứng khi kê Amoxicillin, nhà thuốc, bảo hiểm, thu hồi đồng thuận |
-| `benhnhan.binh` | Trần Thị Bình, 1975, dị ứng Aspirin, hen phế quản; chưa đồng thuận | Bị chặn khi không có đồng thuận, rồi truy cập cấp cứu |
+`legacy/` chứa bốn tệp theo định dạng của các app hiện tại. `clinic.json` và `hospital.json` lưu dữ liệu 50 người bệnh giả lập, phiếu chuyển tuyến, đơn thuốc và hồ sơ chi phí. `insurance.json` lưu yêu cầu thanh toán và `accounts.json` lưu tài khoản tổng hợp. Mỗi người bệnh có `subject` cố định để ánh xạ tài khoản. Mật khẩu demo được cung cấp khi dựng môi trường.
 
-Dữ liệu của An khớp với `contracts/examples/`.
-
-## Ngày tháng
-
-Mọi ngày được tính quanh ngày tham chiếu `2026-11-01`. Khi nạp vào hệ thống demo, gọi `rebase(dataset, "YYYY-MM-DD")` để dời tất cả các ngày đi cùng một khoảng, nhờ đó đơn thuốc vẫn còn hạn và lượt khám vẫn là "gần đây".
-
-## Ánh xạ sang hợp đồng
-
-`views.mjs` là cách tham chiếu chuyển bản ghi thành output của từng hợp đồng (`preVisitSummary`, `allergyList`, ...). Kết quả `null`/`undefined` nghĩa là không có bản ghi của đúng người bệnh đó; bên cung cấp phải từ chối, không trả dữ liệu của người khác.
+`npm run seed:generate` và `npm run seed:check` cũng xử lý các tệp trong `legacy/`. `rebase(dataset, "YYYY-MM-DD")` dịch ngày trong các tập legacy theo cùng khoảng cách tính từ mốc `2026-11-01`. `views.mjs` giữ các ánh xạ bản ghi mà các app hiện tại dùng. Xem cách nạp tại [hướng dẫn demo](../demo/README.md).

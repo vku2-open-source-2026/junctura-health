@@ -117,7 +117,7 @@ Khi truy cập cấp cứu, bệnh viện ghi lý do và Tầng 1 đánh dấu l
 
 ## Gói ngành cho Workspace
 
-`pack/pack.json` theo [đặc tả gói v1 của Workspace](https://github.com/vku2-open-source-2026/junctura-workspace/blob/main/docs/PACK_FORMAT.md). Gói `health@0.2.0` khai báo:
+`pack/pack.json` theo [đặc tả gói v1 của Workspace](https://github.com/vku2-open-source-2026/junctura-workspace/blob/main/docs/PACK_FORMAT.md). Gói `health@0.3.0` khai báo:
 
 - sáu nhóm xử lý: `y-ta`, `bac-si`, `tai-chinh`, `lanh-dao`, `duoc-si`, `giam-dinh`;
 - năm loại đơn vị: `so-y-te`, `benh-vien`, `tram-y-te`, `nha-thuoc`, `bao-hiem`;

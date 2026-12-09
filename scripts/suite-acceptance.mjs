@@ -37,7 +37,7 @@ export function resolvePackContract({ pack, units, workflowId = PACK_WORKFLOW_ID
   const list = Array.isArray(units?.units) ? units.units : [];
   const senderTypes = Array.isArray(workflow.senderUnitTypes) ? workflow.senderUnitTypes : [];
   const receiverTypes = Array.isArray(workflow.receiverUnitTypes) ? workflow.receiverUnitTypes : [];
-  const sender = list.find(unit => senderTypes.includes(unit?.unitType));
+  const sender = senderTypes.map(type => list.find(unit => unit?.unitType === type)).find(Boolean);
   if (!sender) throw new Error(`pack/units.json has no unit of a sender type (${senderTypes.join(", ")})`);
   const receiver = list.find(unit => unit?.id !== sender.id && receiverTypes.includes(unit?.unitType));
   if (!receiver) throw new Error(`pack/units.json has no unit of a receiver type (${receiverTypes.join(", ")})`);

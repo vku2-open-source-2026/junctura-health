@@ -48,8 +48,8 @@ Quy ước chung:
 | App chủ | Collection | Mô tả | Khoá duy nhất | Trường chỉ mục | Trường nhạy cảm | Nguồn (tệp) |
 |---|---|---|---|---|---|---|
 | registry | `patients` | Danh mục người bệnh dùng chung cho nhóm app Y tế | `patientId` | `patientId` | `patientId`, `subject`, `patientName`, `birthYear`, `sex`, `ward`, `phone`, `insuranceNo` | `seed/generate.mjs`; `junctura-clinic/server/data.mjs` (bảng `patients`) |
-| registry | `icd10` | Danh mục mã bệnh ICD-10 | — | `code` | — | Bộ mã ICD-10 được xác minh quyền sử dụng theo cấu hình triển khai. Mã `DEMO-` dùng `seed/catalog/diagnoses.json` và không thuộc collection này. |
-| registry | `drugs` | Danh mục thuốc (tên + hàm lượng) | — | `name` | — | `seed/catalog/drugs.mjs` (`HOSPITAL_DRUGS`) |
+| registry | `icd10` | Danh mục mã bệnh ICD-10 | — | `code` | — | Danh mục demo tại `getDemoCatalog().systems["http://hl7.org/fhir/sid/icd-10"]` của `@junctura/health-fhir`. |
+| registry | `drugs` | Danh mục hoạt chất thuốc demo | `atc` | `atc`, `name` | — | `getDemoCatalog().drugs` của `@junctura/health-fhir` |
 | registry | `vaccines` | Danh mục vắc xin (mã, tên, số mũi của lịch tiêm) | `code` | `code` | — | `seed/catalog/vaccines-adult.mjs`; `junctura-clinic/server/vaccines.mjs` |
 | registry | `service_prices` | Bảng giá dịch vụ — chưa có nguồn, để trống | — | — | — | — |
 | clinic | `clinic_patients` | Hồ sơ người bệnh của trạm | `patientId` | `patientId`, `subject` | `patientId`, `subject`, `patientName`, `birthYear`, `sex`, `ward`, `phone`, `insuranceNo`, `noKnownAllergies` | `junctura-clinic/server/data.mjs` (bảng `patients`, `get`, `createPatient`, `setInsurance`) |
@@ -69,7 +69,7 @@ Quy ước chung:
 | pharmacy | `dispensations` | Lần phát thuốc hoặc từ chối theo mã đơn | — | `prescriptionCode`, `outcome`, `at` | `prescriptionCode`, `patient`, `items`, `allergyOverride`, `reason`, `pharmacist`, `pharmacistName` | `junctura-pharmacy/server/app.mjs` (`dispense`, `refuse`); `junctura-pharmacy/server/dispensing.mjs`; `junctura-pharmacy/scripts/seed-activity.mjs` (`simulated`) |
 | pharmacy | `settings` | Cài đặt nhà thuốc (ngưỡng sắp hết, số ngày sắp hết hạn) | — | `at` | `by` | `junctura-pharmacy/server/settings.mjs`; `junctura-pharmacy/server/app.mjs` (`settingsRoute`) |
 | pharmacy | `stock-receipts` | Phiếu nhập kho (thuốc, hàm lượng, lô, số lượng, hạn dùng) | — | `name`, `expiresAt` | `receivedBy` | `junctura-pharmacy/server/stock.mjs` (`receive`); `junctura-pharmacy/server/app.mjs` (`receiveStock`) |
-| insurance | `insurance_claims` | Yêu cầu thanh toán chờ giám định | `claimId` | `claimId`, `subject`, `submittedAt` | `subject`, `requestedAmountVnd` | `seed/data/insurance.json`; `junctura-insurance/server/data.mjs` (`buildInsuranceData`) |
+| insurance | `insurance_claims` | Yêu cầu thanh toán chờ giám định | `claimId` | `claimId`, `subject`, `submittedAt` | `subject`, `requestedAmountVnd` | `seed/legacy/insurance.json`; `junctura-insurance/server/data.mjs` (`buildInsuranceData`) |
 | insurance | `checks` | Kết quả đối chiếu có/không của từng lần kiểm | — | `claimId`, `at` | `claimId`, `assessor`, `assessorName` | `junctura-insurance/server/event-log.mjs` (`createChecks`); `junctura-insurance/server/app.mjs` (route đối chiếu) |
 | insurance | `decisions` | Quyết định giám định (chấp nhận, từ chối, yêu cầu giải trình) | — | `claimId`, `kind`, `at` | `claimId`, `amountVnd`, `assessor`, `assessorName`, `reason` | `junctura-insurance/server/event-log.mjs` (`createDecisions`); `junctura-insurance/server/app.mjs` (route quyết định) |
 | insurance | `settlements` | Đợt chi trả các hồ sơ đã chấp nhận | `settlementId` | `settlementId`, `at` | `claimIds`, `createdBy`, `createdByName` | `junctura-insurance/server/event-log.mjs` (`createSettlements`); `junctura-insurance/server/claims.mjs` (`planSettlement`) |
@@ -102,9 +102,7 @@ Ghi chú khác:
    phát sau đó, nên `prescriptionCode` lặp lại. Cần chốt có thêm mã lần phát riêng không.
    Pharmacy còn ghi `stock-adjustments` (điều chỉnh kho) nhưng collection đó ngoài phạm vi
    ba collection của nhiệm vụ này và chưa có lược đồ.
-2. **`registry/drugs`**: khoá tự nhiên là cặp `name` + `strength` nhưng `uniqueKey` chỉ nhận
-   một trường. Hiện chưa đặt khoá duy nhất; cần chốt (thêm trường khoá tổng hợp hay chấp nhận
-   trùng).
+2. **`registry/drugs`** dùng mã ATC làm khóa cho hoạt chất. Nhóm dị ứng nằm trong `getDemoCatalog().allergyGroups`, so khớp theo tiền tố mã thuốc.
 3. **`registry/service_prices`**: đã bỏ hai trường phác thảo `service`/`priceVnd`; lược đồ
    để trống cho đến khi có danh mục bảng giá thật làm nguồn.
 4. **`insurance/decisions`**: bộ giá trị của `kind` (chấp nhận / từ chối / yêu cầu giải trình)
