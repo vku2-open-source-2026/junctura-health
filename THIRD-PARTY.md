@@ -49,7 +49,7 @@ Các gói MPL-2.0 là công cụ biên dịch (như `lightningcss`), dùng nguy�
 
 | Dữ liệu | Nguồn | Ghi chú |
 | --- | --- | --- |
-| Hồ sơ người bệnh mẫu (`seed/data/`) | Do bộ sinh `seed/generate.mjs` của dự án tạo ra từ bảng từ vựng nhóm tự viết | **Giả lập hoàn toàn**, không mô tả người thật |
+| Hồ sơ người bệnh mẫu (`seed/data/`, `seed/fhir/`) | Do bộ sinh `seed/generate.mjs` của dự án tạo ra từ bảng từ vựng nhóm tự viết | **Giả lập hoàn toàn**, không mô tả người thật |
 | Chẩn đoán mẫu | [`seed/catalog/diagnoses.json`](seed/catalog/diagnoses.json) | Nhãn tiếng Việt và mã `DEMO-` do Junctura soạn, Apache-2.0 |
 | Mã vắc xin | CVX | Chỉ dùng mã trong dữ liệu giả lập |
 

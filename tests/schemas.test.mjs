@@ -297,10 +297,10 @@ test("unique-key values taken from records fit the core key pattern", () => {
     assert.equal(typeof value, "string", `${file}: sample carries the key field "${body.uniqueKey}"`);
     assert.match(value, KEY_PATTERN, `${file}: uniqueKey value`);
   }
-  const claims = JSON.parse(readFileSync(new URL("../seed/legacy/insurance.json", import.meta.url), "utf8")).claimRequests;
+  const claims = JSON.parse(readFileSync(new URL("../seed/data/insurance.json", import.meta.url), "utf8")).claimRequests;
   const claimsBody = check("insurance/insurance_claims");
   for (const claim of claims) assert.match(claim[claimsBody.uniqueKey], KEY_PATTERN, "insurance_claims: claimId value");
-  const prescriptions = JSON.parse(readFileSync(new URL("../seed/legacy/hospital.json", import.meta.url), "utf8")).prescriptions;
+  const prescriptions = JSON.parse(readFileSync(new URL("../seed/data/hospital.json", import.meta.url), "utf8")).prescriptions;
   // The seed holds the contract projection: `prescriptionCode`, derived from the stored record's `requestId`.
   for (const item of prescriptions) assert.match(item.prescriptionCode, KEY_PATTERN, "hospital_prescriptions_v1: prescriptionCode value");
 });

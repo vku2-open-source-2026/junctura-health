@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Junctura Contributors
 // SPDX-License-Identifier: Apache-2.0
 // Deterministic synthetic patients for Junctura Health (no real person, no external tool).
-//   npm run seed:generate            -> rewrite seed/data/ and seed/legacy/
+//   npm run seed:generate            -> rewrite seed/data/ and seed/fhir/
 //   npm run seed:generate -- --check -> fail if the committed data is out of date
 // The same seed always yields byte-identical files. Dates are fixed around
 // REFERENCE_DATE; rebase() moves them to "today" when a demo stack is loaded.
@@ -18,8 +18,8 @@ import { generateFhir } from "./fhir.mjs";
 export const SEED = "junctura-health/v1";
 export const REFERENCE_DATE = "2026-11-01";
 export const PATIENTS = 50;
-const LEGACY = new Set(["clinic.json", "hospital.json", "insurance.json"]);
-export const seedFile = name => new URL(`${LEGACY.has(name) ? "legacy" : "data"}/${name}`, import.meta.url);
+const FHIR_FILES = new Set(["an.json", "binh.json", "organizations.json"]);
+export const seedFile = name => new URL(`${FHIR_FILES.has(name) ? "fhir" : "data"}/${name}`, import.meta.url);
 const DAY = 86_400_000;
 
 // sfc32 by Chris Doty-Humphrey (PractRand), seeded from SHA-256.
@@ -219,7 +219,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
   let stale = 0;
   for (const [name, value] of Object.entries(generate())) {
     const url = seedFile(name), text = serialize(value);
-    const label = `seed/${LEGACY.has(name) ? "legacy" : "data"}/${name}`;
+    const label = `seed/${FHIR_FILES.has(name) ? "fhir" : "data"}/${name}`;
     if (check) {
       let current = ""; try { current = readFileSync(url, "utf8"); } catch {}
       if (current !== text) { console.error(`✖ ${label} is out of date: run npm run seed:generate`); stale++; }

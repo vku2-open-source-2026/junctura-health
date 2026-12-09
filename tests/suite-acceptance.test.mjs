@@ -85,9 +85,9 @@ test("the fallback workspace env uses the portal backend without same-client mod
 });
 
 test("the scenario plan uses the seeded records and creates safe synthetic input", () => {
-  const clinic = readJson("../seed/legacy/clinic.json");
-  const hospital = readJson("../seed/legacy/hospital.json");
-  const insurance = readJson("../seed/legacy/insurance.json");
+  const clinic = readJson("../seed/data/clinic.json");
+  const hospital = readJson("../seed/data/hospital.json");
+  const insurance = readJson("../seed/data/insurance.json");
   const accounts = readJson("../seed/data/accounts.json");
   const patient = accounts.users.find(item => item.username === "benhnhan.an");
   const scenario = planScenario({ clinic, hospital, insurance, accounts }, { runId: "test-run", now: new Date("2026-12-01T00:00:00Z") });

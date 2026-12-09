@@ -73,7 +73,7 @@ Insurance, MyHealth, `claim-verify`, `health-record-view` và tiêm chủng chư
 
 ## Nạp dữ liệu demo
 
-Sau khi `npm run demo:setup` chạy xong, dùng `npm run demo:seed` để nạp dữ liệu y tế mẫu từ `seed/legacy/` vào hệ thống đang chạy.
+Sau khi `npm run demo:setup` chạy xong, dùng `npm run demo:seed` để nạp dữ liệu y tế mẫu từ `seed/data/` vào hệ thống đang chạy.
 
 ```sh
 npm run demo:seed -- --tenant production   # tenant phải khớp JUNCTURA_TENANT trong file env
