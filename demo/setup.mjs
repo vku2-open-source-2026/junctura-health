@@ -96,6 +96,11 @@ export async function ensureAccounts(stack, accounts, password, names = namesFor
       created++;
     } else {
       await must(await admin(`users/${id}/reset-password`, { type: "password", value: password, temporary: false }, "PUT"), [204], `Set password of ${username}`);
+      // A user left over from another tenant run would sign in with that tenant's claim.
+      const current = await (await admin(`users/${id}`)).json();
+      if (current.attributes?.tenant_id?.join(",") !== tenant) {
+        await must(await admin(`users/${id}`, { ...current, attributes: { ...current.attributes, tenant_id: [tenant] } }, "PUT"), [204], `Set tenant of ${username}`);
+      }
     }
     await must(await admin(`users/${id}/groups/${group.id}`, undefined, "PUT"), [204], `Add ${username} to ${tenant}`);
     await must(await admin(`users/${id}/role-mappings/realm`, roles), [204], `Assign roles to ${username}`);
