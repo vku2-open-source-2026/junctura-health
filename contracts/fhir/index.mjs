@@ -1,10 +1,33 @@
 // SPDX-FileCopyrightText: 2026 Junctura Contributors
 // SPDX-License-Identifier: Apache-2.0
 import profiles from "./profiles.json" with { type: "json" };
-import demoCodes from "./demo-codes.json" with { type: "json" };
 import { validateJsonSchema } from "./validate.mjs";
 
-export const getDemoCatalog = () => structuredClone(demoCodes);
+const hl7Catalog = {
+  systems: {
+    "http://terminology.hl7.org/CodeSystem/allergyintolerance-clinical": { "active": "Đang theo dõi" },
+    "http://terminology.hl7.org/CodeSystem/condition-clinical": { "active": "Đang diễn tiến" },
+    "http://terminology.hl7.org/CodeSystem/discharge-disposition": { "other-hcf": "Chuyển đến cơ sở y tế khác" },
+    "http://terminology.hl7.org/CodeSystem/organization-type": { "prov": "Cơ sở cung cấp dịch vụ y tế" },
+    "http://terminology.hl7.org/CodeSystem/v3-ActCode": { "AMB": "Ngoại trú", "IMP": "Nội trú" },
+  },
+};
+
+const normalizeName = name => name.trim().toLowerCase().normalize("NFD").replace(/\p{M}/gu, "").replaceAll("đ", "d");
+
+export function getDrugGroup(name, drugs) {
+  const normalized = normalizeName(name);
+  return drugs.find(drug => normalizeName(drug.name) === normalized)?.group;
+}
+
+export function matchesDrugAllergy(name, allergy, drugs) {
+  const allergen = normalizeName(allergy);
+  if (!allergen) return false;
+  if (normalizeName(name) === allergen) return true;
+
+  const group = getDrugGroup(name, drugs);
+  return group !== undefined && normalizeName(group) === normalizeName(getDrugGroup(allergy, drugs) ?? allergy);
+}
 
 export function getProfile(name) {
   if (!Object.hasOwn(profiles, name)) throw new RangeError(`Unknown FHIR profile: ${name}`);
@@ -23,7 +46,7 @@ function checkCodes(schema, value, path, catalog, root = schema) {
   }
   if (Object.hasOwn(schema.properties ?? {}, "system") && Object.hasOwn(schema.properties, "code")) {
     const { system, code } = value;
-    if (!Object.hasOwn(demoCodes.systems, system)) return [{ path: `${path}/system`, message: "unsupported coding system" }];
+    if (!Object.hasOwn(hl7Catalog.systems, system)) return [{ path: `${path}/system`, message: "unsupported coding system" }];
     const codes = Object.hasOwn(catalog.systems, system) ? catalog.systems[system] : {};
     if (typeof code !== "string" || !Object.hasOwn(codes, code)) return [{ path: `${path}/code`, message: "code missing from catalog" }];
   }
@@ -31,7 +54,7 @@ function checkCodes(schema, value, path, catalog, root = schema) {
     Object.hasOwn(value, field) ? checkCodes(child, value[field], `${path}/${field}`, catalog, root) : []);
 }
 
-export function validateResource(profile, resource, { catalog = demoCodes, path = "" } = {}) {
+export function validateResource(profile, resource, { catalog = hl7Catalog, path = "" } = {}) {
   const schema = typeof profile === "string" ? getProfile(profile) : profile;
   const issues = validateJsonSchema(schema, resource, path);
   return issues.length ? issues : checkCodes(schema, resource, path, catalog);

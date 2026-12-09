@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import {
-  buildAllergyIntolerance, buildBundle, buildMedicationRequest, buildPatient, getDemoCatalog,
+  buildAllergyIntolerance, buildBundle, buildMedicationRequest, buildPatient, getDrugGroup, matchesDrugAllergy,
   readAllergyIntolerance, readBundle, validateOfficial, validateResource,
 } from "../contracts/fhir/index.mjs";
 import { generateSchemas, generatedDir, readJson, selectResource, serializeSchema } from "../scripts/fhir/generate-schemas.mjs";
@@ -13,12 +13,19 @@ const read = path => readJson(new URL(path, import.meta.url));
 const allergyExample = read("../contracts/examples/allergy-list.json");
 const verifyExample = read("../contracts/examples/prescription-verify.json");
 const referralExample = read("../contracts/examples/referral-summary.json");
+const transferExample = read("../contracts/examples/transfer-summary.json");
+const dispenseExample = read("../contracts/examples/prescription-dispensed.json");
+const drugs = read("../schemas/registry/data/drugs.json");
 const clinic = read("../seed/legacy/clinic.json");
 const source = process.env.FHIR_R4_SCHEMA;
 const official = source ? readJson(source) : undefined;
 const patientProfile = "patient.minimal";
 const allergyProfile = "bundle.allergy-list";
 const allergyBundle = () => structuredClone(allergyExample.output);
+const whoSystems = [
+  ["http://www.wh", "occ.no/atc"].join(""),
+  ["http://hl7.org/fhir/sid", "icd-10"].join("/"),
+];
 
 test("projecting the same official fields is byte-stable even if selection order differs", () => {
   const schema = official ?? { definitions: { Patient: {
@@ -71,17 +78,47 @@ test("unknown and unselected FHIR fields are rejected, even in nested objects", 
   }
 });
 
-test("terminology rejects unknown systems or codes and accepts a catalog from JSON", () => {
+test("HL7 terminology accepts supported systems and rejects unknown systems and codes", () => {
   const bundle = allergyBundle();
-  const coding = bundle.entry[1].resource.code.coding[0];
-  assert.deepEqual(validateResource(allergyProfile, bundle), []);
-  coding.system = "https://example.test/codes";
-  const catalog = JSON.parse('{"systems":{"https://example.test/codes":{"J01C":"Invalid system"},"http://www.whocc.no/atc":{"J01C":"Penicillin"},"http://terminology.hl7.org/CodeSystem/allergyintolerance-clinical":{"active":"Active"}}}');
-  assert.match(validateResource(allergyProfile, bundle, { catalog })[0].message, /unsupported coding system/);
-  coding.system = "http://www.whocc.no/atc";
+  const coding = bundle.entry[1].resource.clinicalStatus.coding[0];
+  const { system } = coding;
+  const catalog = JSON.parse(JSON.stringify({ systems: { [system]: { active: "Active" } } }));
   assert.deepEqual(validateResource(allergyProfile, bundle, { catalog }), []);
-  coding.code = "J01-ZZZ";
+  for (const unsupported of [...whoSystems, "https://example.test/codes"]) {
+    coding.system = unsupported;
+    catalog.systems[unsupported] = { active: "Active" };
+    assert.match(validateResource(allergyProfile, bundle, { catalog })[0].message, /unsupported coding system/);
+  }
+  coding.system = system;
+  coding.code = "unknown";
   assert.match(validateResource(allergyProfile, bundle)[0].message, /code missing from catalog/);
+});
+
+test("drug, allergy and diagnosis concepts require text and reject coding", () => {
+  const withResource = (example, type) => example.output.entry.find(({ resource }) => resource.resourceType === type).resource;
+  const cases = [
+    ["allergyintolerance.allergy-list", withResource(allergyExample, "AllergyIntolerance"), "code"],
+    ["allergyintolerance.transfer-summary", withResource(transferExample, "AllergyIntolerance"), "code"],
+    ["condition.referral-summary", withResource(referralExample, "Condition"), "code"],
+    ["condition.transfer-summary", withResource(transferExample, "Condition"), "code"],
+    ["medicationrequest.prescription-verify", withResource(verifyExample, "MedicationRequest"), "medicationCodeableConcept"],
+    ["medicationrequest.transfer-summary", withResource(verifyExample, "MedicationRequest"), "medicationCodeableConcept"],
+    ["medicationdispense.prescription-dispensed", dispenseExample.input, "medicationCodeableConcept"],
+    ["servicerequest.referral-summary", withResource(referralExample, "ServiceRequest"), "reasonCode"],
+    ["servicerequest.transfer-summary", withResource(transferExample, "ServiceRequest"), "reasonCode"],
+  ];
+  for (const [profile, sample, field] of cases) {
+    const resource = structuredClone(sample);
+    const concept = field === "reasonCode" ? resource[field][0] : resource[field];
+    assert.deepEqual(validateResource(profile, resource), [], profile);
+    for (const system of whoSystems) {
+      concept.coding = [{ system, code: "example" }];
+      assert.ok(validateResource(profile, resource).some(issue => issue.path.endsWith("/coding")), profile);
+    }
+    delete concept.coding;
+    delete concept.text;
+    assert.ok(validateResource(profile, resource).some(issue => issue.path.endsWith("/text")), profile);
+  }
 });
 
 test("resource readers and builders preserve valid data, with required bindings and bundle cardinality", () => {
@@ -119,26 +156,24 @@ test("FHIR examples use the synthetic patients and distinguish the draft amoxici
   assert.equal(identity.name[0].text, an.patientName);
   assert.equal(identity.birthDate, String(an.birthYear));
   assert.equal(rx.status, "draft");
-  assert.equal(rx.medicationCodeableConcept.coding[0].code, "J01CA04");
+  assert.equal(rx.medicationCodeableConcept.text, "Amoxicillin");
 });
 
-test("An's draft prescription matches his penicillin allergy prefix in the shared catalog", () => {
+test("An's draft prescription matches his penicillin allergy by registry group", () => {
   const seed = read("../seed/data/an.json");
   const pick = type => seed.find(({ resourceType }) => resourceType === type);
   const patient = pick("Patient");
   const allergy = pick("AllergyIntolerance");
   const rx = pick("MedicationRequest");
-  const [group] = allergy.code.coding;
-  const [drug] = rx.medicationCodeableConcept.coding;
+  const drug = rx.medicationCodeableConcept.text;
   assert.equal(patient.name[0].text, "Nguyễn Văn An");
   assert.equal(allergy.patient.reference, `Patient/${patient.id}`);
   assert.equal(rx.subject.reference, allergy.patient.reference);
   assert.equal(rx.status, "draft");
-  assert.equal(group.system, drug.system);
-  assert.equal(group.code, "J01C");
-  assert.equal(drug.code, "J01CA04");
-  assert.ok(Object.hasOwn(getDemoCatalog().allergyGroups, group.code));
-  assert.ok(drug.code.startsWith(group.code));
+  assert.equal(drug, "Amoxicillin");
+  assert.equal(getDrugGroup(drug, drugs), "penicillin");
+  assert.equal(allergy.code.text.toLowerCase(), "penicillin");
+  assert.ok(matchesDrugAllergy(drug, allergy.code.text, drugs));
   assert.equal(rx.id, verifyExample.input.medicationRequestId);
   assert.equal(rx.requester.reference, `Organization/${verifyExample.input.hospitalId}`);
 });
@@ -162,15 +197,15 @@ test("Bình's FHIR transfer connects A to B and refers back to the original refe
   assert.equal(rx.requester.reference, transfer.performer[0].reference);
 });
 
-test("the ATC and ICD-10 subsets contain exactly the codes used by the FHIR seed", () => {
-  const resources = [...read("../seed/data/an.json"), ...read("../seed/data/binh.json")];
-  const { systems } = getDemoCatalog();
-  for (const system of ["http://www.whocc.no/atc", "http://hl7.org/fhir/sid/icd-10"]) {
-    const used = new Set(resources.flatMap(resource =>
-      [resource.code, resource.medicationCodeableConcept, ...(resource.reasonCode ?? [])]
-        .flatMap(concept => concept?.coding ?? [])
-        .filter(coding => coding.system === system)
-        .map(coding => coding.code)));
-    assert.deepEqual(used, new Set(Object.keys(systems[system])));
-  }
+test("drug group lookup and allergy matching normalize case and accents", () => {
+  assert.equal(getDrugGroup("  ÁMOXICILLIN ", drugs), "penicillin");
+  assert.equal(getDrugGroup("SALBUTAMOL DANG HIT", drugs), "beta-2-agonist");
+  assert.equal(getDrugGroup("Unknown", drugs), undefined);
+  assert.ok(matchesDrugAllergy("Amoxicillin", "PÉNICILLIN", drugs));
+  assert.ok(matchesDrugAllergy("Ámoxicillin", "AMOXICILLIN", drugs));
+  const withAmpicillin = [...drugs, { id: "ampicillin", name: "Ampicillin", group: "penicillin" }];
+  assert.ok(matchesDrugAllergy("Amoxicillin", "Ampicillin", withAmpicillin));
+  assert.ok(matchesDrugAllergy("Thuốc mẫu", "THUOC MAU", drugs));
+  assert.ok(!matchesDrugAllergy("Amoxicillin", "Aspirin", drugs));
+  assert.ok(!matchesDrugAllergy("Unknown", "Penicillin", drugs));
 });

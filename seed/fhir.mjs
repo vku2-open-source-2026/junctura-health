@@ -2,25 +2,22 @@
 // SPDX-License-Identifier: Apache-2.0
 import {
   buildAllergyIntolerance, buildCondition, buildEncounter, buildMedicationRequest,
-  buildOrganization, buildPatient, buildServiceRequest, getDemoCatalog,
+  buildOrganization, buildPatient, buildServiceRequest,
 } from "../contracts/fhir/index.mjs";
 import { stableUuid } from "../demo/seed-plan.mjs";
 import directory from "../pack/units.json" with { type: "json" };
 
-const { systems } = getDemoCatalog();
-const ATC = "http://www.whocc.no/atc";
-const ICD10 = "http://hl7.org/fhir/sid/icd-10";
 const HL7 = "http://terminology.hl7.org/CodeSystem/";
 const CLINIC = "tram-y-te-y";
 const HOSPITAL_A = "benh-vien-a";
 const HOSPITAL_B = "benh-vien-b";
 const reference = (type, id) => ({ reference: `${type}/${id}` });
 const organization = id => reference("Organization", id);
-const coded = (system, code, text = systems[system][code]) => ({
+const coded = (system, code, text) => ({
   coding: [{ system, code }], text,
 });
 
-function patientResources(patient, allergyCode) {
+function patientResources(patient) {
   const { patientId, patientName, sex, birthYear, ward, allergies: [allergy] } = patient;
   return [
     buildPatient({
@@ -29,8 +26,8 @@ function patientResources(patient, allergyCode) {
     }),
     buildAllergyIntolerance({
       id: `allergy-${patientId}`, patient: reference("Patient", patientId),
-      code: coded(ATC, allergyCode, allergy.substance),
-      clinicalStatus: coded(HL7 + "allergyintolerance-clinical", "active"),
+      code: { text: allergy.substance },
+      clinicalStatus: coded(HL7 + "allergyintolerance-clinical", "active", "Đang theo dõi"),
       reaction: [{ manifestation: [{ text: allergy.reaction }], severity: allergy.severity }],
     }),
   ];
@@ -61,45 +58,47 @@ export function generateFhir(seed, [an, binh], anReferral, anPrescription) {
   const binhReferralId = "CT-BINH-CHUYEN-TUYEN";
   const anVisit = an.encounters.at(-1);
   const binhVisit = binh.encounters.at(-1);
-  const conditionStatus = coded(HL7 + "condition-clinical", "active");
+  const [earlierBinhVisit] = binh.encounters;
+  const conditionStatus = coded(HL7 + "condition-clinical", "active", "Đang diễn tiến");
   return {
     "organizations.json": [CLINIC, HOSPITAL_A, HOSPITAL_B].map(id => buildOrganization({
       id, name: directory.units.find(unit => unit.id === id).name,
       type: [{ coding: [{ system: HL7 + "organization-type", code: "prov" }] }],
     })),
     "an.json": [
-      ...patientResources(an, "J01C"),
+      ...patientResources(an),
       encounter(`encounter-${an.patientId}`, anSubject, CLINIC, anVisit.date),
       buildCondition({
         id: `condition-${an.patientId}`, subject: anSubject,
-        code: coded(ICD10, "R07.4", anVisit.diagnosis.name), clinicalStatus: conditionStatus,
+        code: { text: anVisit.diagnosis.name }, clinicalStatus: conditionStatus,
       }),
       referral({
         id: anReferral.referralId, subject: anSubject, from: CLINIC, to: HOSPITAL_A,
-        priority: anReferral.urgency, reasonCode: [coded(ICD10, "R07.4", anReferral.reason)],
+        priority: anReferral.urgency, reasonCode: [{ text: anReferral.reason }],
       }),
       buildMedicationRequest({
+        // This draft demonstrates the allergy alert with Amoxicillin.
         id: "DT-AMOXICILLIN-AN", subject: anSubject, status: "draft", intent: "order",
-        medicationCodeableConcept: coded(ATC, "J01CA04"), requester: organization(HOSPITAL_A),
+        medicationCodeableConcept: { text: "Amoxicillin" }, requester: organization(HOSPITAL_A),
         dispenseRequest: { validityPeriod: { start: anPrescription.issuedAt, end: anPrescription.expiresAt } },
       }),
     ],
     "binh.json": [
-      ...patientResources(binh, "N02BA01"),
+      ...patientResources(binh),
       encounter(stableUuid(seed, "clinic", binh.patientId), binhSubject, CLINIC, binhVisit.date),
       encounter(`encounter-${binh.patientId}`, binhSubject, HOSPITAL_A, binhVisit.date, binhVisit.date, true),
       encounter(stableUuid(seed, HOSPITAL_B, binh.patientId), binhSubject, HOSPITAL_B, binhVisit.date),
       buildCondition({
         id: `condition-${binh.patientId}`, subject: binhSubject,
-        code: coded(ICD10, "J45.9", binhVisit.diagnosis.name), clinicalStatus: conditionStatus,
+        code: { text: binhVisit.diagnosis.name }, clinicalStatus: conditionStatus,
       }),
       buildCondition({
-        id: stableUuid(seed, "condition", binh.patientId, "J06.9"), subject: binhSubject,
-        code: coded(ICD10, "J06.9"),
+        id: stableUuid(seed, "condition", binh.patientId, "earlier-visit"), subject: binhSubject,
+        code: { text: earlierBinhVisit.diagnosis.name },
       }),
       referral({
         id: binhReferralId, subject: binhSubject, from: CLINIC, to: HOSPITAL_A,
-        reasonCode: [coded(ICD10, "J45.9")],
+        reasonCode: [{ text: binhVisit.diagnosis.name }],
       }),
       referral({
         id: "CT-BINH-CHUYEN-VIEN", subject: binhSubject, from: HOSPITAL_A, to: HOSPITAL_B,
@@ -107,7 +106,7 @@ export function generateFhir(seed, [an, binh], anReferral, anPrescription) {
       }),
       buildMedicationRequest({
         id: stableUuid(seed, "prescription", binh.patientId), subject: binhSubject, status: "active", intent: "order",
-        medicationCodeableConcept: coded(ATC, "R03AC02"), requester: organization(HOSPITAL_B),
+        medicationCodeableConcept: { text: "Salbutamol dạng hít" }, requester: organization(HOSPITAL_B),
       }),
     ],
   };

@@ -8,7 +8,7 @@
 | Tệp | Nội dung |
 | --- | --- |
 | `data/organizations.json` | Trạm Y tế, Bệnh viện A và Bệnh viện B từ danh mục đơn vị của gói |
-| `data/an.json` | An được chuyển tuyến từ trạm tới A. Dị ứng penicillin (`J01C`) khớp tiền tố của Amoxicillin (`J01CA04`) trong đơn nháp dùng để minh họa cảnh báo. |
+| `data/an.json` | An được chuyển tuyến từ trạm tới A. Dị ứng penicillin khớp nhóm thuốc của Amoxicillin trong đơn nháp dùng để minh họa cảnh báo. |
 | `data/binh.json` | Bình được chuyển tuyến từ trạm tới A rồi chuyển viện tới B vì quá tải. Lượt khám ở A kết thúc với `other-hcf`. Phiếu chuyển viện tham chiếu phiếu ban đầu bằng `basedOn`. |
 
 ```sh
@@ -17,7 +17,7 @@ npm run seed:check
 npm run check:fhir
 ```
 
-`seed:check` so sánh từng byte với đầu ra tái sinh. `check:fhir` kiểm profile, mã và tham chiếu của seed. Nguồn của danh mục ATC và ICD-10 được ghi trong [tài liệu nguồn FHIR](../schemas/fhir/SOURCE.md).
+`seed:check` so sánh từng byte với đầu ra tái sinh. `check:fhir` kiểm profile, mã HL7 và tham chiếu của seed. Thuốc và chẩn đoán FHIR dùng `text`. [Tài liệu nguồn FHIR](../schemas/fhir/SOURCE.md)
 
 ## Dữ liệu cho các lệnh demo hiện tại
 

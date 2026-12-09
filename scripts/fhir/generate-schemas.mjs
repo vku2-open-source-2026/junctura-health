@@ -21,6 +21,13 @@ const requiredFields = {
   MedicationRequest: ["status", "intent", "medicationCodeableConcept"],
   ServiceRequest: ["status", "intent"],
 };
+const textOnlyConcepts = new Set([
+  "AllergyIntolerance.code",
+  "Condition.code",
+  "MedicationDispense.medicationCodeableConcept",
+  "MedicationRequest.medicationCodeableConcept",
+  "ServiceRequest.reasonCode",
+]);
 const requestStatus = ["draft", "active", "on-hold", "revoked", "completed", "entered-in-error", "unknown"];
 const requestIntent = ["proposal", "plan", "directive", "order", "original-order", "reflex-order", "filler-order", "instance-order", "option"];
 const bindings = {
@@ -72,7 +79,8 @@ export function selectResource(official, paths, resourceType, bundleResources) {
       return { type: "array", minItems: 1, items: project(node.items, branch, path, undefined, binding) };
     }
     if (node.properties) {
-      const required = [...new Set([...(node.required ?? []), ...(requiredFields[definition] ?? [])])];
+      const required = [...new Set([...(node.required ?? []), ...(requiredFields[definition] ?? []),
+        ...(textOnlyConcepts.has(path) ? ["text"] : [])])];
       for (const field of required) {
         if (!branch.has(field)) throw new Error(`${path}.${field}: required field missing from selection`);
       }

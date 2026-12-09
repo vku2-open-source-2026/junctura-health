@@ -28,7 +28,7 @@
   },
   "timeoutMs": 8000,
   "slug": "prescription-dispensed",
-  "version": "2.0.0",
+  "version": "3.0.0",
   "inputSchema": {
     "$ref": "../../schemas/fhir/generated/medicationdispense.prescription-dispensed.json"
   }

@@ -65,35 +65,14 @@
       "items": {
         "additionalProperties": false,
         "properties": {
-          "coding": {
-            "items": {
-              "additionalProperties": false,
-              "properties": {
-                "code": {
-                  "pattern": "^[^\\s]+(\\s[^\\s]+)*$",
-                  "type": "string"
-                },
-                "display": {
-                  "pattern": "^[ \\r\\n\\t\\S]+$",
-                  "type": "string"
-                },
-                "system": {
-                  "pattern": "^\\S*$",
-                  "type": "string"
-                }
-              },
-              "required": [],
-              "type": "object"
-            },
-            "minItems": 1,
-            "type": "array"
-          },
           "text": {
             "pattern": "^[ \\r\\n\\t\\S]+$",
             "type": "string"
           }
         },
-        "required": [],
+        "required": [
+          "text"
+        ],
         "type": "object"
       },
       "minItems": 1,

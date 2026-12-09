@@ -15,7 +15,7 @@ Nguồn duy nhất cho các năng lực mà ứng dụng Tầng 3 cung cấp và
 
 Các hợp đồng chưa dùng FHIR dùng profile payload của Junctura: `object` (bắt buộc `properties`, `required`, `additionalProperties: false`), `array` (bắt buộc `maxItems`), `string` (bắt buộc `maxLength`), `integer`/`number` (bắt buộc `minimum`/`maximum`), `boolean`, `null`. Profile không có `enum` hay `pattern`, nên các giá trị cố định (ví dụ `severity`: `mild | moderate | severe`) được ghi trong `description` và do bên cung cấp đảm bảo.
 
-Trong phiên bản 2.0.0, `allergy-list`, `referral-summary`, `transfer-summary` và `prescription-verify` trả Bundle FHIR R4. `prescription-dispensed` nhận MedicationDispense. Mỗi hợp đồng tham chiếu một [profile rút gọn](../schemas/fhir/SOURCE.md), được gói thư viện nạp vào schema của payload tương ứng. `validateValue` kiểm tra profile và danh mục mã demo. Khả năng lõi đăng ký manifest có schema FHIR cần được xác minh riêng.
+Trong phiên bản 3.0.0, `allergy-list`, `referral-summary`, `transfer-summary` và `prescription-verify` trả Bundle FHIR R4. `prescription-dispensed` nhận MedicationDispense. Mỗi hợp đồng tham chiếu một [profile rút gọn](../schemas/fhir/SOURCE.md), được gói thư viện nạp vào schema của payload tương ứng. `validateValue` kiểm tra profile và các trường dùng mã HL7. Thuốc, dị ứng và chẩn đoán dùng `CodeableConcept.text`. Khả năng lõi đăng ký manifest có schema FHIR cần được xác minh riêng.
 
 Ví dụ xác minh đơn của An dùng đơn Amoxicillin giả lập ở trạng thái nháp để minh họa xung đột với dị ứng penicillin. Ví dụ ghi nhận phát thuốc dùng một đơn Amoxicillin đã phát trong seed. Mã QR dùng ID MedicationRequest và ID bệnh viện kê đơn, tương ứng với `medicationRequestId` và `hospitalId` trong đầu vào xác minh.
 
