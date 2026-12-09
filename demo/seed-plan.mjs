@@ -14,6 +14,40 @@ export { DEFAULT_TENANT };
 // The applications that own seeded data; pharmacy already keeps its own data.
 export const SEED_APPS = Object.freeze(["junctura-clinic", "junctura-hospital", "junctura-insurance"]);
 
+// MyHealth publishes consent choices as <recipient application>:<capability>.
+export const DEMO_CONSENTS = Object.freeze({
+  patients: ["benhnhan.an", "benhnhan.binh"],
+  facilities: [
+    { app: "junctura-clinic", unit: "tram-y-te-y", purposes: ["treatment"] },
+    { app: "junctura-hospital", unit: "benh-vien-a", capabilities: {
+      "referral-summary": "referral_intake", "allergy-list": "treatment", "transfer-summary": "transfer_intake",
+    } },
+    { app: "junctura-hospital-b", unit: "benh-vien-b", capabilities: {
+      "referral-summary": "referral_intake", "allergy-list": "treatment", "transfer-summary": "transfer_intake",
+    } },
+    { app: "junctura-pharmacy", unit: "nha-thuoc-x", capabilities: {
+      "prescription-verify": "dispensing", "allergy-list": "dispensing", "prescription-dispensed": "dispensing",
+    } },
+  ],
+});
+
+export function plannedConsentOptions(options) {
+  return DEMO_CONSENTS.facilities.flatMap(({ app, unit, capabilities, purposes }) => {
+    const choices = (options ?? []).flatMap(option => {
+      if (!option.id?.startsWith(`${app}:`) || (option.unit && option.unit !== unit)) return [];
+      const slug = (option.capabilityId ?? option.id).split(":").at(-1);
+      const wanted = capabilities ? [capabilities[slug]] : purposes;
+      const selected = (option.purposes ?? []).map(({ value }) => value).filter(value => wanted.includes(value));
+      return selected.length ? [{ option, slug, purposes: selected }] : [];
+    });
+    const missing = Object.keys(capabilities ?? {}).filter(slug => !choices.some(choice => choice.slug === slug));
+    if (!choices.length || missing.length) {
+      throw new Error(`MyHealth thiếu lựa chọn đồng thuận cho ${unit}${missing.length ? `: ${missing.join(", ")}` : ""}`);
+    }
+    return choices;
+  });
+}
+
 /** A lowercase UUID derived from the scope and parts (SHA-256, UUID v5 shape). */
 export function stableUuid(scope, ...parts) {
   const hex = createHash("sha256").update([scope, ...parts].join(":")).digest("hex");
@@ -85,7 +119,7 @@ function referralDocument(referral, patient) {
     `Mã người bệnh: ${patient.patientId}`,
     `Năm sinh: ${patient.birthYear}`,
     "",
-    `Chẩn đoán sơ bộ: ${referral.provisionalDiagnosis.code} ${referral.provisionalDiagnosis.name}`,
+    `Chẩn đoán sơ bộ: ${referral.provisionalDiagnosis.name}`,
     `Lý do chuyển: ${referral.reason}`,
     `Xử trí đã làm: ${referral.treatmentGiven}`,
     `Mức độ ưu tiên: ${referral.urgency}`,
@@ -284,7 +318,7 @@ const referralInput = (referral, patient) => ({
   donViNhan: HOSPITAL_DEPLOYMENT.unit,
   loai: "chuyen-tuyen", ma_ho_so: referral.referralId, ma_benh_nhan: patient.patientId,
   ho_ten_benh_nhan: patient.patientName, co_so_gui: referral.fromFacility, co_so_nhan: referral.toFacility,
-  chan_doan: `${referral.provisionalDiagnosis.code} ${referral.provisionalDiagnosis.name}`,
+  chan_doan: referral.provisionalDiagnosis.name,
   ly_do: referral.reason, muc_do_uu_tien: referral.urgency, ngay_tao: dayOf(referral.issuedAt),
 });
 

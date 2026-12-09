@@ -29,18 +29,47 @@ Bật Docker trước khi chạy các lệnh demo. Lệnh dùng trực tiếp c�
 
 | Thành phần | Chi tiết |
 | --- | --- |
-| Tài khoản | 55 tài khoản từ `seed/legacy/accounts.json` (5 nhân viên, 50 người bệnh), cùng một mật khẩu demo |
-| Ứng dụng | 5 ứng dụng (`health-clinic`, `health-hospital`, `health-myhealth`, `health-pharmacy`, `health-insurance`), mỗi ứng dụng có client backend và client web (PKCE) `health-<tên>-web` |
+| Tài khoản | 56 tài khoản từ `seed/legacy/accounts.json` (6 nhân viên, 50 người bệnh), cùng một mật khẩu demo |
+| Ứng dụng | 6 ứng dụng (`health-clinic`, `health-hospital`, `health-hospital-b`, `health-myhealth`, `health-pharmacy`, `health-insurance`), mỗi ứng dụng có client backend và client web (PKCE) `health-<tên>-web` |
 | Ứng dụng của Workspace | Tên `junctura-health-portal` là tên đăng ký cũ, hiện dùng cho Junctura Workspace (Tầng 2). Lệnh đăng ký ứng dụng này với client backend `health-portal-backend` và client web `health-portal-web`. Workspace dùng các client này để đăng nhập và gọi Tầng 1. Ứng dụng không công bố năng lực và không cấp grant. Giữ nguyên tên để các tệp `.env.suite.workspace` đã tạo vẫn dùng được. |
-| Năng lực | 6 năng lực từ `contracts/`, đã kiểm tra, duyệt và công bố |
-| Grant | 7 grant theo đúng bảng bên cung cấp / bên gọi của hợp đồng, hạn 90 ngày |
+| Năng lực | 8 hợp đồng, công bố 11 năng lực theo cơ sở cung cấp sau khi kiểm tra và duyệt |
+| Grant | 14 grant theo cặp ứng dụng cung cấp và sử dụng, hạn 90 ngày |
 | Quản trị | `quantri.soyte` được quyền duyệt và rà soát trong Console |
 
-Chạy lại lệnh để bổ sung cấu hình còn thiếu hoặc chỉnh lại cấu hình Hospital nếu đã lệch.
+Cài các đơn vị từ `pack/units.json` trước khi chạy setup. Sở Y tế sở hữu hai đơn vị triển khai. Lệnh thêm bác sĩ vào đơn vị của mình và cấp quyền đọc, ghi bản ghi tại đó. Đăng nhập lại sau khi được phân công.
 
-Trước khi chạy setup, cài các đơn vị từ `pack/units.json` và thêm nhân viên Hospital trong seed (hiện có `bacsi.benhvien`) vào thư mục `benh-vien-a`. Sau khi đăng ký ứng dụng, lệnh gắn Hospital (`health-hospital`) vào đơn vị triển khai `benh-vien-a` do `so-y-te-x` sở hữu. Lệnh giữ các đơn vị đã gắn và cấp vai trò `editor` cho các nhân viên này. Nếu thiếu đơn vị hoặc nhân viên chưa là thành viên, lệnh cảnh báo rồi tiếp tục các bước setup khác. Sau khi được phân công, nhân viên cần đăng nhập lại để đổi token thay mặt người dùng.
+| Cơ sở | Đơn vị | Tài khoản demo |
+| --- | --- | --- |
+| Bệnh viện A | `benh-vien-a` | `bacsi.benhvien` |
+| Bệnh viện B | `benh-vien-b` | `bacsi.benhvienb` |
 
-`demo:setup` cấu hình phạm vi tùy chọn `hospital-data-unit` trong Keycloak cho client backend Hospital, kể cả khi dùng `--isolated`. Tài khoản dịch vụ nhận thuộc tính `hospital_data_unit=benh-vien-a`. Khi Hospital yêu cầu phạm vi này, mapper thêm claim `junctura_unit` kiểu chuỗi vào token truy cập và phản hồi introspection. Lệnh để trống thuộc tính `junctura_unit` của tài khoản dịch vụ để token thông thường vẫn có phạm vi toàn ứng dụng.
+Mỗi bệnh viện có client web riêng và token đăng nhập web dành cho client máy chủ của chính bệnh viện đó. Hai máy chủ lấy token theo đơn vị tương ứng để đọc và ghi hồ sơ. Cấu hình này áp dụng cả trong tenant cô lập. Để xem kế hoạch ứng dụng, phân công, grant và đồng thuận mà chỉ dùng dữ liệu cục bộ, chạy `npm run demo:setup -- --dry-run`.
+
+## Đồng thuận trước khi diễn demo
+
+Sau khi MyHealth và các ứng dụng đã chạy với cấu hình của cùng tenant, chạy:
+
+```sh
+npm run demo:setup -- --consents
+```
+
+Nếu đã dùng `--tenant`, `--isolated` hoặc `--domain`, truyền cùng các tùy chọn. Lệnh đăng nhập MyHealth bằng tài khoản giả lập của An và Bình, cấp đồng thuận 90 ngày theo mục đích cho Clinic, Bệnh viện A, Bệnh viện B và Pharmacy. MyHealth cần cung cấp các lựa chọn cho từng cơ sở và từng năng lực. Lệnh báo cụ thể nếu thiếu lựa chọn và không dùng đồng thuận của bệnh viện này thay cho bệnh viện kia. Người bệnh cũng có thể kiểm tra, cấp và thu hồi từng đồng thuận trong MyHealth. Grant cho phép hai ứng dụng kết nối, còn đồng thuận quyết định dữ liệu của người bệnh nào được chia sẻ theo mục đích nào.
+
+## Ba biến thể chuyển tuyến
+
+Cài và kích hoạt gói Y tế trong Workspace. Gán nhóm tiếp nhận của từng bệnh viện và vai trò xử lý cho nhân viên tương ứng trong Directory. Mở Clinic, hai bệnh viện, Pharmacy, MyHealth và Workspace. Dữ liệu chia sẻ dùng [FHIR R4 với tập resource và trường chọn lọc](../docs/FHIR.md).
+
+1. **A · Clinic → Bệnh viện A → Pharmacy.** Y sĩ mở hồ sơ An trong Clinic, ghi lượt khám, chẩn đoán và dị ứng rồi lập phiếu chọn Bệnh viện A. Clinic mở quy trình chuyển tuyến qua Tầng 1. Tại **Tiếp nhận**, bác sĩ A xin hồ sơ chuyển tuyến và danh sách dị ứng từ Clinic qua hai năng lực của Tầng 1. Bác sĩ đối chiếu người bệnh, chọn **Nhận**, khám và kê đơn. Dược sĩ làm bước phát thuốc bên dưới.
+2. **A' · Clinic → Bệnh viện B.** Y sĩ mở phiếu mới và chọn Bệnh viện B. Bác sĩ B dùng tài khoản riêng để nhận phiếu, xin dữ liệu từ Clinic qua Tầng 1 bằng đồng thuận của B rồi khám. Ca đi thẳng có thể dừng sau tiếp nhận. Nếu bác sĩ B kê đơn, nhà thuốc xác minh với B và báo phát về B.
+3. **B · Clinic → Bệnh viện A → Bệnh viện B → Pharmacy.** Y sĩ lập phiếu cho Bình đến A. Bác sĩ A xin hồ sơ và dị ứng qua Tầng 1, chọn **Chuyển viện**, chọn B và ghi lý do quá tải hoặc người bệnh yêu cầu. A kết thúc lượt khám với hình thức chuyển viện và lập phiếu mới có tham chiếu phiếu trước. Tầng 1 đưa cùng quy trình trở lại bước **Tiếp nhận** ở B. Bác sĩ B xin hồ sơ chuyển viện từ A và dị ứng từ Clinic, chọn **Nhận**, khám và kê đơn. Để diễn chiều B → A, Clinic chọn B lúc mở phiếu và bác sĩ B chọn A khi chuyển viện, sau đó A tiếp nhận và kê đơn.
+
+Nếu cơ sở nhận chọn **Trả lại**, nhập lý do trước khi kết thúc ca. Sau khi khám, gửi kết quả cho cơ sở gửi qua quy trình. Sở Y tế mở **Điều hành** trong Workspace để đối chiếu thời gian và nhật ký theo từng cơ sở. Người bệnh có thể xem lại lịch sử truy cập trong MyHealth.
+
+**Phát thuốc.** Dược sĩ quét QR chứa ID đơn và ID bệnh viện kê, rồi xin hai vé riêng qua Tầng 1 để xác minh đơn ở bệnh viện kê và đọc dị ứng từ Clinic. Đối chiếu người bệnh và nhóm thuốc do registry quản lý. Với ca An, thử Amoxicillin để thấy cảnh báo dị ứng Penicillin. Nếu xử lý ngoại lệ, quy trình yêu cầu ghi lý do trước khi phát. Pharmacy ghi lần phát qua Tầng 1 và gửi thông báo phát thuốc cho đúng bệnh viện kê.
+
+Khi kiểm tra trên hệ thống chạy thật, thử thu hồi đồng thuận riêng của B và xác nhận B bị từ chối với lý do rõ ràng. Ở Pharmacy, thử một QR ghép ID đơn với sai bệnh viện và một QR có ID đơn không tồn tại. Hai lần phải trả cùng thông báo không tìm thấy. Thử gửi resource sai kiểu và resource có trường dư để kiểm dữ liệu bị chặn.
+
+Insurance, MyHealth, `claim-verify`, `health-record-view` và tiêm chủng chưa dùng FHIR.
 
 ## Nạp dữ liệu demo
 
@@ -63,9 +92,9 @@ Trước khi đọc hoặc ghi ba bộ bản ghi Hospital, lệnh kiểm tra cla
 
 Các bản ghi dùng khóa ổn định `ma` hoặc `requestId` của Hospital. Để chạy lại mà không tạo dữ liệu trùng, lệnh tính UUID của mỗi tệp từ tenant, app và mã tài liệu, đồng thời dùng `Idempotency-Key` cố định cho mỗi lần chạy quy trình.
 
-Hospital dùng `hospital_costs_v1` để đối chiếu các yêu cầu của Insurance theo mã hồ sơ, người bệnh và số tiền. Bộ demo có 8 yêu cầu khớp và 4 yêu cầu lệch số tiền.
+Bệnh viện A dùng `hospital_costs_v1` để đối chiếu các yêu cầu của Insurance theo mã hồ sơ, người bệnh và số tiền. Bộ demo có 8 yêu cầu khớp và 4 yêu cầu lệch số tiền.
 
-App pharmacy đã có dữ liệu riêng nên lệnh bỏ qua app này. Nếu không có định nghĩa quy trình nào, lệnh báo rõ rồi bỏ qua phần quy trình. Khi hoàn tất, lệnh chỉ in bảng tổng kết theo app.
+Pharmacy có dữ liệu riêng. Dữ liệu nạp sẵn của bệnh viện thuộc Bệnh viện A, còn hồ sơ của Bệnh viện B được tạo trong kịch bản chuyển tuyến. Nếu không có định nghĩa quy trình nào, lệnh báo rõ rồi bỏ qua phần quy trình. Khi hoàn tất, lệnh chỉ in bảng tổng kết theo app.
 
 ## File sinh ra (không commit)
 
@@ -73,7 +102,7 @@ Các file nằm trong `.junctura/demo/`. Repo đã thêm thư mục này vào `.
 
 | File | Nội dung |
 | --- | --- |
-| `<repo-app>.env` | Thông tin kết nối riêng của từng ứng dụng gồm `JUNCTURA_URL`, `JUNCTURA_APP_ID`, client backend và secret, client web, cổng. Tệp `junctura-hospital.env` có thêm `JUNCTURA_UNIT=benh-vien-a`. |
+| `<repo-app>.env` | Thông tin kết nối riêng của từng ứng dụng gồm `JUNCTURA_URL`, `JUNCTURA_APP_ID`, client backend và secret, client web, cổng. Mỗi tệp của bệnh viện có thêm đơn vị triển khai tương ứng. |
 | `accounts.env` | Mật khẩu demo dùng chung, sinh ngẫu nhiên một lần nếu không đặt `DEMO_PASSWORD` |
 | `subjects.json` | Ánh xạ `subject` trong dữ liệu mẫu sang `subject` thật do Keycloak cấp |
 | `app-ids/` | ID ứng dụng và ánh xạ định danh demo cho container Hospital và MyHealth, không chứa client secret |
@@ -87,7 +116,8 @@ Chạy `npm run directory:provision` trong Core trước khi nạp demo. Sau đ�
 | Ứng dụng | Giao diện web | Địa chỉ cung cấp năng lực |
 | --- | --- | --- |
 | junctura-clinic | http://localhost:5181 | `https://clinic.provider.internal:8443` |
-| junctura-hospital | http://localhost:5182 | `https://hospital.provider.internal:8443` |
+| Bệnh viện A (`junctura-hospital`) | http://localhost:5182 | `https://hospital.provider.internal:8443` |
+| Bệnh viện B (`junctura-hospital-b`) | http://localhost:5186 (API 5196) | `https://hospital-b.provider.internal:8447` |
 | junctura-myhealth | http://localhost:5183 | |
 | junctura-pharmacy | http://localhost:5184 | |
 | junctura-insurance | http://localhost:5185 | |
@@ -110,10 +140,10 @@ npm run demo:setup -- --tenant production --domain junctura.studio
 Khi setup xong, lệnh in ra các bước dưới đây. Thực hiện các bước này trong thư mục `junctura-dxos`:
 
 ```sh
-npm run provider:pki -- clinic hospital
+npm run provider:pki -- clinic hospital hospital-b
 # thêm vào .env:
 #   C4A_ENABLED=true
-#   C4A_INTERNAL_PROVIDER_ORIGINS=["https://clinic.provider.internal:8443","https://hospital.provider.internal:8443"]
+#   C4A_INTERNAL_PROVIDER_ORIGINS=["https://clinic.provider.internal:8443","https://hospital.provider.internal:8443","https://hospital-b.provider.internal:8447"]
 docker compose -f compose.yaml -f compose.providers.yaml up -d core
 ```
 

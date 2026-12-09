@@ -3,7 +3,7 @@
 
 # Hướng dẫn thiết kế Junctura Health
 
-Clinic, Hospital, MyHealth, Pharmacy và Insurance dùng chung hướng dẫn thiết kế này. Khi chuyển giữa các app, người dùng vẫn nhận ra cùng một hệ thống. Mỗi màn hình phải trình bày dữ liệu y tế sao cho người dùng hiểu đúng.
+Clinic, Bệnh viện A, Bệnh viện B, MyHealth, Pharmacy và Insurance dùng chung hướng dẫn thiết kế này. Khi chuyển giữa các app, người dùng vẫn nhận ra cùng một hệ thống. Mỗi màn hình phải trình bày dữ liệu y tế sao cho người dùng hiểu đúng.
 
 Xem tính năng từng app trong [`APPS.md`](APPS.md) và phần phân tích người dùng, bố cục màn hình trong [`UX.md`](UX.md). Thư viện `@junctura/health-ui` cung cấp các thành phần dùng chung được xây dựng theo những tài liệu này.
 
@@ -11,7 +11,7 @@ Xem tính năng từng app trong [`APPS.md`](APPS.md) và phần phân tích ng�
 
 - **Tầng 1 (`junctura-dxos`)** không xử lý nghiệp vụ y tế. Tầng này cung cấp định danh, đồng thuận, năng lực, vé gọi, bản ghi, lưu trữ, workflow, nhật ký và Console quản trị.
 - **Tầng 2 (`junctura-workspace`)** là app dùng chung, không gắn với ngành cụ thể. Workspace đọc gói ngành đã cài để lấy loại hồ sơ, biểu mẫu, quy trình và nhãn. Nhân viên các đơn vị dùng Workspace để xử lý hồ sơ liên thông, còn cơ quan điều phối dùng để theo dõi. Workspace không lưu dữ liệu riêng. Bản ghi, tệp và quy trình nằm ở Tầng 1.
-- **Tầng 3** xử lý nghiệp vụ y tế. Repo này chứa gói Y tế `junctura-health` và năm app Clinic, Hospital, MyHealth, Pharmacy, Insurance. Tầng này gồm hợp đồng năng lực, gói ngành (pack, schemas, BPMN), thư viện `@junctura/health-ui`, dữ liệu mẫu, môi trường demo và màn hình y tế của từng app. Mỗi app dùng `@junctura/server-client` để lưu bản ghi nghiệp vụ của mình ở Tầng 1 qua `/v2/data`. Các app không dùng SQLite, không ghi tệp dữ liệu và không dùng volume dữ liệu. Mỗi app gọi thẳng Tầng 1 bằng định danh riêng, không gọi nhau qua trung gian. Với mỗi lần gọi, Tầng 1 kiểm tra đồng thuận, cấp vé dùng một lần và ghi nhật ký truy cập.
+- **Tầng 3** xử lý nghiệp vụ y tế. Repo này chứa gói Y tế `junctura-health` và sáu ứng dụng Clinic, Bệnh viện A, Bệnh viện B, MyHealth, Pharmacy, Insurance. Tầng này gồm hợp đồng năng lực, gói ngành (pack, schemas, BPMN), thư viện `@junctura/health-ui`, dữ liệu mẫu, môi trường demo và màn hình y tế của từng app. Mỗi app dùng `@junctura/server-client` để lưu bản ghi nghiệp vụ của mình ở Tầng 1 qua `/v2/data`. Các app không dùng SQLite, không ghi tệp dữ liệu và không dùng volume dữ liệu. Mỗi app gọi thẳng Tầng 1 bằng định danh riêng, không gọi nhau qua trung gian. Với mỗi lần gọi, Tầng 1 kiểm tra đồng thuận, cấp vé dùng một lần và ghi nhật ký truy cập.
 - Không thêm giao diện y tế vào Console. Console tự nhận thông tin khi các app đăng ký ứng dụng, năng lực và grant qua API của Junctura.
 
 ## 2. Người dùng và bối cảnh
@@ -154,7 +154,7 @@ Nhóm dự án tự kiểm tra và ghi kết quả. Kết quả tự kiểm tra 
 
 - Viết câu ngắn, dùng động từ rõ nghĩa và nói trực tiếp với người dùng, ví dụ "Bạn đã đồng ý cho Bệnh viện xem tiền sử đến 12/01/2027".
 - Thông báo lỗi có ba phần. Nêu chuyện gì đã xảy ra, lý do (nếu biết) và việc người dùng có thể làm tiếp.
-- Tránh chữ viết tắt lạ. Có thể dùng BHYT, CCCD, ICD-10 khi người dùng trong ngành đã quen với chúng.
+- Tránh chữ viết tắt lạ. Có thể dùng BHYT và CCCD khi người dùng trong ngành đã quen với chúng.
 - Luôn dùng dữ liệu y khoa giả trong ví dụ và trên màn hình demo. Ghi rõ điều này ở chân trang bản demo.
 
 ## 9. Thành phần dùng chung (`@junctura/health-ui`)

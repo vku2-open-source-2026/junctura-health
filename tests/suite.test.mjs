@@ -155,9 +155,10 @@ test("the whole-suite Compose file follows the manifest", () => {
   }
 });
 
-test("the Suite guide describes the Clinic handoff and Hospital workflow deployment", () => {
-  assert.match(suiteDocs, /`clinic_referrals` trên DX-OS/);
+test("the Suite guide covers direct referrals, hospital transfers and the separate Hospital B runtime", () => {
   assert.doesNotMatch(suiteDocs, /Clinic[^.]*gọi Workspace/);
-  assert.match(suiteDocs, /`junctura_hospital_intake_v1`[\s\S]*`junctura-hospital`:\s+```sh\s+npm run workflow:setup/);
+  assert.match(suiteDocs, /`junctura-hospital-b`\) với web 5186, API 5196 và .* HTTPS 8447/);
+  assert.match(suiteDocs, /\*\*A'\.\*\* Clinic mở phiếu trực tiếp đến B/);
+  assert.match(suiteDocs, /cùng quy trình ở Tầng 1.*B → A/);
   assert.match(suiteDocs, /`OIDC_WEB_CLIENT_ID=health-portal-web`/);
 });

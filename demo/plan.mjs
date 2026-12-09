@@ -21,12 +21,13 @@ const LOGOUT_URIS = "post.logout.redirect.uris";
 // account) client, `webClientId` the public PKCE client its browser UI signs in with.
 export const APPS = Object.freeze([
   { name: "junctura-clinic", key: "clinic", displayName: "Trạm Y tế phường Hòa Khánh Bắc", webPort: 5181 },
-  { name: "junctura-hospital", key: "hospital", displayName: "Bệnh viện", webPort: 5182 },
+  { name: "junctura-hospital", key: "hospital", displayName: "Bệnh viện A", webPort: 5182 },
   { name: "junctura-myhealth", key: "myhealth", displayName: "Sổ sức khỏe của tôi", webPort: 5183 },
   { name: "junctura-pharmacy", key: "pharmacy", displayName: "Nhà thuốc", webPort: 5184 },
   { name: "junctura-insurance", key: "insurance", displayName: "Bảo hiểm y tế", webPort: 5185 },
-].map(app => Object.freeze({ ...app, clientId: `health-${app.key}`, webClientId: `health-${app.key}-web`,
-  providerHost: `${app.key}.provider.internal`, origin: `https://${app.key}.provider.internal:${PROVIDER_PORT}` })));
+  { name: "junctura-hospital-b", key: "hospital-b", displayName: "Bệnh viện B", webPort: 5186, apiPort: 5196, providerPort: 8447 },
+].map(app => Object.freeze({ providerPort: PROVIDER_PORT, ...app, clientId: `health-${app.key}`, webClientId: `health-${app.key}-web`,
+  providerHost: `${app.key}.provider.internal`, origin: `https://${app.key}.provider.internal:${app.providerPort ?? PROVIDER_PORT}` })));
 
 export const appByName = name => {
   const app = APPS.find(item => item.name === name);
@@ -87,7 +88,7 @@ export function scopedApp(app, names) {
   if (!names.isolated) return app;
   return { ...app, clientId: `${app.clientId}-${names.tenant}`,
     providerHost: `${app.key}-${names.tenant}.provider.internal`,
-    origin: `https://${app.key}-${names.tenant}.provider.internal:${PROVIDER_PORT}` };
+    origin: `https://${app.key}-${names.tenant}.provider.internal:${app.providerPort}` };
 }
 
 /** Public HTTPS origin of a browser app on its own subdomain, e.g. https://clinic.junctura.studio. */
@@ -114,7 +115,7 @@ function publicWebClient({ clientId, name }, protocolMappers, origins) {
 }
 
 /** Applications that publish at least one capability, in a stable order. */
-export const providers = (contracts = CONTRACTS) => APPS.filter(app => contracts.some(c => c.provider === app.name));
+export const providers = (contracts = DEMO_CONTRACTS) => APPS.filter(app => contracts.some(c => c.provider === app.name));
 
 /**
  * Where the Hospital application is deployed in the directory units installed by the
@@ -128,6 +129,30 @@ export const HOSPITAL_DEPLOYMENT = Object.freeze({
   unit: "benh-vien-a",
   role: "editor",
 });
+export const HOSPITAL_DEPLOYMENTS = Object.freeze([
+  HOSPITAL_DEPLOYMENT,
+  Object.freeze({ ...HOSPITAL_DEPLOYMENT, app: "junctura-hospital-b", unit: "benh-vien-b" }),
+]);
+const [HOSPITAL_A, HOSPITAL_B] = HOSPITAL_DEPLOYMENTS.map(({ app }) => app);
+
+export const DEMO_CONTRACTS = Object.freeze(CONTRACTS.flatMap(contract => {
+  switch (contract.slug) {
+    case "transfer-summary":
+      return [
+        { ...contract, consumers: [HOSPITAL_B] },
+        { ...contract, provider: HOSPITAL_B, consumers: [HOSPITAL_A] },
+      ];
+    case "prescription-verify":
+    case "prescription-dispensed":
+      return [contract, { ...contract, provider: HOSPITAL_B }];
+    case "allergy-list":
+    case "referral-summary":
+      return [{ ...contract, consumers: [...contract.consumers, HOSPITAL_B] }];
+    default:
+      return [contract];
+  }
+}));
+export const capabilityKey = ({ provider, slug }) => `${provider}:${slug}`;
 export const HOSPITAL_DATA_SCOPE = "hospital-data-unit";
 export const HOSPITAL_UNIT_CLAIM = "junctura_unit";
 
@@ -146,14 +171,14 @@ export function mergeDeploymentUnits(existing, units) {
 }
 
 /** One grant per (capability, consumer) pair of the contracts. */
-export function planGrants(contracts = CONTRACTS) {
+export function planGrants(contracts = DEMO_CONTRACTS) {
   return contracts.flatMap(contract => contract.consumers.map(consumer => ({
     slug: contract.slug, version: contract.version, provider: contract.provider, consumer, operations: ["discover", "invoke"], days: GRANT_DAYS,
   })));
 }
 
 /** Exact origins Core must allow as internal providers (C4A_INTERNAL_PROVIDER_ORIGINS). */
-export const internalOrigins = (contracts = CONTRACTS, apps = providers(contracts)) => apps.map(app => app.origin);
+export const internalOrigins = (contracts = DEMO_CONTRACTS, apps = providers(contracts)) => apps.map(app => app.origin);
 
 /** Public PKCE Keycloak client of an application's browser UI, for the given origins. */
 /**
@@ -234,11 +259,12 @@ const line = (key, value) => {
 
 /** Private environment file of one application (written under .junctura/demo/, never committed). */
 export function renderAppEnv(app, { baseUrl, tenant, appId, clientSecret }) {
+  const hospital = HOSPITAL_DEPLOYMENTS.find(({ app: name }) => name === app.name);
   return [
     `# ${app.name}: Junctura credentials for the local demo. Private - never commit or ship to a browser.`,
     line("JUNCTURA_URL", baseUrl),
     line("JUNCTURA_TENANT", tenant),
-    ...(app.name === HOSPITAL_DEPLOYMENT.app ? [line("JUNCTURA_UNIT", HOSPITAL_DEPLOYMENT.unit)] : []),
+    ...(hospital ? [line("JUNCTURA_UNIT", hospital.unit)] : []),
     line("JUNCTURA_APP_ID", appId),
     line("JUNCTURA_APP_CLIENT_ID", app.clientId),
     line("JUNCTURA_APP_CLIENT_SECRET", clientSecret),
@@ -246,7 +272,8 @@ export function renderAppEnv(app, { baseUrl, tenant, appId, clientSecret }) {
     ...(app.name === PORTAL_APP.name ? [line("OIDC_WEB_CLIENT_ID", app.webClientId)] : []),
     line("JUNCTURA_ISSUER", `${baseUrl}/identity/realms/junctura`),
     ...(app.webPort === undefined ? [] : [line("WEB_PORT", app.webPort)]),
-    ...(app.providerHost === undefined ? [] : [line("PROVIDER_HOST", app.providerHost), line("PROVIDER_PORT", PROVIDER_PORT)]),
+    ...(app.apiPort === undefined ? [] : [line("API_PORT", app.apiPort)]),
+    ...(app.providerHost === undefined ? [] : [line("PROVIDER_HOST", app.providerHost), line("PROVIDER_PORT", app.providerPort)]),
     "",
   ].join("\n");
 }
@@ -269,6 +296,8 @@ export function parseArgs(argv) {
     const arg = argv[i];
     if (arg === "--tenant") { options.tenant = argv[++i]; tenantGiven = true; }
     else if (arg === "--domain") options.domain = argv[++i];
+    else if (arg === "--consents") options.consents = true;
+    else if (arg === "--dry-run") options.dryRun = true;
     else if (arg === "--isolated") options.isolated = true;
     else if (arg === "--help" || arg === "-h") options.help = true;
     else throw new Error(`Unknown argument ${arg}`);
@@ -287,7 +316,7 @@ export const compareVersions = (a, b) => {
 
 /**
  * Grants still pending or active for a capability version that a newer published version replaced.
- * `published` maps a contract slug to the version the demo just ensured.
+ * `published` maps a provider and contract slug to the version the demo just ensured.
  */
 export const supersededGrants = (edges, published) => edges.filter(edge => ["active", "pending"].includes(edge.state) &&
   Object.values(published).some(item => item.capabilityId === edge.capabilityId && compareVersions(edge.version, item.version) < 0));

@@ -26,7 +26,7 @@ Kiểm tra checksum rồi giải nén. Đặt các thư mục cạnh nhau và đ
 | Junctura Workspace | `vku2-open-source-2026/junctura-workspace` | 0.6.0 | workspace | dựng từ mã nguồn |
 | Gói Y tế | `vku2-open-source-2026/junctura-health` | 0.6.0 | pack | dựng từ mã nguồn |
 | Clinic | `vku2-open-source-2026/junctura-clinic` | 0.6.0 | app | dựng từ mã nguồn |
-| Hospital | `vku2-open-source-2026/junctura-hospital` | 0.6.0 | app | dựng từ mã nguồn |
+| Bệnh viện A | `vku2-open-source-2026/junctura-hospital` | 0.6.0 | app | dựng từ mã nguồn |
 | Pharmacy | `vku2-open-source-2026/junctura-pharmacy` | 0.6.0 | app | dựng từ mã nguồn |
 | Insurance | `vku2-open-source-2026/junctura-insurance` | 0.6.0 | app | dựng từ mã nguồn |
 | MyHealth | `vku2-open-source-2026/junctura-myhealth` | 0.6.0 | app | dựng từ mã nguồn |
@@ -127,7 +127,7 @@ docker compose -f compose.suite.yaml up -d --build
 | --- | --- |
 | Workspace (Tầng 2, dùng gói Y tế) | <http://127.0.0.1:5180> |
 | Clinic | <http://127.0.0.1:5181> |
-| Hospital | <http://127.0.0.1:5182> |
+| Bệnh viện A | <http://127.0.0.1:5182> |
 | MyHealth | <http://127.0.0.1:5183> |
 | Pharmacy | <http://127.0.0.1:5184> |
 | Insurance | <http://127.0.0.1:5185> |
@@ -146,45 +146,21 @@ docker compose -f compose.suite.yaml down
 Tầng 1 lưu dữ liệu nghiệp vụ. Compose Suite chỉ gắn thư mục cấu hình và dữ liệu mẫu
 ở chế độ chỉ đọc. Khi dừng Suite, hồ sơ đã ghi qua Core vẫn còn.
 
-## Luồng chuyển tuyến để demo
+## Luồng hai bệnh viện
 
-Mở năm ứng dụng ở các cổng trên. Mật khẩu demo nằm trong `.junctura/demo/accounts.env`.
-Không commit tệp này hoặc dán mật khẩu vào tài liệu.
+Bộ demo dùng thêm Bệnh viện B (`junctura-hospital-b`) với web 5186, API 5196 và địa chỉ cung cấp năng lực HTTPS 8447. Chạy B theo hướng dẫn của repo ứng dụng với cấu hình `junctura-hospital-b.env` mà `demo:setup` tạo. Bảng phiên bản và Compose phía trên mô tả bản phân phối 0.6.0. Khi diễn hai bệnh viện, vận hành B bên cạnh bộ này và thêm cả ba địa chỉ cung cấp năng lực vào cấu hình Tầng 1.
 
-Sau khi chạy `demo:setup`, triển khai quy trình tiếp nhận `junctura_hospital_intake_v1`
-trên DX-OS local. Chạy lệnh sau trong thư mục `junctura-hospital`:
+1. Cài và kích hoạt gói Y tế với hai đơn vị bệnh viện trong Workspace. Sau khi MyHealth chạy, cấp đồng thuận theo cơ sở cho Clinic, A, B và Pharmacy theo [hướng dẫn setup demo](../demo/README.md#đồng-thuận-trước-khi-diễn-demo).
+2. **A.** Clinic mở phiếu đến A. Bác sĩ A xin tóm tắt chuyển tuyến và dị ứng qua Tầng 1, tiếp nhận, khám và kê đơn. Pharmacy xin xác minh đơn ở A và lấy dị ứng từ Clinic qua Tầng 1, sau đó báo phát về A.
+3. **A'.** Clinic mở phiếu trực tiếp đến B. Bác sĩ B xin hồ sơ và dị ứng từ Clinic qua Tầng 1, rồi tiếp nhận bằng đồng thuận của B.
+4. **B.** Clinic mở phiếu đến A. Bác sĩ A chọn chuyển viện, ghi lý do và chuyển đến B trong cùng quy trình ở Tầng 1. B xin tóm tắt từ A và dị ứng từ Clinic, rồi nhận ca và kê đơn. Pharmacy xác minh và báo phát với B. Đổi vai trò hai bệnh viện để thử chiều B → A.
+5. Sở Y tế mở Điều hành trong Workspace để đối chiếu thời gian, quyết định và nhật ký truy cập. Thu hồi riêng đồng thuận của B rồi lặp bước nhận dữ liệu ở B để kiểm tra phản hồi từ chối.
 
-```sh
-npm run workflow:setup
-```
-
-Lệnh dùng cấu hình Hospital mà bộ demo tạo. Nếu repo Health ở vị trí khác, đặt
-`JUNCTURA_HEALTH_DIR`. Sau khi lệnh in mã định nghĩa, người vận hành gắn chính sách
-cho đúng phiên bản định nghĩa. Chính sách ghi rõ đơn vị mặc định, các đơn vị được phép
-và nhóm bác sĩ `hospital-physicians`.
-
-1. Trên MyHealth, người bệnh dùng tài khoản `benhnhan.an` để đồng ý cho bệnh viện xem
-   hồ sơ phục vụ điều trị.
-2. Trên Clinic, dùng tài khoản `ysi.tramyte` để mở hồ sơ người bệnh An và tạo phiếu
-   chuyển tuyến. Clinic lưu phiếu vào `clinic_referrals` trên DX-OS, cập nhật hồ sơ
-   người bệnh và ghi nhật ký.
-3. Trên Hospital, dùng tài khoản `bacsi.benhvien` để vào **Tiếp nhận** và tra mã phiếu
-   theo người bệnh. Hospital gọi năng lực `referral-summary` của Clinic qua DX-OS.
-   DX-OS kiểm tra đồng thuận và ghi nhật ký. Bước này cần bật PKI và `C4A_ENABLED`
-   theo [hướng dẫn demo](../demo/README.md).
-4. Bác sĩ đối chiếu thông tin, xác nhận danh tính rồi tiếp nhận người bệnh trên Hospital.
-   Ứng dụng khởi chạy quy trình tiếp nhận trên DX-OS.
-5. Trên MyHealth, người bệnh kiểm tra ai đã xem dữ liệu, đánh dấu lượt truy cập lạ
-   và gửi phản hồi về lần cấp cứu.
-
-Gói Y tế có quy trình BPMN `chuyentuyen` cho loại hồ sơ `chuyen-tuyen`. Trong Workspace,
-trạm y tế mở hồ sơ. Bệnh viện tiếp nhận rồi khám, sau đó trạm gửi phản hồi. Cài và kích hoạt
-pack theo [Runbook Workspace](https://github.com/vku2-open-source-2026/junctura-workspace/blob/main/docs/RUNBOOK.md)
-trước khi mở ca ở chế độ same-client. Phiếu tạo ở Clinic đi theo luồng Clinic → Hospital ở trên.
+Các ca này dùng [FHIR R4 với tập resource và trường chọn lọc](FHIR.md). Xem [kịch bản chi tiết và bước kiểm dị ứng](../demo/README.md#ba-biến-thể-chuyển-tuyến). Insurance, MyHealth, `claim-verify`, `health-record-view` và tiêm chủng chưa dùng FHIR.
 
 ## Chạy nghiệm thu mức 3
 
-Mức 3 chạy đủ Tầng 1, Workspace với gói Y tế và năm app. Script `scripts/suite-acceptance.sh`
+Nghiệm thu tự động của bản 0.6.0 chạy Tầng 1, Workspace với gói Y tế và các ứng dụng trong Compose. Các biến thể hai bệnh viện cần kiểm riêng theo luồng ở trên. Script `scripts/suite-acceptance.sh`
 kiểm tra các dịch vụ có làm việc được với nhau qua API trên host tạm, dùng các cổng 5280–5285.
 Script ghi bằng chứng đã lọc vào `evidence/<run>/` và cập nhật
 [`SUITE-ACCEPTANCE.md`](SUITE-ACCEPTANCE.md). Nếu chỉ cần kiểm tra cấu hình,

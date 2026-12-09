@@ -5,9 +5,9 @@ import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
-import { APPS as CONTRACT_APPS, CONTRACTS, getContract } from "../contracts/index.mjs";
+import { APPS as CONTRACT_APPS, getContract } from "../contracts/index.mjs";
 import {
-  APPS, appWebOrigins, compareVersions, existingGrant, HOSPITAL_DEPLOYMENT, internalOrigins, mergeWebClient, namesFor, parseArgs, parseEnv,
+  APPS, capabilityKey, DEMO_CONTRACTS, appWebOrigins, compareVersions, existingGrant, HOSPITAL_DEPLOYMENT, internalOrigins, mergeWebClient, namesFor, parseArgs, parseEnv,
   planGrants, portalClient, portalOrigins, PORTAL, PORTAL_APP, providers, publicOrigin, renderAppEnv, scopedApp,
   splitName, staffPrincipals, supersededGrants, userRepresentation, webClient,
 } from "../demo/plan.mjs";
@@ -39,14 +39,29 @@ test("demo patient setup preserves a verified binding and refuses a conflicting 
 });
 
 test("the plan covers every application and contract", () => {
-  assert.deepEqual(APPS.map(app => app.name), [...CONTRACT_APPS]);
-  assert.equal(new Set(APPS.flatMap(app => [app.clientId, app.webClientId])).size, 10);
-  assert.equal(new Set(APPS.map(app => app.webPort)).size, 5);
-  assert.deepEqual(providers().map(app => app.key), ["clinic", "hospital"]);
-  assert.deepEqual(internalOrigins(), ["https://clinic.provider.internal:8443", "https://hospital.provider.internal:8443"]);
+  assert.deepEqual(APPS.map(app => app.name), [...CONTRACT_APPS, "junctura-hospital-b"]);
+  assert.equal(new Set(APPS.flatMap(app => [app.clientId, app.webClientId])).size, 12);
+  assert.equal(new Set(APPS.map(app => app.webPort)).size, 6);
+  assert.deepEqual(providers().map(app => app.key), ["clinic", "hospital", "hospital-b"]);
+  assert.deepEqual(internalOrigins(), ["https://clinic.provider.internal:8443", "https://hospital.provider.internal:8443", "https://hospital-b.provider.internal:8447"]);
   const grants = planGrants();
-  assert.equal(grants.length, CONTRACTS.reduce((sum, c) => sum + c.consumers.length, 0));
-  assert.equal(grants.length, 9);
+  assert.equal(grants.length, DEMO_CONTRACTS.reduce((sum, c) => sum + c.consumers.length, 0));
+  assert.equal(grants.length, 14);
+  const b = "junctura-hospital-b", a = "junctura-hospital", pharmacy = "junctura-pharmacy", clinic = "junctura-clinic";
+  assert.deepEqual(grants.filter(g => g.consumer === b || g.provider === b).map(g => [g.slug, g.provider, g.consumer]), [
+    ["allergy-list", clinic, b],
+    ["prescription-dispensed", b, pharmacy],
+    ["prescription-verify", b, pharmacy],
+    ["referral-summary", clinic, b],
+    ["transfer-summary", a, b],
+    ["transfer-summary", b, a],
+  ]);
+  const isolatedB = scopedApp(APPS.find(app => app.name === b), namesFor({ tenant: "demo", isolated: true }));
+  const env = parseEnv(renderAppEnv(isolatedB, { baseUrl: "http://localhost", tenant: "demo", appId: "b", clientSecret: "fixture" }));
+  assert.equal(isolatedB.origin, "https://hospital-b-demo.provider.internal:8447");
+  assert.equal(env.PROVIDER_PORT, "8447");
+  assert.equal(env.API_PORT, "5196");
+  assert.equal(env.JUNCTURA_UNIT, "benh-vien-b");
   assert.ok(grants.some(g => g.slug === "allergy-list" && g.consumer === "junctura-pharmacy"));
   assert.ok(!grants.some(g => g.consumer === "junctura-insurance" && g.slug !== "claim-verify"), "insurance only verifies claims");
   for (const app of APPS) assert.equal(new URL(app.origin).origin, app.origin);
@@ -140,7 +155,7 @@ test("every staff account gets a portal principal with audit.read; patients neve
   }
   assert.ok(principals.every(principal => !principal.username.startsWith("benhnhan.")), "no patient principal");
   assert.deepEqual(principals.map(principal => principal.username),
-    ["ysi.tramyte", "bacsi.benhvien", "duocsi.nhathuoc", "giamdinh.baohiem", "quantri.soyte"]);
+    ["ysi.tramyte", "bacsi.benhvien", "duocsi.nhathuoc", "giamdinh.baohiem", "quantri.soyte", "bacsi.benhvienb"]);
 });
 
 test("web clients gain the subdomain origin of --domain", () => {
@@ -412,13 +427,20 @@ test("capabilities are published once through validate, approve and publish", as
   await assert.rejects(ensureCapability({ api, must }, contract, provider, owner, approver), /deprecated/);
 });
 
-test("grants are proposed by the owner, activated by the approver, and not duplicated", async () => {
-  const enrolled = { "junctura-clinic": { appId: "p", subject: "ps" }, "junctura-pharmacy": { appId: "c", subject: "cs" } };
-  const grant = planGrants().find(g => g.slug === "allergy-list" && g.consumer === "junctura-pharmacy"), seen = [];
-  const published = { "allergy-list": { capabilityId: "cap", version: grant.version, digest: "d", manifest: { requiredPermissions: ["perm"] } } };
+test("Hospital B grants target its own capability and are activated only once", async () => {
+  const enrolled = { "junctura-hospital-b": { appId: "p", subject: "ps" }, "junctura-pharmacy": { appId: "c", subject: "cs" } };
+  const grant = planGrants().find(g => g.slug === "prescription-verify" && g.provider === "junctura-hospital-b");
+  const seen = [];
+  const published = {
+    [capabilityKey({ ...grant, provider: "junctura-hospital" })]: { capabilityId: "cap-a", version: grant.version },
+    [capabilityKey(grant)]: { capabilityId: "cap-b", version: grant.version, digest: "d", manifest: { requiredPermissions: ["perm-b"] } },
+  };
   const api = async (path, token, body, headers = {}) => {
     seen.push(`${token} ${path}`);
     if (path === "/v1/trust/grants") {
+      assert.equal(body.providerAppId, "p");
+      assert.deepEqual(body.capabilities, [{ capabilityId: "cap-b", version: grant.version, manifestDigest: "d" }]);
+      assert.deepEqual(body.permissions, ["perm-b"]);
       assert.deepEqual(body.subjectIds, ["cs"]); assert.deepEqual(body.operations, ["discover", "invoke"]); assert.equal(body.delegationAllowed, false);
       const days = (Date.parse(body.expiresAt) - Date.now()) / 86_400_000;
       assert.ok(days > 89 && days <= 90);
@@ -432,7 +454,7 @@ test("grants are proposed by the owner, activated by the approver, and not dupli
   await ensureGrant({ api, must }, grant, enrolled, published, [], { id: "o", token: "owner" }, { token: "approver" });
   assert.deepEqual(seen, ["owner /v1/trust/grants", "approver /v1/approvals", "approver /v1/trust/grants/g1/activate"]);
   seen.length = 0;
-  const edge = { providerAppId: "p", consumerAppId: "c", capabilityId: "cap", version: grant.version, state: "active" };
+  const edge = { providerAppId: "p", consumerAppId: "c", capabilityId: "cap-b", version: grant.version, state: "active" };
   await ensureGrant({ api, must }, grant, enrolled, published, [edge], { id: "o", token: "owner" }, { token: "approver" });
   assert.deepEqual(seen, []);
   assert.equal(existingGrant([{ ...edge, state: "revoked" }], edge), undefined, "a revoked grant is proposed again");

@@ -24,6 +24,8 @@ Ghi chú ánh xạ:
 - Khi chọn **Chuyển viện**, nhân viên chọn bệnh viện còn lại và xác nhận một trong hai lý do `qua-tai` hoặc `nguoi-benh-yeu-cau`. Khi hoàn tất bước xác nhận, ứng dụng cập nhật biến `donViNhan` từ trường `don-vi-nhan` và gửi mã lý do trong `decision` của cùng lượt hoàn tất. BPMN kiểm cả hai giá trị rồi quay lại cổng chọn đơn vị trong cùng một lượt chạy.
 - `tests/pack.test.mjs` giữ bảng trên không trôi: nó kiểm key `junctura_chuyen_tuyen` vẫn tồn tại trong `workflows/`, hai ID quy trình của gói trùng bảng, mọi quyết định được định tuyến đúng và cả hai định nghĩa của gói qua chính sách nghi của DX-OS (`validateDefinition(includeTasks: true)`).
 
+Quy trình chuyển tuyến lấy nơi tiếp nhận từ lựa chọn trên phiếu. Clinic có thể gửi trực tiếp đến A hoặc B. Khi bệnh viện chọn chuyển viện và ghi lý do, ca quay về bước tiếp nhận của bệnh viện còn lại. Kê đơn và phát thuốc đi qua các hợp đồng năng lực với đúng cơ sở kê đơn. Xem [ba biến thể demo](../demo/README.md#ba-biến-thể-chuyển-tuyến).
+
 ## Phiên bản tương thích
 
 - Kho Workspace hỗ trợ: **`junctura-workspace` tại commit `73171dae8d50031a6d52c8dde7cfcd82bebb68ef`** (đó là nơi schema `schemas/pack.schema.json`, `schemas/units.schema.json` và bộ đọc `server/packs.mjs` được dùng để kiểm gói). Đổi bản Workspace phải chạy lại kiểm tra bên dưới.

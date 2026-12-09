@@ -47,7 +47,7 @@ test("--isolated --tenant demo puts names, paths and clients in their own namesp
     assert.equal(scoped.clientId, `health-${app.key}-demo`);
     assert.equal(scoped.webClientId, app.webClientId, "the PKCE web client stays shared between tenants");
     assert.equal(scoped.providerHost, `${app.key}-demo.provider.internal`);
-    assert.equal(scoped.origin, `https://${app.key}-demo.provider.internal:8443`);
+    assert.equal(scoped.origin, `https://${app.key}-demo.provider.internal:${app.providerPort}`);
   }
   const env = parseEnv(renderAppEnv(scopedApp(APPS[0], names), { baseUrl: "http://127.0.0.1:8080", tenant: "demo", appId: "a", clientSecret: "s" }));
   assert.equal(env.JUNCTURA_APP_CLIENT_ID, "health-clinic-demo");

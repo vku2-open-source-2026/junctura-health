@@ -38,6 +38,13 @@
       "app": "junctura-dxos"
     },
     {
+      "subject": "72cea71b-60cb-4f79-beca-2aa5207d2df9",
+      "username": "bacsi.benhvienb",
+      "displayName": "BS. Nguyễn Minh Lan",
+      "role": "physician",
+      "app": "junctura-hospital-b"
+    },
+    {
       "subject": "525fd3dc-fa8c-4472-9c8d-2359aa031f40",
       "username": "benhnhan.an",
       "displayName": "Nguyễn Văn An",

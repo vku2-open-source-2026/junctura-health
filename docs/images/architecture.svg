@@ -2,7 +2,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 880" width="1440" height="880" role="img" aria-labelledby="title desc">
 <title id="title">Junctura Health · Kiến trúc Tầng 3 (gói ngành Y tế)</title>
-<desc id="desc">Sơ đồ kiến trúc Tầng 3 (Junctura Health): người bệnh và nhân viên cơ sở dùng năm ứng dụng Clinic, Hospital, MyHealth, Pharmacy, Insurance, mỗi ứng dụng gọi thẳng Tầng 1 qua cổng API. Gói ngành Y tế gồm hợp đồng năng lực, pack, lược đồ bản ghi và thư viện giao diện; pack được cài vào Junctura Workspace (Tầng 2), còn hợp đồng và thư viện được các ứng dụng dùng qua npm.</desc>
+<desc id="desc">Sơ đồ kiến trúc Tầng 3 (Junctura Health): người bệnh và nhân viên cơ sở dùng Clinic, Bệnh viện A và B, MyHealth, Pharmacy, Insurance, mỗi ứng dụng gọi thẳng Tầng 1 qua cổng API. Gói ngành Y tế gồm hợp đồng năng lực, pack, lược đồ bản ghi và thư viện giao diện; pack được cài vào Junctura Workspace (Tầng 2), còn hợp đồng và thư viện được các ứng dụng dùng qua npm.</desc>
 <defs>
 <pattern id="dot-grid" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="11" cy="11" r="1.05" fill="#CBD5E1" fill-opacity="0.52"/></pattern>
 <radialGradient id="wash-mint" cx="12%" cy="18%" r="48%"><stop offset="0%" stop-color="#D1FAE5" stop-opacity="0.34"/><stop offset="100%" stop-color="#D1FAE5" stop-opacity="0"/></radialGradient>
@@ -85,16 +85,16 @@
 <rect x="348" y="334" width="254" height="84" rx="17" fill="#FFFFFF" stroke="#E6ECF3" filter="url(#card-shadow)"/>
 <rect x="356.5" y="347" width="3.5" height="58" rx="1.75" fill="#F97316" fill-opacity="0.72"/>
 <rect x="368" y="347" width="32" height="32" rx="10" fill="#F97316" fill-opacity="0.12"/><g transform="translate(372 351)" fill="none" stroke="#F97316" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></g>
-<text x="408" y="360" font-family='"Inter", "Segoe UI", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif' font-size="13.4" font-weight="700" fill="#0F172A">Hospital</text>
-<text x="408" y="377" font-family='"Inter", "Segoe UI", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif' font-size="10.6" fill="#64748B">Gọi Clinic · cung cấp 2 · :8443</text>
+<text x="408" y="360" font-family='"Inter", "Segoe UI", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif' font-size="13.4" font-weight="700" fill="#0F172A">Bệnh viện A và B</text>
+<text x="408" y="377" font-family='"Inter", "Segoe UI", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif' font-size="10.6" fill="#64748B">HTTPS A :8443 · B :8447</text>
 <rect x="368" y="391" width="75.1" height="19" rx="9.5" fill="#F97316" fill-opacity="0.11"/>
 <text x="405.6" y="404.5" text-anchor="middle" font-family='"Inter", "Segoe UI", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif' font-size="10" font-weight="600" fill="#F97316">Bệnh viện</text>
-<text x="586" y="404.5" text-anchor="end" font-family='"JetBrains Mono", "Cascadia Code", Consolas, ui-monospace, monospace' font-size="10.3" font-weight="500" fill="#64748B">:5182</text>
+<text x="586" y="404.5" text-anchor="end" font-family='"JetBrains Mono", "Cascadia Code", Consolas, ui-monospace, monospace' font-size="10.3" font-weight="500" fill="#64748B">:5182 · :5186</text>
 <rect x="348" y="430" width="254" height="84" rx="17" fill="#FFFFFF" stroke="#E6ECF3" filter="url(#card-shadow)"/>
 <rect x="356.5" y="443" width="3.5" height="58" rx="1.75" fill="#8B5CF6" fill-opacity="0.72"/>
 <rect x="368" y="443" width="32" height="32" rx="10" fill="#8B5CF6" fill-opacity="0.12"/><g transform="translate(372 447)" fill="none" stroke="#8B5CF6" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></g>
 <text x="408" y="456" font-family='"Inter", "Segoe UI", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif' font-size="13.4" font-weight="700" fill="#0F172A">Pharmacy</text>
-<text x="408" y="473" font-family='"Inter", "Segoe UI", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif' font-size="10.6" fill="#64748B">Gọi Clinic và Hospital</text>
+<text x="408" y="473" font-family='"Inter", "Segoe UI", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif' font-size="10.6" fill="#64748B">Gọi Clinic và bệnh viện kê đơn</text>
 <rect x="368" y="487" width="75.1" height="19" rx="9.5" fill="#8B5CF6" fill-opacity="0.11"/>
 <text x="405.6" y="500.5" text-anchor="middle" font-family='"Inter", "Segoe UI", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif' font-size="10" font-weight="600" fill="#8B5CF6">Nhà thuốc</text>
 <text x="586" y="500.5" text-anchor="end" font-family='"JetBrains Mono", "Cascadia Code", Consolas, ui-monospace, monospace' font-size="10.3" font-weight="500" fill="#64748B">:5184</text>
@@ -102,7 +102,7 @@
 <rect x="356.5" y="539" width="3.5" height="58" rx="1.75" fill="#D97706" fill-opacity="0.72"/>
 <rect x="368" y="539" width="32" height="32" rx="10" fill="#D97706" fill-opacity="0.12"/><g transform="translate(372 543)" fill="none" stroke="#D97706" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></g>
 <text x="408" y="552" font-family='"Inter", "Segoe UI", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif' font-size="13.4" font-weight="700" fill="#0F172A">Insurance</text>
-<text x="408" y="569" font-family='"Inter", "Segoe UI", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif' font-size="10.6" fill="#64748B">Gọi Hospital · chỉ có/không</text>
+<text x="408" y="569" font-family='"Inter", "Segoe UI", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif' font-size="10.6" fill="#64748B">Gọi Bệnh viện A · có/không</text>
 <rect x="368" y="583" width="69.2" height="19" rx="9.5" fill="#D97706" fill-opacity="0.11"/>
 <text x="402.6" y="596.5" text-anchor="middle" font-family='"Inter", "Segoe UI", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif' font-size="10" font-weight="600" fill="#D97706">Bảo hiểm</text>
 <text x="586" y="596.5" text-anchor="end" font-family='"JetBrains Mono", "Cascadia Code", Consolas, ui-monospace, monospace' font-size="10.3" font-weight="500" fill="#64748B">:5185</text>

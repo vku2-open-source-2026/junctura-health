@@ -5,7 +5,7 @@ SPDX-License-Identifier: Apache-2.0
 
 # @junctura/health-ui
 
-Thư viện giao diện React dùng chung cho năm ứng dụng Junctura Health (Clinic, Hospital, MyHealth, Pharmacy, Insurance). Cài một lần, mọi app có cùng token, cùng thành phần an toàn y tế và cùng cách hiển thị. Quy tắc thiết kế: [`docs/DESIGN.md`](../docs/DESIGN.md).
+Thư viện giao diện React dùng chung cho các ứng dụng Junctura Health (Clinic, Bệnh viện A và B, MyHealth, Pharmacy, Insurance). Cài một lần, mọi app có cùng token, cùng thành phần an toàn y tế và cùng cách hiển thị. Quy tắc thiết kế: [`docs/DESIGN.md`](../docs/DESIGN.md).
 
 ## Cài đặt
 
