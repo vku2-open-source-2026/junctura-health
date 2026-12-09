@@ -77,7 +77,7 @@ Mỗi ứng dụng dùng định danh riêng để gọi thẳng Tầng 1, khôn
 ## Kiến trúc
 
 <p align="center">
-  <a href="docs/images/architecture.svg"><img src="docs/images/architecture.svg" alt="Kiến trúc Tầng 3 Junctura Health: người bệnh và nhân viên cơ sở dùng các ứng dụng gọi thẳng Tầng 1; gói ngành Y tế gồm hợp đồng, pack, lược đồ và thư viện giao diện; pack được cài vào Workspace Tầng 2" width="100%"></a>
+  <a href="docs/images/architecture.png"><img src="docs/images/architecture.png" alt="Kiến trúc Tầng 3 Junctura Health: người bệnh và nhân viên cơ sở dùng các ứng dụng gọi thẳng Tầng 1; gói ngành Y tế gồm hợp đồng, pack, lược đồ và thư viện giao diện; pack được cài vào Workspace Tầng 2" width="100%"></a>
 </p>
 
 - **Tầng 1 · Junctura DX-OS.** [junctura-dxos](https://github.com/vku2-open-source-2026/junctura-dxos) lưu dữ liệu, kiểm tra đồng thuận, cấp vé dùng một lần và ghi audit. Tầng này không có từ vựng y tế.
