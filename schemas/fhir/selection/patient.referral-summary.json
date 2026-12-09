@@ -1,4 +1,7 @@
 [
+  "Patient.birthDate",
+  "Patient.gender",
   "Patient.id",
+  "Patient.name.text",
   "Patient.resourceType"
 ]

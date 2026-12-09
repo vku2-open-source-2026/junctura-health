@@ -28,6 +28,16 @@
             {
               "text": "Đau ngực tái diễn, cần đánh giá tim mạch chuyên sâu"
             }
+          ],
+          "reasonReference": [
+            {
+              "reference": "Condition/condition-P0001"
+            }
+          ],
+          "note": [
+            {
+              "text": "Giảm đau, theo dõi huyết áp tại trạm; hướng dẫn nghỉ ngơi"
+            }
           ]
         }
       },
@@ -54,6 +64,50 @@
       },
       {
         "resource": {
+          "resourceType": "Condition",
+          "id": "chronic-P0001-1",
+          "subject": {
+            "reference": "Patient/P0001"
+          },
+          "code": {
+            "text": "Huyết áp thường cao khi đo lại"
+          },
+          "clinicalStatus": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/condition-clinical",
+                "code": "active"
+              }
+            ],
+            "text": "Đang theo dõi"
+          },
+          "onsetDateTime": "2019-03-12"
+        }
+      },
+      {
+        "resource": {
+          "resourceType": "Condition",
+          "id": "chronic-P0001-2",
+          "subject": {
+            "reference": "Patient/P0001"
+          },
+          "code": {
+            "text": "Theo dõi đường huyết tăng kéo dài"
+          },
+          "clinicalStatus": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/condition-clinical",
+                "code": "active"
+              }
+            ],
+            "text": "Đang theo dõi"
+          },
+          "onsetDateTime": "2021-08-02"
+        }
+      },
+      {
+        "resource": {
           "resourceType": "Encounter",
           "id": "encounter-P0001",
           "status": "finished",
@@ -75,7 +129,14 @@
       {
         "resource": {
           "resourceType": "Patient",
-          "id": "P0001"
+          "id": "P0001",
+          "name": [
+            {
+              "text": "Nguyễn Văn An"
+            }
+          ],
+          "gender": "male",
+          "birthDate": "1968"
         }
       }
     ]

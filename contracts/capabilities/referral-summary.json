@@ -1,6 +1,6 @@
 {
   "slug": "referral-summary",
-  "version": "3.0.0",
+  "version": "3.1.0",
   "provider": "junctura-clinic",
   "consumers": [
     "junctura-hospital"

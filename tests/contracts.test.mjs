@@ -92,10 +92,10 @@ test("built manifests have the provider's identifiers", () => {
   assert.ok(!("extra" in getContract("referral-summary").inputSchema.properties), "manifests are copies");
 });
 
-test("referral-summary 3.0.0 exposes the FHIR profile and denies emergency access", () => {
+test("referral-summary 3.1.0 exposes the FHIR profile and denies emergency access", () => {
   const contract = getContract("referral-summary");
   assert.equal(contract.fhirProfile, "bundle.referral-summary");
-  assert.equal(contract.version, "3.0.0");
+  assert.equal(contract.version, "3.1.0");
   assert.equal(contract.emergencyAccess, false);
   assert.ok(contract.outputSchema.$schema);
   assert.ok(contract.outputSchema.$defs);

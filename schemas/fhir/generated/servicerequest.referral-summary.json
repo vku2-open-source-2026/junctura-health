@@ -36,6 +36,23 @@
       "pattern": "^[^\\s]+(\\s[^\\s]+)*$",
       "type": "string"
     },
+    "note": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "text": {
+            "pattern": "^[ \\r\\n\\t\\S]+$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "type": "object"
+      },
+      "minItems": 1,
+      "type": "array"
+    },
     "performer": {
       "items": {
         "additionalProperties": false,
@@ -73,6 +90,21 @@
         "required": [
           "text"
         ],
+        "type": "object"
+      },
+      "minItems": 1,
+      "type": "array"
+    },
+    "reasonReference": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "reference": {
+            "pattern": "^[ \\r\\n\\t\\S]+$",
+            "type": "string"
+          }
+        },
+        "required": [],
         "type": "object"
       },
       "minItems": 1,

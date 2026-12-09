@@ -600,7 +600,12 @@ async function main() {
   // /v2/objects. It reuses the portal web client, publishes no capability and
   // needs no grant; the web client of the portal stays untouched.
   step(`${PORTAL_APP.displayName} (backend)`);
-  enrolled[PORTAL_APP.name] = await ensureApplication(stack, lib, { ...PORTAL_APP, clientId: names.clientId(PORTAL_APP), origin: portalAppOrigin(names.isolated ? names.tenant : undefined) }, owner, approver, names.outDir, options.domain);
+  try {
+    enrolled[PORTAL_APP.name] = await ensureApplication(stack, lib, { ...PORTAL_APP, clientId: names.clientId(PORTAL_APP), origin: portalAppOrigin(names.isolated ? names.tenant : undefined) }, owner, approver, names.outDir, options.domain);
+  } catch (error) {
+    if (!/is revoked/.test(error.message)) throw error;
+    console.warn(`⚠ Bỏ qua ${PORTAL_APP.displayName} (backend): ${error.message}`);
+  }
   const published = {};
   for (const contract of DEMO_CONTRACTS) published[capabilityKey(contract)] = await ensureCapability(stack, contract, enrolled[contract.provider].appId, owner, approver);
   const graph = await (await stack.must(await stack.api("/v1/trust/graph", approver.token), [200], "Read trust graph")).json();
