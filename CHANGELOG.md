@@ -9,6 +9,7 @@ Trang này ghi lại mọi thay đổi đáng chú ý của Junctura Health. Đ�
 
 ## Unreleased
 
+- Project FHIR payload schemas to the Core manifest profile in `@junctura/health-contracts` 3.1.0 while retaining full FHIR validation in applications and CI.
 - Add Hospital B to demo setup and document direct referrals, hospital transfers, and FHIR R4 data.
 
 - **Breaking:** `@junctura/health-contracts` 3.0.0 uses FHIR R4 text for medications, allergies, and diagnoses, with local drug IDs and registry groups for allergy matching.

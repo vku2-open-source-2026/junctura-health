@@ -6,14 +6,16 @@ import { resolve } from "node:path";
 import { test } from "node:test";
 import { pathToFileURL } from "node:url";
 import { APPS, CONTRACTS, PURPOSE, buildManifest, checkContext, getContract, validateValue } from "../contracts/index.mjs";
+import { toCoreSchema } from "../contracts/fhir/core-schema.mjs";
 
 const PROVIDER = "11111111-1111-4111-8111-111111111111";
 const example = slug => JSON.parse(readFileSync(new URL(`../contracts/examples/${slug}.json`, import.meta.url), "utf8"));
 
 // Junctura's own manifest validator, from a sibling checkout (local) or the copy CI checks out.
 // Imported at test time only, never copied into this repository.
-const dxos = [process.env.JUNCTURA_DXOS_DIR, ".junctura-dxos", "../junctura-dxos"]
-  .filter(Boolean).map(dir => resolve(dir, "src/modules/capability/registry/manifest.mjs")).find(existsSync);
+const coreDir = resolve(process.env.JUNCTURA_DXOS_DIR || "../junctura-dxos");
+const capabilityDir = resolve(coreDir, "src/modules/capability");
+const coreManifest = resolve(capabilityDir, "registry/manifest.mjs");
 
 test("eight contracts, one file each, with consistent metadata", () => {
   const files = readdirSync(new URL("../contracts/capabilities/", import.meta.url)).filter(name => name.endsWith(".json")).sort();
@@ -95,12 +97,93 @@ test("referral-summary 3.0.0 exposes the FHIR profile and denies emergency acces
   assert.equal(contract.fhirProfile, "bundle.referral-summary");
   assert.equal(contract.version, "3.0.0");
   assert.equal(contract.emergencyAccess, false);
-  assert.deepEqual(buildManifest(contract, PROVIDER).outputSchema, contract.outputSchema);
+  assert.ok(contract.outputSchema.$schema);
+  assert.ok(contract.outputSchema.$defs);
+  assert.deepEqual(buildManifest(contract, PROVIDER).outputSchema, toCoreSchema(contract.outputSchema));
 });
 
-test("manifests using the Junctura payload profile pass Core validation", { skip: dxos ? false : "junctura-dxos checkout not found (set JUNCTURA_DXOS_DIR)" }, async () => {
-  const { validateManifest } = await import(pathToFileURL(dxos).href);
-  for (const c of CONTRACTS.filter(contract => !contract.fhirProfile)) {
-    assert.deepEqual(validateManifest(buildManifest(c, PROVIDER)), [], c.slug);
+test("Core projection expands refs and merges allOf objects and resourceType alternatives", () => {
+  const schema = {
+    $schema: "FHIR",
+    $defs: {
+      Base: { type: "object", properties: { reference: { type: "string", pattern: ".*" } }, required: ["reference"] },
+    },
+    title: "Resource",
+    description: "Projected description",
+    allOf: [
+      { $ref: "#/$defs/Base" },
+      {
+        oneOf: [
+          { properties: { resourceType: { const: "Patient" }, name: { type: "string", description: "" } }, required: ["resourceType", "name"] },
+          { properties: { resourceType: { enum: ["Condition"] }, code: { type: "string", format: "code" } }, required: ["resourceType", "code"] },
+        ],
+      },
+    ],
+  };
+  const projected = toCoreSchema(schema);
+  assert.deepEqual(projected, {
+    type: "object",
+    description: "Projected description",
+    properties: {
+      code: { type: "string", maxLength: 65536 },
+      name: { type: "string", maxLength: 65536 },
+      reference: { type: "string", maxLength: 65536 },
+      resourceType: { type: "string", maxLength: 65536 },
+    },
+    required: ["reference", "resourceType"],
+    additionalProperties: false,
+  });
+  assert.equal(JSON.stringify(projected), JSON.stringify(toCoreSchema(structuredClone(schema))));
+  assert.ok([projected, projected.properties, projected.required, ...Object.values(projected.properties)].every(Object.isFrozen));
+  assert.throws(() => toCoreSchema({ type: "array" }), /array schema requires items/);
+  assert.throws(() => toCoreSchema({ type: "date" }), /unsupported payload schema type "date"/);
+  assert.throws(() => toCoreSchema({ $ref: "#/$defs/Missing" }), /unresolved FHIR reference/);
+});
+
+test("Core projection accepts every example and rejects unknown fields", () => {
+  for (const { slug } of CONTRACTS) {
+    const manifest = buildManifest(slug, PROVIDER);
+    const payloads = example(slug);
+    for (const side of ["input", "output"]) {
+      const schema = manifest[`${side}Schema`];
+      const value = payloads[side];
+      assert.deepEqual(validateValue(schema, value), [], `${slug} ${side}`);
+      assert.deepEqual(validateValue(schema, { ...value, extra: true }), [
+        { path: "/extra", message: "unknown property" },
+      ], `${slug} ${side}`);
+    }
+  }
+  const bundle = example("referral-summary").output;
+  bundle.entry[0].resource.extra = true;
+  assert.deepEqual(validateValue(buildManifest("referral-summary", PROVIDER).outputSchema, bundle), [
+    { path: "/entry/0/resource/extra", message: "unknown property" },
+  ]);
+});
+
+test("all manifests pass the real Core validators", {
+  skip: existsSync(coreDir) ? false : `junctura-dxos checkout not found at ${coreDir} (set JUNCTURA_DXOS_DIR)`,
+}, async t => {
+  const { validateManifest, validatePayloadSchema } = await import(pathToFileURL(coreManifest).href);
+  const { resolveCompatibility } = await import(pathToFileURL(resolve(capabilityDir, "compatibility/compatibility.mjs")).href);
+  for (const { slug } of CONTRACTS) {
+    await t.test(slug, async t => {
+      const manifest = buildManifest(slug, PROVIDER);
+      for (const side of ["inputSchema", "outputSchema"]) {
+        await t.test(side, t => {
+          const schema = manifest[side];
+          const issues = validatePayloadSchema(schema);
+          t.diagnostic(`validatePayloadSchema: ${JSON.stringify(issues)}`);
+          assert.deepEqual(issues, []);
+          if (typeof resolveCompatibility === "function") {
+            const result = resolveCompatibility(schema, schema);
+            t.diagnostic(`resolveCompatibility: ${JSON.stringify(result)}`);
+            assert.equal(result.status, "compatible");
+          } else {
+            t.diagnostic("resolveCompatibility is unavailable in this Core checkout");
+          }
+        });
+      }
+      assert.deepEqual(validateManifest(manifest), []);
+    });
   }
 });
