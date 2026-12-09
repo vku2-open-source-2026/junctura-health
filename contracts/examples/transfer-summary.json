@@ -51,12 +51,6 @@
             "reference": "Patient/P0002"
           },
           "code": {
-            "coding": [
-              {
-                "system": "http://hl7.org/fhir/sid/icd-10",
-                "code": "J45.9"
-              }
-            ],
             "text": "Khò khè và khó thở tái diễn"
           },
           "clinicalStatus": {
@@ -78,12 +72,6 @@
             "reference": "Patient/P0002"
           },
           "code": {
-            "coding": [
-              {
-                "system": "http://www.whocc.no/atc",
-                "code": "N02BA01"
-              }
-            ],
             "text": "Aspirin"
           },
           "clinicalStatus": {

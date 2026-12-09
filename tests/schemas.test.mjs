@@ -3,7 +3,6 @@
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import { test } from "node:test";
-import { getDemoCatalog } from "../contracts/fhir/index.mjs";
 import { REFERRALS } from "../seed/catalog/referrals.mjs";
 import { VISITS } from "../seed/catalog/visits.mjs";
 
@@ -19,7 +18,7 @@ const UNIQUE_TYPES = new Set(["string"]);
 const INDEX_TYPES = new Set(["string", "number", "integer", "boolean"]);
 
 const APPS = {
-  registry: ["patients", "icd10", "drugs", "vaccines", "service_prices"],
+  registry: ["patients", "drugs", "vaccines", "service_prices"],
   clinic: ["clinic_patients", "clinic_encounters", "clinic_conditions", "clinic_allergies", "clinic_medications", "clinic_vaccinations", "clinic_queue", "clinic_referrals", "clinic_settings"],
   hospital: ["hospital_admissions_v1", "hospital_costs_v1", "hospital_emergency_requests_v1", "hospital_exam_notes_v1", "hospital_prescriptions_v1"],
   pharmacy: ["dispensations", "settings", "stock-receipts"],
@@ -306,17 +305,6 @@ test("unique-key values taken from records fit the core key pattern", () => {
   for (const item of prescriptions) assert.match(item.prescriptionCode, KEY_PATTERN, "hospital_prescriptions_v1: prescriptionCode value");
 });
 
-test("dotted ICD-10 codes stay legal, so icd10 keeps no unique key", () => {
-  const body = check("registry/icd10");
-  assert.equal(body.uniqueKey, null);
-  assert.ok(body.indexed.includes("code"));
-  const externalCode = "J06.9";
-  assert.ok(!KEY_PATTERN.test(externalCode), "dotted codes cannot be core unique-key values");
-  const errors = [];
-  validateNode(body.schema, { code: externalCode, name: "Mục kiểm tra cú pháp mã" }, "registry/icd10", errors);
-  assert.deepEqual(errors, [], "dotted code passes the icd10 schema");
-});
-
 // Fields the review marked as must-carry the `sensitive` label.
 const REQUIRED_SENSITIVE = {
   "registry/patients": ["patientId", "subject", "patientName", "birthYear", "sex", "ward", "phone", "insuranceNo"],
@@ -357,17 +345,17 @@ test("indexed fields never include free-text sensitive fields", () => {
   }
 });
 
-test("registry drugs are ATC-keyed and use the catalog loaded by health-fhir", () => {
+test("registry drug groups have unique IDs and satisfy the drugs schema", () => {
   const { schema, uniqueKey } = check("registry/drugs");
-  assert.equal(uniqueKey, "atc");
-  const { drugs, systems } = getDemoCatalog();
-  for (const drug of drugs) {
-    const errors = [];
-    validateNode(schema, drug, "registry/drugs", errors);
-    assert.deepEqual(errors, []);
-    assert.equal(systems["http://www.whocc.no/atc"][drug.atc], drug.name);
-  }
+  const drugs = JSON.parse(readFileSync(new URL("../schemas/registry/data/drugs.json", import.meta.url), "utf8"));
+  assert.equal(uniqueKey, "id");
+  assert.equal(new Set(drugs.map(drug => drug.id)).size, drugs.length);
   const errors = [];
+  for (const drug of drugs) {
+    assert.deepEqual(Object.keys(drug).sort(), ["group", "id", "name"]);
+    validateNode(schema, drug, "registry/drugs", errors);
+  }
+  assert.deepEqual(errors, []);
   validateNode(schema, { name: "Amoxicillin" }, "registry/drugs", errors);
-  assert.ok(errors.length > 0, "atc is required");
+  assert.equal(errors.length, 2, "id and group are required");
 });

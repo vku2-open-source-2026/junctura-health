@@ -1,11 +1,11 @@
 {
   "name": "@junctura/health-fhir",
-  "version": "2.0.0",
+  "version": "3.0.0",
   "description": "FHIR R4 resource builders, readers and validators for Junctura Health.",
   "license": "Apache-2.0",
   "type": "module",
   "engines": { "node": ">=24 <25" },
   "exports": "./index.mjs",
-  "files": ["index.mjs", "validate.mjs", "profiles.json", "demo-codes.json", "README.md"],
+  "files": ["index.mjs", "validate.mjs", "profiles.json", "README.md"],
   "sideEffects": false
 }

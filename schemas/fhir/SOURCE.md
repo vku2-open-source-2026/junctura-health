@@ -18,18 +18,8 @@ npm run check:fhir -- /path/to/fhir.schema.json
 
 Có thể đặt `FHIR_R4_SCHEMA=/path/to/fhir.schema.json` cho cả `npm run check` và `npm test`. Chỉ dùng `node scripts/fhir/generate-schemas.mjs --download` khi muốn tải nguồn từ HL7 vào thư mục tạm.
 
-## Mã dùng trong demo
+## Thuốc, chẩn đoán và mã HL7
 
-[`catalog/demo-codes.source.json`](catalog/demo-codes.source.json) lưu các mã tham chiếu đã chọn và nhãn do nhóm tự viết. Bộ sinh dùng phiên bản và mốc ngày cố định trong tệp nguồn để tạo [danh mục chung](../../contracts/fhir/demo-codes.json) cho registry và `@junctura/health-fhir`. Tệp nguồn chỉ ghi các mã cần cho demo cùng nhãn nội bộ. Quyền phân phối các mã tham chiếu trong danh mục con vẫn cần được xác nhận.
+Dự án không dùng mã WHO (ATC, ICD-10) để tránh các hạn chế cấp phép khi sửa đổi và phân phối. Các profile nhận tên thuốc, chất gây dị ứng, chẩn đoán và lý do yêu cầu qua `CodeableConcept.text`. Nhóm thuốc demo do Junctura tự viết và lưu trong [registry](../registry/data/drugs.json).
 
-| Hệ mã | Nguồn đối chiếu | Điều khoản đã đọc |
-| --- | --- | --- |
-| ATC | WHO Collaborating Centre for Drug Statistics Methodology, ATC/DDD Index 2026, cập nhật 20/01/2026. [Penicillin và Amoxicillin](https://atcddd.fhi.no/atc_ddd_index/?code=J01CA04&lang=en), [Aspirin](https://atcddd.fhi.no/atc_ddd_index/?code=N02BA01&showdescription=no), [Salbutamol dạng hít](https://atcddd.fhi.no/atc_ddd_index/?code=R03AC02&showdescription=no). | Trung tâm yêu cầu dẫn nguồn khi sử dụng toàn bộ hoặc một phần tài liệu, cấm sao chép và phân phối cho mục đích thương mại, và cấm sửa tài liệu. [Copyright/Disclaimer](https://atcddd.fhi.no/copyright_disclaimer/) |
-| ICD-10 | World Health Organization, phiên bản thứ sáu năm 2019. [Trình duyệt ICD-10](https://icd.who.int/browse10/2019/en), [R07.4](https://icd.who.int/browse10/2019/en/GetConcept?ConceptId=R07), [J45.9](https://icd.who.int/browse10/2019/en/GetConcept?ConceptId=J45), [J06.9](https://icd.who.int/browse10/2019/en/GetConcept?ConceptId=J03). | Bản tài liệu 2019 ghi CC BY-ND 3.0 IGO, yêu cầu dẫn nguồn khi phân phối và yêu cầu xin phép khi chuyển thể. [Thông báo bản quyền, trang ii](https://icd.who.int/browse10/Content/statichtml/ICD10Volume2_en_2019.pdf#page=2) |
-
-Các mã hỗ trợ còn lại thuộc những hệ mã HL7 có URI trong tệp nguồn. `J01C` là tiền tố dị ứng penicillin của ca demo và khớp mã thuốc `J01CA04` của Amoxicillin.
-
-```sh
-node scripts/fhir/build-catalogs.mjs
-node scripts/fhir/build-catalogs.mjs --check
-```
+Các trường trạng thái lâm sàng, phân loại lượt khám, hình thức kết thúc lượt khám và loại tổ chức tiếp tục dùng mã được chọn từ bộ thuật ngữ HL7. [HL7 Terminology](https://terminology.hl7.org/4.0.0/)

@@ -5,9 +5,6 @@ import { readFileSync, readdirSync } from "node:fs";
 import { CONTRACTS, validateValue } from "../contracts/index.mjs";
 import { getProfile, validateOfficial, validateResource } from "../contracts/fhir/index.mjs";
 import { generateSchemas, generatedDir, packagedProfiles, readJson, selectionDir, serializeSchema } from "./fhir/generate-schemas.mjs";
-import { checkCatalogs } from "./fhir/build-catalogs.mjs";
-
-checkCatalogs();
 
 const source = process.argv[2] ?? process.env.FHIR_R4_SCHEMA;
 assert.ok(process.argv.length <= 3 && !source?.startsWith("-"), "Usage: node scripts/check-fhir.mjs [fhir.schema.json]");
@@ -57,7 +54,7 @@ for (const contract of CONTRACTS) {
     total++;
   }
 }
-console.log(`Đã kiểm ${total} ví dụ hợp đồng, gồm ${fhirTotal} payload FHIR theo profile rút gọn và danh mục demo${official ? ", đồng thời đối chiếu lược đồ chính thức" : ""}.`);
+console.log(`Đã kiểm ${total} ví dụ hợp đồng, gồm ${fhirTotal} payload FHIR theo profile rút gọn và hệ mã HL7${official ? ", đồng thời đối chiếu lược đồ chính thức" : ""}.`);
 
 const seedProfiles = {
   Patient: "patient.minimal",
@@ -93,4 +90,4 @@ function checkReferences(value) {
   }
 }
 checkReferences(seed);
-console.log(`Đã kiểm ${seed.length} resource seed FHIR theo profile rút gọn, danh mục demo và tham chiếu nội bộ${official ? ", đồng thời đối chiếu lược đồ chính thức" : ""}.`);
+console.log(`Đã kiểm ${seed.length} resource seed FHIR theo profile rút gọn, hệ mã HL7 và tham chiếu nội bộ${official ? ", đồng thời đối chiếu lược đồ chính thức" : ""}.`);

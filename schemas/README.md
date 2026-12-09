@@ -5,7 +5,7 @@
 
 Thư mục này giữ bản nháp lược đồ cho mọi collection bản ghi mà Danh mục Y tế (`registry`) và
 5 app Y tế (`clinic`, `hospital`, `pharmacy`, `insurance`, `myhealth`) sẽ đăng ký qua
-`PUT /v2/data-schemas/{collection}`. Mỗi tệp JSON là đúng phần thân yêu cầu
+`PUT /v2/data-schemas/{collection}`. Mỗi tệp lược đồ bản ghi là phần thân yêu cầu
 (`CollectionSchemaWrite`): `schema` (chỉ các từ khoá được phép: `type`, `required`,
 `properties`, `enum`, `minLength`, `maxLength`, `pattern`, `minimum`, `maximum`, `items`,
 `format` cho `date`/`date-time`), `indexed`, `uniqueKey`, `searchable`, `sensitive`.
@@ -18,8 +18,7 @@ Quy ước chung:
 - `uniqueKey` là mã định danh nghiệp vụ của bản ghi (mã người bệnh, mã phiếu, mã đơn thuốc…);
   khi có, trường đó cũng nằm trong `required` và `indexed`, và giá trị phải khớp
   `^[A-Za-z0-9_-]{1,128}$`. Chỉ đặt khoá duy nhất khi trường khoá đã được nguồn dữ liệu
-  định nghĩa và có quy tắc tạo giá trị; mã ICD-10 có dấu chấm (`J06.9`) không khớp mẫu khoá
-  của lõi, nên `registry/icd10` chỉ đánh chỉ mục `code` mà không đặt khoá duy nhất.
+  định nghĩa và có quy tắc tạo giá trị.
 - Giá trị có thể là `null` (ví dụ `birthYear` của hồ sơ tiếp nhận người chưa biết năm sinh)
   được khai báo không gắn `type`; app giữ nguyên phần kiểm tra của mình (số nguyên trong
   khoảng, hoặc `null`). Định dạng lược đồ của lõi chưa hỗ trợ kiểu kết hợp `integer | null`.
@@ -48,8 +47,7 @@ Quy ước chung:
 | App chủ | Collection | Mô tả | Khoá duy nhất | Trường chỉ mục | Trường nhạy cảm | Nguồn (tệp) |
 |---|---|---|---|---|---|---|
 | registry | `patients` | Danh mục người bệnh dùng chung cho nhóm app Y tế | `patientId` | `patientId` | `patientId`, `subject`, `patientName`, `birthYear`, `sex`, `ward`, `phone`, `insuranceNo` | `seed/generate.mjs`; `junctura-clinic/server/data.mjs` (bảng `patients`) |
-| registry | `icd10` | Danh mục mã bệnh ICD-10 | — | `code` | — | Danh mục demo tại `getDemoCatalog().systems["http://hl7.org/fhir/sid/icd-10"]` của `@junctura/health-fhir`. |
-| registry | `drugs` | Danh mục hoạt chất thuốc demo | `atc` | `atc`, `name` | — | `getDemoCatalog().drugs` của `@junctura/health-fhir` |
+| registry | `drugs` | Danh mục nhóm thuốc demo do nhóm tự viết | `id` | `id`, `name`, `group` | — | [Bản ghi demo](registry/data/drugs.json) |
 | registry | `vaccines` | Danh mục vắc xin (mã, tên, số mũi của lịch tiêm) | `code` | `code` | — | `seed/catalog/vaccines-adult.mjs`; `junctura-clinic/server/vaccines.mjs` |
 | registry | `service_prices` | Bảng giá dịch vụ — chưa có nguồn, để trống | — | — | — | — |
 | clinic | `clinic_patients` | Hồ sơ người bệnh của trạm | `patientId` | `patientId`, `subject` | `patientId`, `subject`, `patientName`, `birthYear`, `sex`, `ward`, `phone`, `insuranceNo`, `noKnownAllergies` | `junctura-clinic/server/data.mjs` (bảng `patients`, `get`, `createPatient`, `setInsurance`) |
@@ -102,7 +100,7 @@ Ghi chú khác:
    phát sau đó, nên `prescriptionCode` lặp lại. Cần chốt có thêm mã lần phát riêng không.
    Pharmacy còn ghi `stock-adjustments` (điều chỉnh kho) nhưng collection đó ngoài phạm vi
    ba collection của nhiệm vụ này và chưa có lược đồ.
-2. **`registry/drugs`** dùng mã ATC làm khóa cho hoạt chất. Nhóm dị ứng nằm trong `getDemoCatalog().allergyGroups`, so khớp theo tiền tố mã thuốc.
+2. **`registry/drugs`** dùng `id` làm khóa. Pharmacy so tên thuốc hoặc nhóm thuốc qua hàm dùng chung trong [gói FHIR](../contracts/fhir/README.md).
 3. **`registry/service_prices`**: đã bỏ hai trường phác thảo `service`/`priceVnd`; lược đồ
    để trống cho đến khi có danh mục bảng giá thật làm nguồn.
 4. **`insurance/decisions`**: bộ giá trị của `kind` (chấp nhận / từ chối / yêu cầu giải trình)

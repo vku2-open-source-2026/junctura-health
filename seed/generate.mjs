@@ -108,7 +108,6 @@ function randomPatient(r, index) {
 }
 
 const DRUGS_FOR = { [diagnoses.chestPain.code]: [0, 1], [diagnoses.uncontrolledGlucose.code]: [2], [diagnoses.worseningBreathing.code]: [3], [diagnoses.persistentKneePain.code]: [4] };
-const PENICILLINS = new Set(["Amoxicillin"]);
 
 function claimIdentifiers(claimNo) {
   const legacyId = `HS-2026-${String(claimNo).padStart(5, "0")}`;

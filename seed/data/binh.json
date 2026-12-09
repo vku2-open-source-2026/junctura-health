@@ -21,12 +21,6 @@
       "reference": "Patient/P0002"
     },
     "code": {
-      "coding": [
-        {
-          "system": "http://www.whocc.no/atc",
-          "code": "N02BA01"
-        }
-      ],
       "text": "Aspirin"
     },
     "clinicalStatus": {
@@ -122,12 +116,6 @@
       "reference": "Patient/P0002"
     },
     "code": {
-      "coding": [
-        {
-          "system": "http://hl7.org/fhir/sid/icd-10",
-          "code": "J45.9"
-        }
-      ],
       "text": "Khò khè và khó thở tái diễn"
     },
     "clinicalStatus": {
@@ -142,18 +130,12 @@
     "resourceType": "Condition"
   },
   {
-    "id": "2a4f8101-0b64-54a3-a595-01ed6ee23a32",
+    "id": "de3c5fc8-27e9-58db-aa1f-34005665215c",
     "subject": {
       "reference": "Patient/P0002"
     },
     "code": {
-      "coding": [
-        {
-          "system": "http://hl7.org/fhir/sid/icd-10",
-          "code": "J06.9"
-        }
-      ],
-      "text": "Viêm đường hô hấp trên"
+      "text": "Ho và rát họng mới xuất hiện"
     },
     "resourceType": "Condition"
   },
@@ -175,13 +157,7 @@
     ],
     "reasonCode": [
       {
-        "coding": [
-          {
-            "system": "http://hl7.org/fhir/sid/icd-10",
-            "code": "J45.9"
-          }
-        ],
-        "text": "Hen"
+        "text": "Khò khè và khó thở tái diễn"
       }
     ],
     "resourceType": "ServiceRequest"
@@ -222,12 +198,6 @@
     "status": "active",
     "intent": "order",
     "medicationCodeableConcept": {
-      "coding": [
-        {
-          "system": "http://www.whocc.no/atc",
-          "code": "R03AC02"
-        }
-      ],
       "text": "Salbutamol dạng hít"
     },
     "requester": {

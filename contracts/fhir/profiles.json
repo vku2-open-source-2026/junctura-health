@@ -40,35 +40,14 @@
       "code": {
         "additionalProperties": false,
         "properties": {
-          "coding": {
-            "items": {
-              "additionalProperties": false,
-              "properties": {
-                "code": {
-                  "pattern": "^[^\\s]+(\\s[^\\s]+)*$",
-                  "type": "string"
-                },
-                "display": {
-                  "pattern": "^[ \\r\\n\\t\\S]+$",
-                  "type": "string"
-                },
-                "system": {
-                  "pattern": "^\\S*$",
-                  "type": "string"
-                }
-              },
-              "required": [],
-              "type": "object"
-            },
-            "minItems": 1,
-            "type": "array"
-          },
           "text": {
             "pattern": "^[ \\r\\n\\t\\S]+$",
             "type": "string"
           }
         },
-        "required": [],
+        "required": [
+          "text"
+        ],
         "type": "object"
       },
       "criticality": {
@@ -184,35 +163,14 @@
       "code": {
         "additionalProperties": false,
         "properties": {
-          "coding": {
-            "items": {
-              "additionalProperties": false,
-              "properties": {
-                "code": {
-                  "pattern": "^[^\\s]+(\\s[^\\s]+)*$",
-                  "type": "string"
-                },
-                "display": {
-                  "pattern": "^[ \\r\\n\\t\\S]+$",
-                  "type": "string"
-                },
-                "system": {
-                  "pattern": "^\\S*$",
-                  "type": "string"
-                }
-              },
-              "required": [],
-              "type": "object"
-            },
-            "minItems": 1,
-            "type": "array"
-          },
           "text": {
             "pattern": "^[ \\r\\n\\t\\S]+$",
             "type": "string"
           }
         },
-        "required": [],
+        "required": [
+          "text"
+        ],
         "type": "object"
       },
       "criticality": {
@@ -329,35 +287,14 @@
           "code": {
             "additionalProperties": false,
             "properties": {
-              "coding": {
-                "items": {
-                  "additionalProperties": false,
-                  "properties": {
-                    "code": {
-                      "pattern": "^[^\\s]+(\\s[^\\s]+)*$",
-                      "type": "string"
-                    },
-                    "display": {
-                      "pattern": "^[ \\r\\n\\t\\S]+$",
-                      "type": "string"
-                    },
-                    "system": {
-                      "pattern": "^\\S*$",
-                      "type": "string"
-                    }
-                  },
-                  "required": [],
-                  "type": "object"
-                },
-                "minItems": 1,
-                "type": "array"
-              },
               "text": {
                 "pattern": "^[ \\r\\n\\t\\S]+$",
                 "type": "string"
               }
             },
-            "required": [],
+            "required": [
+              "text"
+            ],
             "type": "object"
           },
           "criticality": {
@@ -578,35 +515,14 @@
           "medicationCodeableConcept": {
             "additionalProperties": false,
             "properties": {
-              "coding": {
-                "items": {
-                  "additionalProperties": false,
-                  "properties": {
-                    "code": {
-                      "pattern": "^[^\\s]+(\\s[^\\s]+)*$",
-                      "type": "string"
-                    },
-                    "display": {
-                      "pattern": "^[ \\r\\n\\t\\S]+$",
-                      "type": "string"
-                    },
-                    "system": {
-                      "pattern": "^\\S*$",
-                      "type": "string"
-                    }
-                  },
-                  "required": [],
-                  "type": "object"
-                },
-                "minItems": 1,
-                "type": "array"
-              },
               "text": {
                 "pattern": "^[ \\r\\n\\t\\S]+$",
                 "type": "string"
               }
             },
-            "required": [],
+            "required": [
+              "text"
+            ],
             "type": "object"
           },
           "requester": {
@@ -836,35 +752,14 @@
           "code": {
             "additionalProperties": false,
             "properties": {
-              "coding": {
-                "items": {
-                  "additionalProperties": false,
-                  "properties": {
-                    "code": {
-                      "pattern": "^[^\\s]+(\\s[^\\s]+)*$",
-                      "type": "string"
-                    },
-                    "display": {
-                      "pattern": "^[ \\r\\n\\t\\S]+$",
-                      "type": "string"
-                    },
-                    "system": {
-                      "pattern": "^\\S*$",
-                      "type": "string"
-                    }
-                  },
-                  "required": [],
-                  "type": "object"
-                },
-                "minItems": 1,
-                "type": "array"
-              },
               "text": {
                 "pattern": "^[ \\r\\n\\t\\S]+$",
                 "type": "string"
               }
             },
-            "required": [],
+            "required": [
+              "text"
+            ],
             "type": "object"
           },
           "id": {
@@ -1113,35 +1008,14 @@
             "items": {
               "additionalProperties": false,
               "properties": {
-                "coding": {
-                  "items": {
-                    "additionalProperties": false,
-                    "properties": {
-                      "code": {
-                        "pattern": "^[^\\s]+(\\s[^\\s]+)*$",
-                        "type": "string"
-                      },
-                      "display": {
-                        "pattern": "^[ \\r\\n\\t\\S]+$",
-                        "type": "string"
-                      },
-                      "system": {
-                        "pattern": "^\\S*$",
-                        "type": "string"
-                      }
-                    },
-                    "required": [],
-                    "type": "object"
-                  },
-                  "minItems": 1,
-                  "type": "array"
-                },
                 "text": {
                   "pattern": "^[ \\r\\n\\t\\S]+$",
                   "type": "string"
                 }
               },
-              "required": [],
+              "required": [
+                "text"
+              ],
               "type": "object"
             },
             "minItems": 1,
@@ -1348,35 +1222,14 @@
           "code": {
             "additionalProperties": false,
             "properties": {
-              "coding": {
-                "items": {
-                  "additionalProperties": false,
-                  "properties": {
-                    "code": {
-                      "pattern": "^[^\\s]+(\\s[^\\s]+)*$",
-                      "type": "string"
-                    },
-                    "display": {
-                      "pattern": "^[ \\r\\n\\t\\S]+$",
-                      "type": "string"
-                    },
-                    "system": {
-                      "pattern": "^\\S*$",
-                      "type": "string"
-                    }
-                  },
-                  "required": [],
-                  "type": "object"
-                },
-                "minItems": 1,
-                "type": "array"
-              },
               "text": {
                 "pattern": "^[ \\r\\n\\t\\S]+$",
                 "type": "string"
               }
             },
-            "required": [],
+            "required": [
+              "text"
+            ],
             "type": "object"
           },
           "criticality": {
@@ -1491,35 +1344,14 @@
           "code": {
             "additionalProperties": false,
             "properties": {
-              "coding": {
-                "items": {
-                  "additionalProperties": false,
-                  "properties": {
-                    "code": {
-                      "pattern": "^[^\\s]+(\\s[^\\s]+)*$",
-                      "type": "string"
-                    },
-                    "display": {
-                      "pattern": "^[ \\r\\n\\t\\S]+$",
-                      "type": "string"
-                    },
-                    "system": {
-                      "pattern": "^\\S*$",
-                      "type": "string"
-                    }
-                  },
-                  "required": [],
-                  "type": "object"
-                },
-                "minItems": 1,
-                "type": "array"
-              },
               "text": {
                 "pattern": "^[ \\r\\n\\t\\S]+$",
                 "type": "string"
               }
             },
-            "required": [],
+            "required": [
+              "text"
+            ],
             "type": "object"
           },
           "id": {
@@ -1743,35 +1575,14 @@
           "medicationCodeableConcept": {
             "additionalProperties": false,
             "properties": {
-              "coding": {
-                "items": {
-                  "additionalProperties": false,
-                  "properties": {
-                    "code": {
-                      "pattern": "^[^\\s]+(\\s[^\\s]+)*$",
-                      "type": "string"
-                    },
-                    "display": {
-                      "pattern": "^[ \\r\\n\\t\\S]+$",
-                      "type": "string"
-                    },
-                    "system": {
-                      "pattern": "^\\S*$",
-                      "type": "string"
-                    }
-                  },
-                  "required": [],
-                  "type": "object"
-                },
-                "minItems": 1,
-                "type": "array"
-              },
               "text": {
                 "pattern": "^[ \\r\\n\\t\\S]+$",
                 "type": "string"
               }
             },
-            "required": [],
+            "required": [
+              "text"
+            ],
             "type": "object"
           },
           "requester": {
@@ -1913,35 +1724,14 @@
             "items": {
               "additionalProperties": false,
               "properties": {
-                "coding": {
-                  "items": {
-                    "additionalProperties": false,
-                    "properties": {
-                      "code": {
-                        "pattern": "^[^\\s]+(\\s[^\\s]+)*$",
-                        "type": "string"
-                      },
-                      "display": {
-                        "pattern": "^[ \\r\\n\\t\\S]+$",
-                        "type": "string"
-                      },
-                      "system": {
-                        "pattern": "^\\S*$",
-                        "type": "string"
-                      }
-                    },
-                    "required": [],
-                    "type": "object"
-                  },
-                  "minItems": 1,
-                  "type": "array"
-                },
                 "text": {
                   "pattern": "^[ \\r\\n\\t\\S]+$",
                   "type": "string"
                 }
               },
-              "required": [],
+              "required": [
+                "text"
+              ],
               "type": "object"
             },
             "minItems": 1,
@@ -2153,35 +1943,14 @@
       "code": {
         "additionalProperties": false,
         "properties": {
-          "coding": {
-            "items": {
-              "additionalProperties": false,
-              "properties": {
-                "code": {
-                  "pattern": "^[^\\s]+(\\s[^\\s]+)*$",
-                  "type": "string"
-                },
-                "display": {
-                  "pattern": "^[ \\r\\n\\t\\S]+$",
-                  "type": "string"
-                },
-                "system": {
-                  "pattern": "^\\S*$",
-                  "type": "string"
-                }
-              },
-              "required": [],
-              "type": "object"
-            },
-            "minItems": 1,
-            "type": "array"
-          },
           "text": {
             "pattern": "^[ \\r\\n\\t\\S]+$",
             "type": "string"
           }
         },
-        "required": [],
+        "required": [
+          "text"
+        ],
         "type": "object"
       },
       "id": {
@@ -2253,35 +2022,14 @@
       "code": {
         "additionalProperties": false,
         "properties": {
-          "coding": {
-            "items": {
-              "additionalProperties": false,
-              "properties": {
-                "code": {
-                  "pattern": "^[^\\s]+(\\s[^\\s]+)*$",
-                  "type": "string"
-                },
-                "display": {
-                  "pattern": "^[ \\r\\n\\t\\S]+$",
-                  "type": "string"
-                },
-                "system": {
-                  "pattern": "^\\S*$",
-                  "type": "string"
-                }
-              },
-              "required": [],
-              "type": "object"
-            },
-            "minItems": 1,
-            "type": "array"
-          },
           "text": {
             "pattern": "^[ \\r\\n\\t\\S]+$",
             "type": "string"
           }
         },
-        "required": [],
+        "required": [
+          "text"
+        ],
         "type": "object"
       },
       "id": {
@@ -2604,35 +2352,14 @@
       "medicationCodeableConcept": {
         "additionalProperties": false,
         "properties": {
-          "coding": {
-            "items": {
-              "additionalProperties": false,
-              "properties": {
-                "code": {
-                  "pattern": "^[^\\s]+(\\s[^\\s]+)*$",
-                  "type": "string"
-                },
-                "display": {
-                  "pattern": "^[ \\r\\n\\t\\S]+$",
-                  "type": "string"
-                },
-                "system": {
-                  "pattern": "^\\S*$",
-                  "type": "string"
-                }
-              },
-              "required": [],
-              "type": "object"
-            },
-            "minItems": 1,
-            "type": "array"
-          },
           "text": {
             "pattern": "^[ \\r\\n\\t\\S]+$",
             "type": "string"
           }
         },
-        "required": [],
+        "required": [
+          "text"
+        ],
         "type": "object"
       },
       "note": {
@@ -2798,35 +2525,14 @@
       "medicationCodeableConcept": {
         "additionalProperties": false,
         "properties": {
-          "coding": {
-            "items": {
-              "additionalProperties": false,
-              "properties": {
-                "code": {
-                  "pattern": "^[^\\s]+(\\s[^\\s]+)*$",
-                  "type": "string"
-                },
-                "display": {
-                  "pattern": "^[ \\r\\n\\t\\S]+$",
-                  "type": "string"
-                },
-                "system": {
-                  "pattern": "^\\S*$",
-                  "type": "string"
-                }
-              },
-              "required": [],
-              "type": "object"
-            },
-            "minItems": 1,
-            "type": "array"
-          },
           "text": {
             "pattern": "^[ \\r\\n\\t\\S]+$",
             "type": "string"
           }
         },
-        "required": [],
+        "required": [
+          "text"
+        ],
         "type": "object"
       },
       "requester": {
@@ -2944,35 +2650,14 @@
       "medicationCodeableConcept": {
         "additionalProperties": false,
         "properties": {
-          "coding": {
-            "items": {
-              "additionalProperties": false,
-              "properties": {
-                "code": {
-                  "pattern": "^[^\\s]+(\\s[^\\s]+)*$",
-                  "type": "string"
-                },
-                "display": {
-                  "pattern": "^[ \\r\\n\\t\\S]+$",
-                  "type": "string"
-                },
-                "system": {
-                  "pattern": "^\\S*$",
-                  "type": "string"
-                }
-              },
-              "required": [],
-              "type": "object"
-            },
-            "minItems": 1,
-            "type": "array"
-          },
           "text": {
             "pattern": "^[ \\r\\n\\t\\S]+$",
             "type": "string"
           }
         },
-        "required": [],
+        "required": [
+          "text"
+        ],
         "type": "object"
       },
       "requester": {
@@ -3352,35 +3037,14 @@
         "items": {
           "additionalProperties": false,
           "properties": {
-            "coding": {
-              "items": {
-                "additionalProperties": false,
-                "properties": {
-                  "code": {
-                    "pattern": "^[^\\s]+(\\s[^\\s]+)*$",
-                    "type": "string"
-                  },
-                  "display": {
-                    "pattern": "^[ \\r\\n\\t\\S]+$",
-                    "type": "string"
-                  },
-                  "system": {
-                    "pattern": "^\\S*$",
-                    "type": "string"
-                  }
-                },
-                "required": [],
-                "type": "object"
-              },
-              "minItems": 1,
-              "type": "array"
-            },
             "text": {
               "pattern": "^[ \\r\\n\\t\\S]+$",
               "type": "string"
             }
           },
-          "required": [],
+          "required": [
+            "text"
+          ],
           "type": "object"
         },
         "minItems": 1,
@@ -3503,35 +3167,14 @@
         "items": {
           "additionalProperties": false,
           "properties": {
-            "coding": {
-              "items": {
-                "additionalProperties": false,
-                "properties": {
-                  "code": {
-                    "pattern": "^[^\\s]+(\\s[^\\s]+)*$",
-                    "type": "string"
-                  },
-                  "display": {
-                    "pattern": "^[ \\r\\n\\t\\S]+$",
-                    "type": "string"
-                  },
-                  "system": {
-                    "pattern": "^\\S*$",
-                    "type": "string"
-                  }
-                },
-                "required": [],
-                "type": "object"
-              },
-              "minItems": 1,
-              "type": "array"
-            },
             "text": {
               "pattern": "^[ \\r\\n\\t\\S]+$",
               "type": "string"
             }
           },
-          "required": [],
+          "required": [
+            "text"
+          ],
           "type": "object"
         },
         "minItems": 1,

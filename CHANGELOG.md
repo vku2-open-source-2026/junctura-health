@@ -9,9 +9,7 @@ Trang này ghi lại mọi thay đổi đáng chú ý của Junctura Health. Đ�
 
 ## Unreleased
 
-- Added two-hospital referral routing, in-process transfers, shared demo ATC and ICD-10 catalogs, and deterministic FHIR R4 seed cases.
-
-- **Breaking:** `@junctura/health-contracts` 2.0.0 uses FHIR R4 Bundles for allergy lists, referrals and prescription verification. Added transfer summaries and MedicationDispense notifications, plus the `@junctura/health-fhir` package with resource builders and validation.
+- **Breaking:** `@junctura/health-contracts` 3.0.0 uses FHIR R4 text for medications, allergies, and diagnoses, with local drug IDs and registry groups for allergy matching.
 - Nâng thời hạn gọi năng lực lên 8 giây.
 - Bổ sung vào hướng dẫn bắt đầu nhanh cách thiết lập Directory và các lệnh build giao diện.
 

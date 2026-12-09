@@ -1,9 +1,6 @@
 [
   "MedicationDispense.authorizingPrescription.reference",
   "MedicationDispense.id",
-  "MedicationDispense.medicationCodeableConcept.coding.code",
-  "MedicationDispense.medicationCodeableConcept.coding.display",
-  "MedicationDispense.medicationCodeableConcept.coding.system",
   "MedicationDispense.medicationCodeableConcept.text",
   "MedicationDispense.note.text",
   "MedicationDispense.performer.actor.reference",
