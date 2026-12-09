@@ -29,7 +29,7 @@ Bật Docker trước khi chạy các lệnh demo. Lệnh dùng trực tiếp c�
 
 | Thành phần | Chi tiết |
 | --- | --- |
-| Tài khoản | 56 tài khoản từ `seed/legacy/accounts.json` (6 nhân viên, 50 người bệnh), cùng một mật khẩu demo |
+| Tài khoản | 56 tài khoản từ `seed/data/accounts.json` (6 nhân viên, 50 người bệnh), cùng một mật khẩu demo |
 | Ứng dụng | 6 ứng dụng (`health-clinic`, `health-hospital`, `health-hospital-b`, `health-myhealth`, `health-pharmacy`, `health-insurance`), mỗi ứng dụng có client backend và client web (PKCE) `health-<tên>-web` |
 | Ứng dụng của Workspace | Tên `junctura-health-portal` là tên đăng ký cũ, hiện dùng cho Junctura Workspace (Tầng 2). Lệnh đăng ký ứng dụng này với client backend `health-portal-backend` và client web `health-portal-web`. Workspace dùng các client này để đăng nhập và gọi Tầng 1. Ứng dụng không công bố năng lực và không cấp grant. Giữ nguyên tên để các tệp `.env.suite.workspace` đã tạo vẫn dùng được. |
 | Năng lực | 8 hợp đồng, công bố 11 năng lực theo cơ sở cung cấp sau khi kiểm tra và duyệt |

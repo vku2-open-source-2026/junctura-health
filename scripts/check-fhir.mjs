@@ -66,7 +66,7 @@ const seedProfiles = {
   MedicationRequest: "medicationrequest.transfer-summary",
 };
 const seedDir = new URL("../seed/data/", import.meta.url);
-const seed = readdirSync(seedDir).filter(name => name.endsWith(".json")).sort().flatMap(name => {
+const seed = readdirSync(seedDir).filter(name => name.endsWith(".json") && name !== "accounts.json").sort().flatMap(name => {
   const entries = readJson(new URL(name, seedDir));
   assert.ok(Array.isArray(entries) && entries.length > 0, name);
   return entries;
