@@ -16,6 +16,7 @@ import transferSummary from "./capabilities/transfer-summary.json" with { type: 
 import vaccinationHistory from "./capabilities/vaccination-history.json" with { type: "json" };
 
 import { getProfile, validateResource } from "./fhir/index.mjs";
+import { toCoreSchema } from "./fhir/core-schema.mjs";
 
 const SLUG = /^[a-z][a-z0-9-]{0,62}$/;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
@@ -61,8 +62,8 @@ export function buildManifest(slugOrContract, providerAppId) {
     version: contract.version,
     title: contract.title,
     description: contract.description,
-    inputSchema: structuredClone(contract.inputSchema),
-    outputSchema: structuredClone(contract.outputSchema),
+    inputSchema: structuredClone(toCoreSchema(contract.inputSchema)),
+    outputSchema: structuredClone(toCoreSchema(contract.outputSchema)),
     invocation: { protocol: "http-json", method: "POST", path: `/capabilities/${contract.slug}`, mediaType: "application/json" },
     requiredPermissions: [`urn:junctura:permission:${providerAppId}:${contract.slug}`],
     sideEffects: structuredClone(contract.sideEffects),

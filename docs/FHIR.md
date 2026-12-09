@@ -28,10 +28,10 @@ node scripts/fhir/generate-schemas.mjs /đường/dẫn/fhir.schema.json
 FHIR_R4_SCHEMA=/đường/dẫn/fhir.schema.json npm run check:fhir
 ```
 
-## Ba lớp kiểm tra
+## Cách ép dữ liệu theo lược đồ
 
 1. **Khi ghi bản ghi.** Ứng dụng kiểm resource trước khi gửi vào kho bản ghi. Lược đồ collection ở Tầng 1 chặn dữ liệu sai theo các ràng buộc mà kho hỗ trợ. Khả năng chặn trường ngoài danh sách ở chính kho cần được kiểm trên hệ thống đang chạy.
-2. **Khi chia sẻ.** Hợp đồng năng lực kiểm dữ liệu FHIR trả về hoặc gửi vào. Dữ liệu sai kiểu, thiếu trường bắt buộc hay thừa trường bị từ chối theo lược đồ rút gọn. Báo phát thuốc là trường hợp kiểm `MedicationDispense` ở đầu vào.
+2. **Khi chia sẻ.** Lõi dùng lược đồ do `buildManifest` chiếu để kiểm cấu trúc, gồm kiểu dữ liệu, trường bắt buộc và trường ngoài danh sách. Với `Bundle.entry.resource`, lược đồ manifest chứa hợp các trường của mọi loại resource được phép và chỉ bắt buộc các trường chung. Ứng dụng dùng lược đồ FHIR đầy đủ từ `getContract` để kiểm từng loại resource, số lượng trong Bundle và mã HL7. Báo phát thuốc kiểm `MedicationDispense` ở đầu vào.
 3. **Khi kiểm mã.** `check:fhir` kiểm ví dụ hợp đồng, resource mẫu và hệ mã HL7 đã chọn. Khi có `FHIR_R4_SCHEMA`, lệnh còn đối chiếu đường dẫn, lược đồ sinh và dữ liệu FHIR với lược đồ R4 chính thức.
 
 ## Nguồn và giấy phép dữ liệu
