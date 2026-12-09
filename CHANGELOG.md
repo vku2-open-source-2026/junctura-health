@@ -9,6 +9,8 @@ Trang này ghi lại mọi thay đổi đáng chú ý của Junctura Health. Đ�
 
 ## Unreleased
 
+- Move `accounts.json` back to `seed/data` where the apps and the portal read it.
+
 - Project FHIR payload schemas to the Core manifest profile in `@junctura/health-contracts` 3.1.0 while retaining full FHIR validation in applications and CI.
 - Add Hospital B to demo setup and document direct referrals, hospital transfers, and FHIR R4 data.
 

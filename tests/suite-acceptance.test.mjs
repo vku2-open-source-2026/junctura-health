@@ -88,7 +88,7 @@ test("the scenario plan uses the seeded records and creates safe synthetic input
   const clinic = readJson("../seed/legacy/clinic.json");
   const hospital = readJson("../seed/legacy/hospital.json");
   const insurance = readJson("../seed/legacy/insurance.json");
-  const accounts = readJson("../seed/legacy/accounts.json");
+  const accounts = readJson("../seed/data/accounts.json");
   const patient = accounts.users.find(item => item.username === "benhnhan.an");
   const scenario = planScenario({ clinic, hospital, insurance, accounts }, { runId: "test-run", now: new Date("2026-12-01T00:00:00Z") });
   const referral = clinic.referrals.find(item => item.subject === patient.subject);

@@ -18,7 +18,7 @@ import { generateFhir } from "./fhir.mjs";
 export const SEED = "junctura-health/v1";
 export const REFERENCE_DATE = "2026-11-01";
 export const PATIENTS = 50;
-const LEGACY = new Set(["clinic.json", "hospital.json", "insurance.json", "accounts.json"]);
+const LEGACY = new Set(["clinic.json", "hospital.json", "insurance.json"]);
 export const seedFile = name => new URL(`${LEGACY.has(name) ? "legacy" : "data"}/${name}`, import.meta.url);
 const DAY = 86_400_000;
 
