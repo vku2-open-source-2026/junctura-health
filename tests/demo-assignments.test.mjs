@@ -35,35 +35,35 @@ function fakeDeployment(initial, { patchStatus = 200, etag = `"application-${APP
 
 test("deployment changes when the app is missing the unit and keeps the existing ones", async () => {
   const fake = fakeDeployment({ ownerUnit: "so-y-te-x", deploymentUnits: ["tram-y-te-y"] });
-  const app = await ensureDeployment(fake.stack, APP, { token: "owner" }, { ownerUnit: "so-y-te-x", units: ["benh-vien-x"] });
-  assert.deepEqual(app.deploymentUnits, ["benh-vien-x", "tram-y-te-y"]);
+  const app = await ensureDeployment(fake.stack, APP, { token: "owner" }, { ownerUnit: "so-y-te-x", units: ["benh-vien-a"] });
+  assert.deepEqual(app.deploymentUnits, ["benh-vien-a", "tram-y-te-y"]);
   assert.deepEqual(fake.calls.map(call => call.method), ["GET", "PATCH"]);
   assert.equal(fake.calls[1].headers["If-Match"], `"application-${APP}-1"`);
   assert.equal(fake.stored.ownerUnit, "so-y-te-x");
 });
 
 test("deployment is left alone when the unit and owning unit are already set", async () => {
-  const fake = fakeDeployment({ ownerUnit: "so-y-te-x", deploymentUnits: ["benh-vien-x"] });
-  await ensureDeployment(fake.stack, APP, { token: "owner" }, { ownerUnit: "so-y-te-x", units: ["benh-vien-x"] });
+  const fake = fakeDeployment({ ownerUnit: "so-y-te-x", deploymentUnits: ["benh-vien-a"] });
+  await ensureDeployment(fake.stack, APP, { token: "owner" }, { ownerUnit: "so-y-te-x", units: ["benh-vien-a"] });
   assert.deepEqual(fake.calls.map(call => call.method), ["GET"], "no PATCH when nothing is missing");
 });
 
 test("deployment still patches when only the owning unit differs", async () => {
-  const fake = fakeDeployment({ ownerUnit: null, deploymentUnits: ["benh-vien-x"] });
-  await ensureDeployment(fake.stack, APP, { token: "owner" }, { ownerUnit: "so-y-te-x", units: ["benh-vien-x"] });
+  const fake = fakeDeployment({ ownerUnit: null, deploymentUnits: ["benh-vien-a"] });
+  await ensureDeployment(fake.stack, APP, { token: "owner" }, { ownerUnit: "so-y-te-x", units: ["benh-vien-a"] });
   assert.equal(fake.calls.filter(call => call.method === "PATCH").length, 1);
   assert.equal(fake.stored.ownerUnit, "so-y-te-x");
 });
 
 test("deployment rereads the ETag and keeps a concurrently added unit", async () => {
   const fake = fakeDeployment({ ownerUnit: null, deploymentUnits: [] }, { concurrentUnit: "tram-y-te-y" });
-  const app = await ensureDeployment(fake.stack, APP, { token: "owner" }, { ownerUnit: "so-y-te-x", units: ["benh-vien-x"] });
+  const app = await ensureDeployment(fake.stack, APP, { token: "owner" }, { ownerUnit: "so-y-te-x", units: ["benh-vien-a"] });
   assert.deepEqual(fake.calls.map(call => call.method), ["GET", "PATCH", "GET", "PATCH"]);
-  assert.deepEqual(app.deploymentUnits, ["benh-vien-x", "tram-y-te-y"]);
+  assert.deepEqual(app.deploymentUnits, ["benh-vien-a", "tram-y-te-y"]);
 });
 
 test("deployment refuses to write without an ETag and propagates denied writes", async () => {
-  const config = { ownerUnit: "so-y-te-x", units: ["benh-vien-x"] };
+  const config = { ownerUnit: "so-y-te-x", units: ["benh-vien-a"] };
   const missing = fakeDeployment({ ownerUnit: null, deploymentUnits: [] }, { etag: null });
   await assert.rejects(ensureDeployment(missing.stack, APP, { token: "owner" }, config), /no ETag/);
   assert.deepEqual(missing.calls.map(call => call.method), ["GET"]);
@@ -83,7 +83,7 @@ test("a missing directory unit warns and skips the whole Hospital access step", 
   }
   assert.deepEqual(fake.calls.map(call => call.method), ["GET", "PATCH", "GET"]);
   assert.equal(warnings.length, 1);
-  assert.match(warnings[0], /so-y-te-x.*benh-vien-x/);
+  assert.match(warnings[0], /so-y-te-x.*benh-vien-a/);
 });
 
 function fakeAssignments(existing, responses = [], lists = []) {
@@ -99,10 +99,10 @@ function fakeAssignments(existing, responses = [], lists = []) {
   return { calls, stack: { api, must } };
 }
 
-const desired = { unit: "benh-vien-x", role: "editor" };
+const desired = { unit: "benh-vien-a", role: "editor" };
 
 test("Hospital access uses the enrolled application and the actual Keycloak subject of seeded staff", async () => {
-  const deployment = fakeDeployment({ ownerUnit: "so-y-te-x", deploymentUnits: ["benh-vien-x"] });
+  const deployment = fakeDeployment({ ownerUnit: "so-y-te-x", deploymentUnits: ["benh-vien-a"] });
   const assignments = fakeAssignments([]);
   const stack = { must, api: (path, ...args) => (path.endsWith("/assignments") ? assignments : deployment).stack.api(path, ...args) };
   const enrolled = { "junctura-clinic": { appId: "other" }, "junctura-hospital": { appId: APP } };
@@ -116,13 +116,13 @@ test("Hospital access uses the enrolled application and the actual Keycloak subj
 });
 
 test("assignments are posted only for members that lack one", async () => {
-  const existing = [{ unit: "benh-vien-x", targetType: "subject", target: "has-one", role: "editor", enabled: true, synchronized: true }];
+  const existing = [{ unit: "benh-vien-a", targetType: "subject", target: "has-one", role: "editor", enabled: true, synchronized: true }];
   const fake = fakeAssignments(existing);
   const result = await ensureAssignments(fake.stack, APP, { token: "owner" }, { ...desired, members: ["has-one", "needs-one"] });
   assert.equal(result.created, 1);
   assert.deepEqual(fake.calls.filter(call => call !== "GET").map(call => call.target), ["needs-one"]);
   assert.deepEqual(fake.calls.filter(call => call !== "GET")[0],
-    { unit: "benh-vien-x", targetType: "subject", target: "needs-one", role: "editor" });
+    { unit: "benh-vien-a", targetType: "subject", target: "needs-one", role: "editor" });
 });
 
 test("a 409 resource_conflict is retried until the assignment lands", async () => {
@@ -180,10 +180,10 @@ test("a missing unit or member warns, skips the member and keeps the rest", asyn
 test("the plan names the Hospital deployment and its seeded staff", () => {
   assert.equal(HOSPITAL_DEPLOYMENT.app, "junctura-hospital");
   assert.equal(HOSPITAL_DEPLOYMENT.ownerUnit, "so-y-te-x");
-  assert.equal(HOSPITAL_DEPLOYMENT.unit, "benh-vien-x");
+  assert.equal(HOSPITAL_DEPLOYMENT.unit, "benh-vien-a");
   assert.equal(HOSPITAL_DEPLOYMENT.role, "editor");
-  assert.deepEqual(mergeDeploymentUnits(undefined, ["benh-vien-x"]), ["benh-vien-x"]);
-  assert.deepEqual(mergeDeploymentUnits(["tram-y-te-y", "benh-vien-x"], ["benh-vien-x"]), ["benh-vien-x", "tram-y-te-y"]);
+  assert.deepEqual(mergeDeploymentUnits(undefined, ["benh-vien-a"]), ["benh-vien-a"]);
+  assert.deepEqual(mergeDeploymentUnits(["tram-y-te-y", "benh-vien-a"], ["benh-vien-a"]), ["benh-vien-a", "tram-y-te-y"]);
   const staff = appStaff(loadData("accounts.json").users, HOSPITAL_DEPLOYMENT.app);
   assert.deepEqual(staff.map(account => account.username), ["bacsi.benhvien"]);
 });

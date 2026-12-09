@@ -1,19 +1,49 @@
 {
-  "description": "Danh mục con chỉ dùng cho demo. Tên thông dụng do nhóm tự viết.",
-  "systems": {
-    "http://www.whocc.no/atc": {
-      "J01C": "Nhóm penicillin",
-      "J01CA04": "Amoxicillin",
-      "N02BA01": "Aspirin"
+  "allergyGroups": {
+    "J01C": "Nhóm penicillin"
+  },
+  "description": "Danh mục con cho demo với nhãn do nhóm tự viết.",
+  "drugs": [
+    {
+      "atc": "J01CA04",
+      "name": "Amoxicillin"
     },
+    {
+      "atc": "N02BA01",
+      "name": "Aspirin"
+    },
+    {
+      "atc": "R03AC02",
+      "name": "Salbutamol dạng hít"
+    }
+  ],
+  "sources": {
     "http://hl7.org/fhir/sid/icd-10": {
-      "R07.4": "Đau ngực",
-      "J45.9": "Hen",
-      "J06.9": "Viêm đường hô hấp trên"
+      "date": "2019",
+      "publisher": "World Health Organization",
+      "terms": "https://icd.who.int/browse10/Content/statichtml/ICD10Volume2_en_2019.pdf#page=2",
+      "url": "https://icd.who.int/browse10/2019/en",
+      "version": "ICD-10, Sixth Edition (2019)"
     },
-    "http://terminology.hl7.org/CodeSystem/v3-ActCode": {
-      "AMB": "Ngoại trú",
-      "IMP": "Nội trú"
+    "http://www.whocc.no/atc": {
+      "date": "2026-01-20",
+      "publisher": "WHO Collaborating Centre for Drug Statistics Methodology",
+      "terms": "https://atcddd.fhi.no/copyright_disclaimer/",
+      "url": "https://atcddd.fhi.no/atc_ddd_index/",
+      "version": "ATC/DDD Index 2026"
+    }
+  },
+  "systems": {
+    "http://hl7.org/fhir/sid/icd-10": {
+      "J06.9": "Viêm đường hô hấp trên",
+      "J45.9": "Hen",
+      "R07.4": "Đau ngực"
+    },
+    "http://terminology.hl7.org/CodeSystem/allergyintolerance-clinical": {
+      "active": "Đang theo dõi"
+    },
+    "http://terminology.hl7.org/CodeSystem/condition-clinical": {
+      "active": "Đang diễn tiến"
     },
     "http://terminology.hl7.org/CodeSystem/discharge-disposition": {
       "other-hcf": "Chuyển đến cơ sở y tế khác"
@@ -21,11 +51,15 @@
     "http://terminology.hl7.org/CodeSystem/organization-type": {
       "prov": "Cơ sở cung cấp dịch vụ y tế"
     },
-    "http://terminology.hl7.org/CodeSystem/condition-clinical": {
-      "active": "Đang diễn tiến"
+    "http://terminology.hl7.org/CodeSystem/v3-ActCode": {
+      "AMB": "Ngoại trú",
+      "IMP": "Nội trú"
     },
-    "http://terminology.hl7.org/CodeSystem/allergyintolerance-clinical": {
-      "active": "Đang theo dõi"
+    "http://www.whocc.no/atc": {
+      "J01C": "Nhóm penicillin",
+      "J01CA04": "Amoxicillin",
+      "N02BA01": "Aspirin",
+      "R03AC02": "Salbutamol dạng hít"
     }
   }
 }

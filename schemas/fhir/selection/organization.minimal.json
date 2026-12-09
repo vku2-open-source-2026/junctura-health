@@ -1,0 +1,7 @@
+[
+  "Organization.id",
+  "Organization.name",
+  "Organization.resourceType",
+  "Organization.type.coding.code",
+  "Organization.type.coding.system"
+]

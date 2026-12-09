@@ -3,8 +3,11 @@
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import { CONTRACTS, validateValue } from "../contracts/index.mjs";
-import { getProfile, validateOfficial } from "../contracts/fhir/index.mjs";
+import { getProfile, validateOfficial, validateResource } from "../contracts/fhir/index.mjs";
 import { generateSchemas, generatedDir, packagedProfiles, readJson, selectionDir, serializeSchema } from "./fhir/generate-schemas.mjs";
+import { checkCatalogs } from "./fhir/build-catalogs.mjs";
+
+checkCatalogs();
 
 const source = process.argv[2] ?? process.env.FHIR_R4_SCHEMA;
 assert.ok(process.argv.length <= 3 && !source?.startsWith("-"), "Usage: node scripts/check-fhir.mjs [fhir.schema.json]");
@@ -55,3 +58,39 @@ for (const contract of CONTRACTS) {
   }
 }
 console.log(`Đã kiểm ${total} ví dụ hợp đồng, gồm ${fhirTotal} payload FHIR theo profile rút gọn và danh mục demo${official ? ", đồng thời đối chiếu lược đồ chính thức" : ""}.`);
+
+const seedProfiles = {
+  Patient: "patient.minimal",
+  Organization: "organization.minimal",
+  Encounter: "encounter.transfer-summary",
+  Condition: "condition.referral-summary",
+  AllergyIntolerance: "allergyintolerance.allergy-list",
+  ServiceRequest: "servicerequest.transfer-summary",
+  MedicationRequest: "medicationrequest.transfer-summary",
+};
+const seedDir = new URL("../seed/data/", import.meta.url);
+const seed = readdirSync(seedDir).filter(name => name.endsWith(".json")).sort().flatMap(name => {
+  const entries = readJson(new URL(name, seedDir));
+  assert.ok(Array.isArray(entries) && entries.length > 0, name);
+  return entries;
+});
+assert.deepEqual(new Set(seed.map(({ resourceType }) => resourceType)), new Set(Object.keys(seedProfiles)));
+const identities = new Set();
+for (const resource of seed) {
+  const { resourceType, id } = resource;
+  assert.match(id, /^[A-Za-z0-9.-]{1,64}$/);
+  const label = `${resourceType}/${id}`;
+  assert.ok(!identities.has(label), `ID trùng: ${label}`);
+  identities.add(label);
+  assert.deepEqual(validateResource(seedProfiles[resourceType], resource), [], label);
+  if (official) assert.deepEqual(validateOfficial(resource, official), [], `${label}: FHIR R4`);
+}
+
+function checkReferences(value) {
+  if (value && typeof value === "object") {
+    if ("reference" in value) assert.ok(identities.has(value.reference), `Tham chiếu seed bị thiếu: ${value.reference}`);
+    for (const field of Object.values(value)) checkReferences(field);
+  }
+}
+checkReferences(seed);
+console.log(`Đã kiểm ${seed.length} resource seed FHIR theo profile rút gọn, danh mục demo và tham chiếu nội bộ${official ? ", đồng thời đối chiếu lược đồ chính thức" : ""}.`);

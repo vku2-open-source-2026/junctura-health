@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Junctura Contributors
 // SPDX-License-Identifier: Apache-2.0
 // Deterministic synthetic patients for Junctura Health (no real person, no external tool).
-//   npm run seed:generate            -> rewrite seed/data/*.json
+//   npm run seed:generate            -> rewrite seed/data/ and seed/legacy/
 //   npm run seed:generate -- --check -> fail if the committed data is out of date
 // The same seed always yields byte-identical files. Dates are fixed around
 // REFERENCE_DATE; rebase() moves them to "today" when a demo stack is loaded.
@@ -13,11 +13,13 @@ import { claimCode, stableUuid } from "../demo/seed-plan.mjs";
 import { ALLERGIES, CLINIC, CONDITIONS, FAMILY, GIVEN, HOSPITAL, HOSPITAL_DRUGS, MIDDLE, REFERRALS, VACCINES, VISITS, WARDS } from "./catalog/index.mjs";
 import diagnoses from "./catalog/diagnoses.json" with { type: "json" };
 import { AN, BINH } from "./scenario.mjs";
+import { generateFhir } from "./fhir.mjs";
 
 export const SEED = "junctura-health/v1";
 export const REFERENCE_DATE = "2026-11-01";
 export const PATIENTS = 50;
-const DATA = new URL("./data/", import.meta.url);
+const LEGACY = new Set(["clinic.json", "hospital.json", "insurance.json", "accounts.json"]);
+export const seedFile = name => new URL(`${LEGACY.has(name) ? "legacy" : "data"}/${name}`, import.meta.url);
 const DAY = 86_400_000;
 
 // sfc32 by Chris Doty-Humphrey (PractRand), seeded from SHA-256.
@@ -123,6 +125,7 @@ export function generate() {
     toFacility: HOSPITAL, urgency: "urgent", reason: REFERRALS[0].reason, provisionalDiagnosis: REFERRALS[0].diagnosis, treatmentGiven: REFERRALS[0].treatment }];
   const prescriptions = [{ prescriptionCode: "DT-2026-004521", subject: patients[0].subject, issuedAt: "2026-10-29T03:00:00.000Z",
     expiresAt: "2026-11-03T03:00:00.000Z", items: [HOSPITAL_DRUGS[0]], dispensed: false }];
+  const fhir = generateFhir(SEED, patients, referrals[0], prescriptions[0]);
   let claimNo = 987;
   const anClaim = claimIdentifiers(claimNo++);
   const claims = [{ ...anClaim, subject: patients[0].subject, amountVnd: 2450000, recordedAt: "2026-10-31T10:00:00.000Z" }];
@@ -167,6 +170,7 @@ export function generate() {
 
   const strip = ({ username, ...patient }) => patient;
   return {
+    ...fhir,
     "clinic.json": { referenceDate: REFERENCE_DATE, facility: CLINIC, patients: patients.map(strip), referrals: referrals.map(x => ({ ...x, fromFacility: CLINIC })) },
     "hospital.json": { referenceDate: REFERENCE_DATE, facility: HOSPITAL, prescriptions, claims },
     "insurance.json": { referenceDate: REFERENCE_DATE, claimRequests: requests },
@@ -207,19 +211,20 @@ export function withSubjects(dataset, mapping) {
 }
 
 export const serialize = value => `${JSON.stringify(value, null, 2)}\n`;
-export const loadData = name => JSON.parse(readFileSync(new URL(name, DATA), "utf8"));
+export const loadData = name => JSON.parse(readFileSync(seedFile(name), "utf8"));
 
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
   const check = process.argv.includes("--check");
   let stale = 0;
   for (const [name, value] of Object.entries(generate())) {
-    const url = new URL(name, DATA), text = serialize(value);
+    const url = seedFile(name), text = serialize(value);
+    const label = `seed/${LEGACY.has(name) ? "legacy" : "data"}/${name}`;
     if (check) {
       let current = ""; try { current = readFileSync(url, "utf8"); } catch {}
-      if (current !== text) { console.error(`✖ seed/data/${name} is out of date: run npm run seed:generate`); stale++; }
+      if (current !== text) { console.error(`✖ ${label} is out of date: run npm run seed:generate`); stale++; }
     } else {
       writeFileSync(url, text);
-      console.log(`✔ seed/data/${name}`);
+      console.log(`✔ ${label}`);
     }
   }
   if (stale) process.exitCode = 1;

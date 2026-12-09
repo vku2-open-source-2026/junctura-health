@@ -39,9 +39,9 @@ const workflowXml = workflow => readFileSync(new URL(`../pack/${workflow.bpmn}`,
 test("the health pack is manifest-complete and aligned with the Tier-3 contracts", () => {
   assert.equal(manifest.formatVersion, 1);
   assert.equal(manifest.id, "health");
-  assert.equal(manifest.version, "0.2.0");
+  assert.equal(manifest.version, "0.3.0");
   assert.equal(manifest.language, "vi");
-  assert.deepEqual(manifest.groups.map(group => group.id), ["y-ta", "bac-si", "tai-chinh", "lanh-dao", "duoc-si", "giam-dinh"]);
+  assert.deepEqual(manifest.groups.map(group => group.id), ["y-ta", "bac-si", "tiep-nhan-benh-vien-a", "tiep-nhan-benh-vien-b", "tai-chinh", "lanh-dao", "duoc-si", "giam-dinh"]);
   assert.deepEqual(manifest.unitTypes.map(type => type.id), ["so-y-te", "benh-vien", "tram-y-te", "nha-thuoc", "bao-hiem"]);
   assert.deepEqual(manifest.workflows.map(workflow => workflow.id), ["chuyentuyen", "thanhtoan"]);
   assert.deepEqual(manifest.workflows.map(workflow => workflow.recordType), ["chuyen-tuyen", "thanh-toan"]);
@@ -70,7 +70,7 @@ test("pack/ passes the pack reader of the supported Workspace revision", { skip 
   assert.deepEqual(read.workflows.map(workflow => workflow.recordType), ["chuyen-tuyen", "thanh-toan"]);
 
   // Sample units: synthetic, one tree, one root.
-  assert.deepEqual(units.units.map(unit => unit.id).sort(), ["bao-hiem-x", "benh-vien-x", "nha-thuoc-x", "so-y-te-x", "tram-y-te-y"]);
+  assert.deepEqual(units.units.map(unit => unit.id).sort(), ["bao-hiem-x", "benh-vien-a", "benh-vien-b", "nha-thuoc-x", "so-y-te-x", "tram-y-te-y"]);
   assert.deepEqual(units.units.filter(unit => unit.parent == null).map(unit => unit.id), ["so-y-te-x"]);
   assert.deepEqual(units.units.filter(unit => ["nha-thuoc-x", "bao-hiem-x"].includes(unit.id)), [
     { id: "nha-thuoc-x", unitType: "nha-thuoc", name: "Nhà thuốc", parent: "so-y-te-x" },
@@ -100,14 +100,18 @@ const parseGraph = xml => {
   // carry the conditionExpression routing the flow by decision id.
   const flows = [];
   const rest = xml.replace(/<sequenceFlow\b([^>]*?)\/>/g, (_, source) => {
-    flows.push({ source: attr(source, "sourceRef"), target: attr(source, "targetRef"), decision: null });
+    flows.push({ source: attr(source, "sourceRef"), target: attr(source, "targetRef"), condition: null });
     return "";
   });
   for (const match of rest.matchAll(/<sequenceFlow\b([^>]*?)>([\s\S]*?)<\/sequenceFlow>/g)) {
+    const condition = /\$\{\s*([a-zA-Z]+)\s*(==|!=)\s*'([^']*)'\s*\}/.exec(match[2]);
+    assert.ok(condition, match[2]);
+    const [, variable, operator, value] = condition;
     flows.push({
+      condition: { variable, operator, value },
       source: attr(match[1], "sourceRef"),
       target: attr(match[1], "targetRef"),
-      decision: /\$\{\s*decision\s*==\s*'([^']*)'\s*\}/.exec(match[2])?.[1] ?? null,
+      decision: variable === "decision" && operator === "==" ? value : null,
     });
   }
   return { nodes, flows };
@@ -160,14 +164,18 @@ test("every declared decision is routed by id to the documented next step", () =
         })()
         : (() => {
           assert.equal(outgoing.length, 1, `${label}${step.id}: the single decision advances on one flow`);
-          assert.equal(outgoing[0].decision, null, `${label}${step.id}: the single decision needs no condition`);
+          assert.equal(outgoing[0].condition, null, `${label}${step.id}: the single decision needs no condition`);
           return outgoing;
         })();
 
       for (const decision of step.decisions) {
         const branch = step.decisions.length > 1 ? branches.find(flow => flow.decision === decision.id) : branches[0];
         const after = reachableFrom(flows, branch.target);
-        if (decision.outcome === "reject") {
+        if (workflow.id === "chuyentuyen" && decision.outcome === "forward") {
+          assert.ok(after.has("chon-don-vi-nhan"), `${label}${step.id}/${decision.id}: transfer returns to reception`);
+        } else if (workflow.id === "chuyentuyen" && decision.id === "nhan") {
+          assert.equal(branch.target, "kham-va-chi-dinh");
+        } else if (decision.outcome === "reject") {
           assert.ok(after.has(ends[0]) && ![...after].some(id => nodes.get(id) === "userTask"),
             `${label}${step.id}/${decision.id}: reject terminates without approving`);
         } else if (decision.outcome === "request-info") {
@@ -196,5 +204,71 @@ test("pack BPMN passes the pinned DX-OS engine policy with tasks", { skip: dxos 
       assert.ok(tasks.has(step.id), `${workflow.id}: step "${step.id}" is a userTask`);
       assert.deepEqual(tasks.get(step.id).groups, [step.role], `${workflow.id}/${step.id}: candidate group is the manifest role`);
     }
+  }
+});
+
+test("the two synthetic hospitals have the same health department parent", () => {
+  const { units } = JSON.parse(readFileSync(new URL("../pack/units.json", import.meta.url), "utf8"));
+  assert.deepEqual(units.filter(unit => unit.unitType === "benh-vien"), [
+    { id: "benh-vien-a", unitType: "benh-vien", name: "Bệnh viện A", parent: "so-y-te-x" },
+    { id: "benh-vien-b", unitType: "benh-vien", name: "Bệnh viện B", parent: "so-y-te-x" },
+  ]);
+});
+
+test("referrals route to the chosen hospital and a transfer revisits reception in the same process", () => {
+  const workflow = manifest.workflows.find(({ id }) => id === "chuyentuyen");
+  const xml = workflowXml(workflow);
+  const coreXml = readFileSync(new URL("../workflows/chuyen-tuyen.bpmn20.xml", import.meta.url), "utf8");
+  assert.equal(xml.slice(xml.indexOf("<startEvent")), coreXml.slice(coreXml.indexOf("<startEvent")));
+  assert.deepEqual(workflow.senderUnitTypes, ["tram-y-te", "benh-vien"]);
+  const openReceiver = workflow.open.form.fields.find(({ id }) => id === "don-vi-nhan");
+  assert.equal(openReceiver.required, true);
+  assert.deepEqual(openReceiver.options, ["benh-vien-a", "benh-vien-b"]);
+
+  const { nodes, flows } = parseGraph(xml);
+  const advance = (from, variables) => {
+    let node = from;
+    for (let i = 0; i < nodes.size; i++) {
+      const matched = flows.filter(flow => {
+        if (flow.source !== node) return false;
+        if (flow.condition === null) return true;
+        const { variable, operator, value } = flow.condition;
+        if (!Object.hasOwn(variables, variable)) return false;
+        return operator === "==" ? variables[variable] === value : variables[variable] !== value;
+      });
+      assert.ok(matched.length <= 1, node);
+      if (!matched.length) return undefined;
+      node = matched[0].target;
+      if (nodes.get(node) !== "exclusiveGateway") return node;
+    }
+    assert.fail("routing did not reach a task or an end event");
+  };
+
+  assert.equal(advance("start", { donViNhan: "so-y-te-x" }), undefined);
+  for (const [here, next] of [["a", "b"], ["b", "a"]]) {
+    const current = `benh-vien-${here}`;
+    const other = `benh-vien-${next}`;
+    const receiving = `tiep-nhan-${here}`;
+    const transferring = `chuyen-vien-${here}`;
+    const receptionStep = workflow.steps.find(({ id }) => id === receiving);
+    const transferStep = workflow.steps.find(({ id }) => id === transferring);
+    assert.deepEqual(receptionStep.decisions.map(({ label }) => label), ["Nhận", "Trả lại", "Chuyển viện"]);
+    assert.equal(receptionStep.decisions.find(({ id }) => id === "tra-lai").requiresReason, true);
+    assert.deepEqual(transferStep.form.fields, [{
+      id: "don-vi-nhan", label: "Đơn vị nhận mới", type: "select", options: [other], required: true,
+    }]);
+
+    assert.equal(advance("start", { donViNhan: current }), receiving);
+    assert.equal(advance(receiving, { decision: "nhan" }), "kham-va-chi-dinh");
+    assert.equal(advance(receiving, { decision: "tra-lai", reason: "" }), undefined);
+    assert.equal(advance(receiving, { decision: "tra-lai", reason: "Cần bổ sung hồ sơ" }), "end");
+    assert.equal(advance(receiving, { decision: "chuyen-vien" }), transferring);
+    assert.deepEqual(transferStep.decisions.map(({ id }) => id), ["qua-tai", "nguoi-benh-yeu-cau"]);
+    for (const { id: decision } of transferStep.decisions) {
+      assert.equal(advance(transferring, { decision, donViNhan: other }), `tiep-nhan-${next}`);
+      assert.equal(advance(transferring, { decision, donViNhan: current }), undefined);
+    }
+    assert.equal(advance(transferring, { donViNhan: other }), undefined);
+    assert.equal(advance(transferring, { decision: "ly-do-khac", donViNhan: other }), undefined);
   }
 });

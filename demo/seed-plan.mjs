@@ -1,13 +1,13 @@
 // SPDX-FileCopyrightText: 2026 Junctura Contributors
 // SPDX-License-Identifier: Apache-2.0
-// What the demo seed writes, derived from the synthetic data in seed/data/.
+// What the demo seed writes, derived from the synthetic data in seed/legacy/.
 // Pure data and functions (no network, no files, no secrets) so the plan is
 // testable; demo/seed.mjs applies it to a running Junctura stack through each
 // application's own credentials. Records use a stable `ma` or Hospital
 // `requestId`. Documents use UUIDs derived from tenant, app and code.
 // Workflow starts use stable idempotency keys scoped to the tenant.
 import { createHash } from "node:crypto";
-import { DEFAULT_TENANT } from "./plan.mjs";
+import { DEFAULT_TENANT, HOSPITAL_DEPLOYMENT } from "./plan.mjs";
 
 export { DEFAULT_TENANT };
 
@@ -281,6 +281,7 @@ const WORKFLOW_APPS = Object.freeze({
 });
 
 const referralInput = (referral, patient) => ({
+  donViNhan: HOSPITAL_DEPLOYMENT.unit,
   loai: "chuyen-tuyen", ma_ho_so: referral.referralId, ma_benh_nhan: patient.patientId,
   ho_ten_benh_nhan: patient.patientName, co_so_gui: referral.fromFacility, co_so_nhan: referral.toFacility,
   chan_doan: `${referral.provisionalDiagnosis.code} ${referral.provisionalDiagnosis.name}`,

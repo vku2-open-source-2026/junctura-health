@@ -125,7 +125,7 @@ export const providers = (contracts = CONTRACTS) => APPS.filter(app => contracts
 export const HOSPITAL_DEPLOYMENT = Object.freeze({
   app: "junctura-hospital",
   ownerUnit: "so-y-te-x",
-  unit: "benh-vien-x",
+  unit: "benh-vien-a",
   role: "editor",
 });
 export const HOSPITAL_DATA_SCOPE = "hospital-data-unit";

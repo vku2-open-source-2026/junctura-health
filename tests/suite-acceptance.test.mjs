@@ -85,10 +85,10 @@ test("the fallback workspace env uses the portal backend without same-client mod
 });
 
 test("the scenario plan uses the seeded records and creates safe synthetic input", () => {
-  const clinic = readJson("../seed/data/clinic.json");
-  const hospital = readJson("../seed/data/hospital.json");
-  const insurance = readJson("../seed/data/insurance.json");
-  const accounts = readJson("../seed/data/accounts.json");
+  const clinic = readJson("../seed/legacy/clinic.json");
+  const hospital = readJson("../seed/legacy/hospital.json");
+  const insurance = readJson("../seed/legacy/insurance.json");
+  const accounts = readJson("../seed/legacy/accounts.json");
   const patient = accounts.users.find(item => item.username === "benhnhan.an");
   const scenario = planScenario({ clinic, hospital, insurance, accounts }, { runId: "test-run", now: new Date("2026-12-01T00:00:00Z") });
   const referral = clinic.referrals.find(item => item.subject === patient.subject);
@@ -153,13 +153,13 @@ test("the pack contract reads the sender and receiver units from pack/", () => {
   const contract = resolvePackContract({ pack, units });
   assert.equal(contract.workflowId, PACK_WORKFLOW_ID);
   assert.equal(contract.senderUnit, "tram-y-te-y");
-  assert.equal(contract.receiverUnit, "benh-vien-x");
+  assert.equal(contract.receiverUnit, "benh-vien-a");
   assert.deepEqual(resolvePackContract({ pack, units, workflowId: "thanhtoan" }), {
     workflowId: "thanhtoan",
-    senderUnit: "benh-vien-x",
+    senderUnit: "benh-vien-a",
     receiverUnit: "so-y-te-x",
   });
-  assert.equal(pack.workflows.find(item => item.id === PACK_WORKFLOW_ID).senderUnitTypes.length, 1);
+  assert.deepEqual(pack.workflows.find(item => item.id === PACK_WORKFLOW_ID).senderUnitTypes, ["tram-y-te", "benh-vien"]);
   assert.throws(() => resolvePackContract({ pack, units, workflowId: "khong-co" }), /no workflow/);
   assert.throws(() => resolvePackContract({ pack, units: { units: [] } }), /sender type/);
 });

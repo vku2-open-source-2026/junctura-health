@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "pattern": "^[A-Za-z0-9\\-\\.]{1,64}$",
+      "type": "string"
+    },
+    "name": {
+      "pattern": "^[ \\r\\n\\t\\S]+$",
+      "type": "string"
+    },
+    "resourceType": {
+      "enum": [
+        "Organization"
+      ],
+      "type": "string"
+    },
+    "type": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "coding": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "code": {
+                  "pattern": "^[^\\s]+(\\s[^\\s]+)*$",
+                  "type": "string"
+                },
+                "system": {
+                  "pattern": "^\\S*$",
+                  "type": "string"
+                }
+              },
+              "required": [],
+              "type": "object"
+            },
+            "minItems": 1,
+            "type": "array"
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "minItems": 1,
+      "type": "array"
+    }
+  },
+  "required": [
+    "id",
+    "name",
+    "resourceType",
+    "type"
+  ],
+  "type": "object"
+}

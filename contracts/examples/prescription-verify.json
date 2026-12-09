@@ -1,7 +1,7 @@
 {
   "input": {
     "medicationRequestId": "DT-AMOXICILLIN-AN",
-    "hospitalId": "benh-vien-2"
+    "hospitalId": "benh-vien-a"
   },
   "output": {
     "resourceType": "Bundle",
@@ -26,7 +26,7 @@
             "reference": "Patient/P0001"
           },
           "requester": {
-            "reference": "Organization/benh-vien-2"
+            "reference": "Organization/benh-vien-a"
           },
           "dosageInstruction": [
             {

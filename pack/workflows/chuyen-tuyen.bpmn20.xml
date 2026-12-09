@@ -6,16 +6,68 @@
              xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
              targetNamespace="https://junctura.studio/health/pack">
   <process id="chuyentuyen" name="Chuyển tuyến" isExecutable="true">
-    <startEvent id="start" name="Trạm y tế mở hồ sơ chuyển tuyến" />
-    <sequenceFlow id="flow-start-tiep-nhan" sourceRef="start" targetRef="tiep-nhan-benh-nhan" />
-    <userTask id="tiep-nhan-benh-nhan" name="Tiếp nhận người bệnh" flowable:candidateGroups="y-ta" />
-    <sequenceFlow id="flow-tiep-nhan-quyet-dinh" sourceRef="tiep-nhan-benh-nhan" targetRef="quyet-dinh-tiep-nhan" />
-    <exclusiveGateway id="quyet-dinh-tiep-nhan" name="Kết quả tiếp nhận" />
-    <sequenceFlow id="flow-tiep-nhan-approve" sourceRef="quyet-dinh-tiep-nhan" targetRef="kham-va-chi-dinh">
-      <conditionExpression xsi:type="tFormalExpression">${decision == 'tiep-nhan'}</conditionExpression>
+    <startEvent id="start" name="Mở hồ sơ chuyển tuyến hoặc chuyển viện" />
+    <sequenceFlow id="flow-start" sourceRef="start" targetRef="chon-don-vi-nhan" />
+    <exclusiveGateway id="chon-don-vi-nhan" name="Chọn bệnh viện tiếp nhận" />
+    <sequenceFlow id="flow-nhan-a" sourceRef="chon-don-vi-nhan" targetRef="tiep-nhan-a">
+      <conditionExpression xsi:type="tFormalExpression">${donViNhan == 'benh-vien-a'}</conditionExpression>
     </sequenceFlow>
-    <sequenceFlow id="flow-tiep-nhan-reject" sourceRef="quyet-dinh-tiep-nhan" targetRef="end">
-      <conditionExpression xsi:type="tFormalExpression">${decision == 'tu-choi-tiep-nhan'}</conditionExpression>
+    <userTask id="tiep-nhan-a" name="Tiếp nhận tại Bệnh viện A" flowable:candidateGroups="tiep-nhan-benh-vien-a" />
+    <sequenceFlow id="flow-quyet-dinh-a" sourceRef="tiep-nhan-a" targetRef="quyet-dinh-a" />
+    <exclusiveGateway id="quyet-dinh-a" name="Kết quả tiếp nhận" />
+    <sequenceFlow id="flow-chap-nhan-a" sourceRef="quyet-dinh-a" targetRef="kham-va-chi-dinh">
+      <conditionExpression xsi:type="tFormalExpression">${decision == 'nhan'}</conditionExpression>
+    </sequenceFlow>
+    <sequenceFlow id="flow-tra-lai-a" sourceRef="quyet-dinh-a" targetRef="kiem-tra-ly-do-tra-lai">
+      <conditionExpression xsi:type="tFormalExpression">${decision == 'tra-lai'}</conditionExpression>
+    </sequenceFlow>
+    <sequenceFlow id="flow-chuyen-vien-a" sourceRef="quyet-dinh-a" targetRef="chuyen-vien-a">
+      <conditionExpression xsi:type="tFormalExpression">${decision == 'chuyen-vien'}</conditionExpression>
+    </sequenceFlow>
+    <userTask id="chuyen-vien-a" name="Chọn đơn vị và lý do chuyển viện" flowable:candidateGroups="tiep-nhan-benh-vien-a" />
+    <exclusiveGateway id="kiem-tra-ly-do-a" name="Kiểm tra lý do chuyển viện" />
+    <sequenceFlow id="flow-ly-do-a" sourceRef="chuyen-vien-a" targetRef="kiem-tra-ly-do-a" />
+    <exclusiveGateway id="kiem-tra-don-vi-a" name="Kiểm tra bệnh viện mới" />
+    <sequenceFlow id="flow-a-qua-tai" sourceRef="kiem-tra-ly-do-a" targetRef="kiem-tra-don-vi-a">
+      <conditionExpression xsi:type="tFormalExpression">${decision == 'qua-tai'}</conditionExpression>
+    </sequenceFlow>
+    <sequenceFlow id="flow-a-nguoi-benh-yeu-cau" sourceRef="kiem-tra-ly-do-a" targetRef="kiem-tra-don-vi-a">
+      <conditionExpression xsi:type="tFormalExpression">${decision == 'nguoi-benh-yeu-cau'}</conditionExpression>
+    </sequenceFlow>
+    <sequenceFlow id="flow-tiep-nhan-lai-a" sourceRef="kiem-tra-don-vi-a" targetRef="chon-don-vi-nhan">
+      <conditionExpression xsi:type="tFormalExpression">${donViNhan == 'benh-vien-b'}</conditionExpression>
+    </sequenceFlow>
+    <sequenceFlow id="flow-nhan-b" sourceRef="chon-don-vi-nhan" targetRef="tiep-nhan-b">
+      <conditionExpression xsi:type="tFormalExpression">${donViNhan == 'benh-vien-b'}</conditionExpression>
+    </sequenceFlow>
+    <userTask id="tiep-nhan-b" name="Tiếp nhận tại Bệnh viện B" flowable:candidateGroups="tiep-nhan-benh-vien-b" />
+    <sequenceFlow id="flow-quyet-dinh-b" sourceRef="tiep-nhan-b" targetRef="quyet-dinh-b" />
+    <exclusiveGateway id="quyet-dinh-b" name="Kết quả tiếp nhận" />
+    <sequenceFlow id="flow-chap-nhan-b" sourceRef="quyet-dinh-b" targetRef="kham-va-chi-dinh">
+      <conditionExpression xsi:type="tFormalExpression">${decision == 'nhan'}</conditionExpression>
+    </sequenceFlow>
+    <sequenceFlow id="flow-tra-lai-b" sourceRef="quyet-dinh-b" targetRef="kiem-tra-ly-do-tra-lai">
+      <conditionExpression xsi:type="tFormalExpression">${decision == 'tra-lai'}</conditionExpression>
+    </sequenceFlow>
+    <sequenceFlow id="flow-chuyen-vien-b" sourceRef="quyet-dinh-b" targetRef="chuyen-vien-b">
+      <conditionExpression xsi:type="tFormalExpression">${decision == 'chuyen-vien'}</conditionExpression>
+    </sequenceFlow>
+    <userTask id="chuyen-vien-b" name="Chọn đơn vị và lý do chuyển viện" flowable:candidateGroups="tiep-nhan-benh-vien-b" />
+    <exclusiveGateway id="kiem-tra-ly-do-b" name="Kiểm tra lý do chuyển viện" />
+    <sequenceFlow id="flow-ly-do-b" sourceRef="chuyen-vien-b" targetRef="kiem-tra-ly-do-b" />
+    <exclusiveGateway id="kiem-tra-don-vi-b" name="Kiểm tra bệnh viện mới" />
+    <sequenceFlow id="flow-b-qua-tai" sourceRef="kiem-tra-ly-do-b" targetRef="kiem-tra-don-vi-b">
+      <conditionExpression xsi:type="tFormalExpression">${decision == 'qua-tai'}</conditionExpression>
+    </sequenceFlow>
+    <sequenceFlow id="flow-b-nguoi-benh-yeu-cau" sourceRef="kiem-tra-ly-do-b" targetRef="kiem-tra-don-vi-b">
+      <conditionExpression xsi:type="tFormalExpression">${decision == 'nguoi-benh-yeu-cau'}</conditionExpression>
+    </sequenceFlow>
+    <sequenceFlow id="flow-tiep-nhan-lai-b" sourceRef="kiem-tra-don-vi-b" targetRef="chon-don-vi-nhan">
+      <conditionExpression xsi:type="tFormalExpression">${donViNhan == 'benh-vien-a'}</conditionExpression>
+    </sequenceFlow>
+    <exclusiveGateway id="kiem-tra-ly-do-tra-lai" name="Kiểm tra lý do trả lại" />
+    <sequenceFlow id="flow-ket-thuc-tra-lai" sourceRef="kiem-tra-ly-do-tra-lai" targetRef="end">
+      <conditionExpression xsi:type="tFormalExpression">${reason != ''}</conditionExpression>
     </sequenceFlow>
     <userTask id="kham-va-chi-dinh" name="Khám và chỉ định" flowable:candidateGroups="bac-si" />
     <sequenceFlow id="flow-kham-quyet-dinh" sourceRef="kham-va-chi-dinh" targetRef="quyet-dinh-kham" />
@@ -23,13 +75,10 @@
     <sequenceFlow id="flow-kham-approve" sourceRef="quyet-dinh-kham" targetRef="phan-hoi-ket-qua">
       <conditionExpression xsi:type="tFormalExpression">${decision == 'dieu-tri'}</conditionExpression>
     </sequenceFlow>
-    <sequenceFlow id="flow-kham-forward" sourceRef="quyet-dinh-kham" targetRef="phan-hoi-ket-qua">
-      <conditionExpression xsi:type="tFormalExpression">${decision == 'chuyen-tiep'}</conditionExpression>
-    </sequenceFlow>
     <sequenceFlow id="flow-kham-reject" sourceRef="quyet-dinh-kham" targetRef="end">
       <conditionExpression xsi:type="tFormalExpression">${decision == 'tu-choi'}</conditionExpression>
     </sequenceFlow>
-    <userTask id="phan-hoi-ket-qua" name="Phản hồi kết quả về trạm" flowable:candidateGroups="bac-si" />
+    <userTask id="phan-hoi-ket-qua" name="Phản hồi kết quả về đơn vị gửi" flowable:candidateGroups="bac-si" />
     <sequenceFlow id="flow-phan-hoi-end" sourceRef="phan-hoi-ket-qua" targetRef="end" />
     <endEvent id="end" name="Hoàn tất chuyển tuyến" />
   </process>

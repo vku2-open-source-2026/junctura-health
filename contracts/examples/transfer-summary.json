@@ -28,7 +28,7 @@
             "start": "2026-09-15"
           },
           "serviceProvider": {
-            "reference": "Organization/benh-vien-1"
+            "reference": "Organization/benh-vien-a"
           },
           "hospitalization": {
             "dischargeDisposition": {
@@ -118,11 +118,11 @@
             "reference": "Patient/P0002"
           },
           "requester": {
-            "reference": "Organization/benh-vien-1"
+            "reference": "Organization/benh-vien-a"
           },
           "performer": [
             {
-              "reference": "Organization/benh-vien-2"
+              "reference": "Organization/benh-vien-b"
             }
           ],
           "basedOn": [
@@ -132,7 +132,7 @@
           ],
           "reasonCode": [
             {
-              "text": "Bệnh viện tiếp nhận quá tải."
+              "text": "qua-tai"
             }
           ]
         }

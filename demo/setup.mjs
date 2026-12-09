@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Prepares a running local Junctura DX-OS stack for the Junctura Health demo:
 //   npm run demo:setup [-- --tenant production] [--domain junctura.studio]
-// 1. demo accounts from seed/data/accounts.json (one shared demo password, kept locally)
+// 1. demo accounts from seed/legacy/accounts.json (one shared demo password, kept locally)
 // 2. the five applications, each with a backend client and a browser (PKCE) client
 // 3. the six capabilities from contracts/, validated, approved and published
 // 4. one grant per provider/consumer pair of the contracts

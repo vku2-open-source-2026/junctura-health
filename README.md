@@ -193,7 +193,7 @@ Lệnh `demo:setup` tạo 55 tài khoản demo, đăng ký 5 ứng dụng, công
 > Bạn có thể dùng một lệnh `docker compose` để chạy cả bộ (Workspace với gói Y tế và năm ứng dụng).
 > Xem [docs/SUITE.md](docs/SUITE.md) và [`suite.json`](suite.json).
 
-Archive Health `0.6.0` chứa pack `health@0.2.0` cho Workspace. Gói này định nghĩa biểu mẫu, vai trò, đơn vị và BPMN. Trong luồng bốn vai trò, người dùng mở hồ sơ trong Workspace. Luồng Clinic → Hospital dùng phiếu chuyển tuyến và kiểm tra quyền qua Core.
+Archive Health `0.6.0` chứa pack `health@0.3.0` cho Workspace. Gói này định nghĩa biểu mẫu, vai trò, đơn vị và BPMN. Trong luồng bốn vai trò, người dùng mở hồ sơ trong Workspace. Luồng Clinic → Hospital dùng phiếu chuyển tuyến và kiểm tra quyền qua Core.
 
 ### Lệnh thường dùng
 

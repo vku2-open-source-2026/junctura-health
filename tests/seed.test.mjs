@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { getContract, validateValue } from "../contracts/index.mjs";
-import { generate, loadData, rebase, serialize, PATIENTS, REFERENCE_DATE } from "../seed/generate.mjs";
+import { generate, loadData, rebase, seedFile, serialize, PATIENTS, REFERENCE_DATE } from "../seed/generate.mjs";
 import { claimVerify, preVisitSummary, prescriptionVerify, referralSummary, vaccinationHistory } from "../seed/views.mjs";
 
 const clinic = loadData("clinic.json"), hospital = loadData("hospital.json"), insurance = loadData("insurance.json"), accounts = loadData("accounts.json");
@@ -17,7 +17,7 @@ test("generation is deterministic and the committed data is current", () => {
   const first = generate(), second = generate();
   assert.deepEqual(first, second);
   for (const [name, value] of Object.entries(first)) {
-    assert.equal(readFileSync(new URL(`../seed/data/${name}`, import.meta.url), "utf8"), serialize(value), `${name}: run npm run seed:generate`);
+    assert.equal(readFileSync(seedFile(name), "utf8"), serialize(value), `${name}: run npm run seed:generate`);
   }
 });
 

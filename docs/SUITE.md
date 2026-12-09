@@ -10,7 +10,7 @@ phiên bản cụ thể của từng thành phần. Dùng [`compose.suite.yaml`]
 
 Từ `v0.6.0`, cả tám repo dùng chung phiên bản mã nguồn trong mỗi đợt phát hành Junctura Suite.
 Bảng dưới đây ghi phiên bản và tag `v0.6.0` cho Core, Workspace, Health và năm ứng dụng.
-Pack `health@0.2.0` trong `pack/` và các thư viện npm phát hành độc lập vẫn dùng phiên bản riêng.
+Pack `health@0.3.0` trong `pack/` và các thư viện npm phát hành độc lập vẫn dùng phiên bản riêng.
 [Suite 2026.12](https://github.com/vku2-open-source-2026/junctura-health/releases/tag/v0.3.0)
 giữ nguyên các tag đã công bố.
 
@@ -98,7 +98,7 @@ Workspace API đọc `OIDC_WEB_CLIENT_ID=health-portal-web` và dùng `JUNCTURA_
 duyệt dùng chung client và địa chỉ xác thực với API. Nếu đã chuẩn bị demo từ trước, chạy lại
 `npm run demo:setup` với đúng tenant rồi chép lại tệp môi trường.
 
-Tệp `.env.suite.hospital` nhận `JUNCTURA_UNIT=benh-vien-x` từ `demo:setup`. Hospital
+Tệp `.env.suite.hospital` nhận `JUNCTURA_UNIT=benh-vien-a` từ `demo:setup`. Hospital
 hỗ trợ đọc dữ liệu theo đơn vị. `demo:seed` dùng scope tùy chọn `hospital-data-unit`
 trong Keycloak để đọc và ghi dữ liệu theo cùng đơn vị. Nếu đã có demo, chạy lại `demo:setup`,
 chép lại tệp môi trường Hospital rồi chạy `demo:seed` cho cùng tenant.

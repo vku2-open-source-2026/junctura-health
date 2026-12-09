@@ -19,3 +19,5 @@ const copy = readBundle(bundle, "allergy-list");
 - `validateOfficial(resource, officialSchema)` nhận lược đồ JSON R4 đã đọc từ tệp và kiểm cấu trúc theo lược đồ đó. Kiểm profile rút gọn và danh mục qua `validateResource`. Các invariant FHIRPath và việc phân giải tham chiếu nằm ngoài phạm vi kiểm JSON Schema.
 
 Danh mục `demo-codes.json` chỉ chứa một số mã mẫu cùng tên thông dụng do nhóm tự viết. Nguồn đối chiếu gồm [ATC/DDD Index 2026](https://atcddd.fhi.no/atc_ddd_index_and_guidelines/atc_ddd_index/), [ICD-10 WHO 2019](https://icd.who.int/browse10/2019/en/) và [HL7 Terminology cho FHIR R4](https://terminology.hl7.org/4.0.0/). Danh mục cho triển khai thực tế cần rà soát điều khoản của WHO và WHO Collaborating Centre trước khi mở rộng.
+
+`getDemoCatalog()` returns the shared demo catalog with ATC drug rows in `drugs`, ATC prefixes in `allergyGroups`, and code labels grouped by system in `systems`. The registry uses those same rows and labels. See the [catalog sources and terms](../../schemas/fhir/SOURCE.md).

@@ -4,6 +4,8 @@ import profiles from "./profiles.json" with { type: "json" };
 import demoCodes from "./demo-codes.json" with { type: "json" };
 import { validateJsonSchema } from "./validate.mjs";
 
+export const getDemoCatalog = () => structuredClone(demoCodes);
+
 export function getProfile(name) {
   if (!Object.hasOwn(profiles, name)) throw new RangeError(`Unknown FHIR profile: ${name}`);
   return structuredClone(profiles[name]);
@@ -52,6 +54,7 @@ function resourceTools(type, defaultCapability) {
 }
 
 export const [buildPatient, readPatient] = resourceTools("Patient", "minimal");
+export const [buildOrganization, readOrganization] = resourceTools("Organization", "minimal");
 export const [buildAllergyIntolerance, readAllergyIntolerance] = resourceTools("AllergyIntolerance", "allergy-list");
 export const [buildCondition, readCondition] = resourceTools("Condition", "referral-summary");
 export const [buildEncounter, readEncounter] = resourceTools("Encounter", "referral-summary");

@@ -17,11 +17,11 @@
             "reference": "Patient/P0001"
           },
           "requester": {
-            "reference": "Organization/tram-hoa-khanh-bac"
+            "reference": "Organization/tram-y-te-y"
           },
           "performer": [
             {
-              "reference": "Organization/benh-vien-1"
+              "reference": "Organization/benh-vien-a"
             }
           ],
           "reasonCode": [
@@ -80,7 +80,7 @@
             "start": "2026-10-28"
           },
           "serviceProvider": {
-            "reference": "Organization/tram-hoa-khanh-bac"
+            "reference": "Organization/tram-y-te-y"
           }
         }
       },

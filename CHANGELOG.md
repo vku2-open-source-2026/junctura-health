@@ -9,6 +9,8 @@ Trang này ghi lại mọi thay đổi đáng chú ý của Junctura Health. Đ�
 
 ## Unreleased
 
+- Added two-hospital referral routing, in-process transfers, shared demo ATC and ICD-10 catalogs, and deterministic FHIR R4 seed cases.
+
 - **Breaking:** `@junctura/health-contracts` 2.0.0 uses FHIR R4 Bundles for allergy lists, referrals and prescription verification. Added transfer summaries and MedicationDispense notifications, plus the `@junctura/health-fhir` package with resource builders and validation.
 - Nâng thời hạn gọi năng lực lên 8 giây.
 - Bổ sung vào hướng dẫn bắt đầu nhanh cách thiết lập Directory và các lệnh build giao diện.
@@ -42,7 +44,7 @@ Trang này ghi lại mọi thay đổi đáng chú ý của Junctura Health. Đ�
 - Cập nhật phiên bản DX-OS và Workspace được cố định trong Suite.
 - Sắp xếp văn bản trong bảng theo thứ tự tiếng Việt. Chờ người dùng ngừng nhập rồi mới tìm kiếm nhanh, đồng thời xử lý kết quả đã cũ và lỗi.
 - Giữ tên bệnh nhân và thông tin dị ứng luôn hiển thị khi cuộn nội dung bên dưới thanh cảnh báo khẩn cấp trong `@junctura/health-ui`.
-- Khi thiết lập demo, triển khai Hospital trong `benh-vien-x` và cấp vai trò `editor` cho nhân viên Hospital thuộc đơn vị đó trong danh bạ và có trong dữ liệu mẫu.
+- Khi thiết lập demo, triển khai Hospital trong `benh-vien-a` và cấp vai trò `editor` cho nhân viên Hospital thuộc đơn vị đó trong danh bạ và có trong dữ liệu mẫu.
 - Cấu hình phạm vi đơn vị tùy chọn của Hospital trong Keycloak. Dùng token giới hạn theo đơn vị để nạp bản ghi mẫu vào Hospital.
 - Khi thiết lập demo, thêm backend client của từng ứng dụng vào danh sách đối tượng nhận token của web client tương ứng. Nhờ vậy, các lời gọi được ủy quyền chấp nhận phiên đăng nhập qua trình duyệt.
 - Nạp đơn thuốc demo có thể xác minh vào Hospital và in mã để dùng trong Pharmacy.
