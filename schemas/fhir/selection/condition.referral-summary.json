@@ -5,6 +5,7 @@
   "Condition.clinicalStatus.text",
   "Condition.code.text",
   "Condition.id",
+  "Condition.onsetDateTime",
   "Condition.resourceType",
   "Condition.subject.reference"
 ]

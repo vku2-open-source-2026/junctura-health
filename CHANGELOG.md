@@ -9,6 +9,7 @@ Trang này ghi lại mọi thay đổi đáng chú ý của Junctura Health. Đ�
 
 ## Unreleased
 
+- `@junctura/health-contracts` 3.2.0: `referral-summary` and `transfer-summary` 3.1.0 carry the patient's name, gender and birth year, ongoing conditions with onset dates, the diagnosis reference and the treatment already given.
 - Restore the seed layout the apps read: legacy-format files and `accounts.json` in `seed/data`, FHIR samples in `seed/fhir`.
 
 - Project FHIR payload schemas to the Core manifest profile in `@junctura/health-contracts` 3.1.0 while retaining full FHIR validation in applications and CI.
