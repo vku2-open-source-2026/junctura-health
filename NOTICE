@@ -13,3 +13,8 @@ Patient data under seed/data/ is synthetic: produced by this project's own
 generator (seed/generate.mjs) from team-written vocabulary. It describes no
 real person. Demo diagnosis codes and labels are authored by Junctura.
 Vaccine codes follow CVX.
+
+The selected FHIR R4 4.0.1 schemas are derived from the HL7 International
+FHIR R4 JSON Schema, published under CC0 1.0. FHIR is a trademark of HL7.
+See schemas/fhir/SOURCE.md for the source and terminology references.
+WHO ATC and ICD-10 catalogues are not distributed with Junctura Health.

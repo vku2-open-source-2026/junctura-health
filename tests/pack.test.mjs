@@ -245,6 +245,13 @@ test("referrals route to the chosen hospital and a transfer revisits reception i
   };
 
   assert.equal(advance("start", { donViNhan: "so-y-te-x" }), undefined);
+  const finish = receiving => {
+    const treatment = advance(receiving, { decision: "nhan" });
+    assert.equal(treatment, "kham-va-chi-dinh");
+    const feedback = advance(treatment, { decision: "dieu-tri" });
+    assert.equal(feedback, "phan-hoi-ket-qua");
+    assert.equal(advance(feedback, {}), "end");
+  };
   for (const [here, next] of [["a", "b"], ["b", "a"]]) {
     const current = `benh-vien-${here}`;
     const other = `benh-vien-${next}`;
@@ -259,13 +266,15 @@ test("referrals route to the chosen hospital and a transfer revisits reception i
     }]);
 
     assert.equal(advance("start", { donViNhan: current }), receiving);
-    assert.equal(advance(receiving, { decision: "nhan" }), "kham-va-chi-dinh");
+    finish(receiving);
     assert.equal(advance(receiving, { decision: "tra-lai", reason: "" }), undefined);
     assert.equal(advance(receiving, { decision: "tra-lai", reason: "Cần bổ sung hồ sơ" }), "end");
     assert.equal(advance(receiving, { decision: "chuyen-vien" }), transferring);
     assert.deepEqual(transferStep.decisions.map(({ id }) => id), ["qua-tai", "nguoi-benh-yeu-cau"]);
     for (const { id: decision } of transferStep.decisions) {
-      assert.equal(advance(transferring, { decision, donViNhan: other }), `tiep-nhan-${next}`);
+      const receivingAgain = advance(transferring, { decision, donViNhan: other });
+      assert.equal(receivingAgain, `tiep-nhan-${next}`);
+      finish(receivingAgain);
       assert.equal(advance(transferring, { decision, donViNhan: current }), undefined);
     }
     assert.equal(advance(transferring, { donViNhan: other }), undefined);

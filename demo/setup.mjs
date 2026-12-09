@@ -1,10 +1,10 @@
 // SPDX-FileCopyrightText: 2026 Junctura Contributors
 // SPDX-License-Identifier: Apache-2.0
 // Prepares a running local Junctura DX-OS stack for the Junctura Health demo:
-//   npm run demo:setup [-- --tenant production] [--domain junctura.studio]
+//   npm run demo:setup [-- --tenant production] [--domain junctura.studio] [--dry-run | --consents]
 // 1. demo accounts from seed/legacy/accounts.json (one shared demo password, kept locally)
-// 2. the five applications, each with a backend client and a browser (PKCE) client
-// 3. the six capabilities from contracts/, validated, approved and published
+// 2. the six applications, each with a backend client and a browser (PKCE) client
+// 3. the capabilities from contracts/, validated, approved and published
 // 4. one grant per provider/consumer pair of the contracts
 // Everything goes through the real Gateway with Junctura's separation of duties
 // (owner proposes, independent approver approves), using the operator helper of the
@@ -14,11 +14,12 @@ import { randomBytes } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
-import { CONTRACTS, buildManifest } from "../contracts/index.mjs";
+import { buildManifest } from "../contracts/index.mjs";
+import { webToken } from "../scripts/suite-acceptance.mjs";
 import { loadData } from "../seed/generate.mjs";
-import { stableUuid } from "./seed-plan.mjs";
+import { DEMO_CONSENTS, plannedConsentOptions, stableUuid } from "./seed-plan.mjs";
 import {
-  APPS, appByName, appStaff, appWebOrigins, compareVersions, DEFAULT_TENANT, existingGrant, HOSPITAL_DATA_SCOPE, HOSPITAL_DEPLOYMENT,
+  APPS, capabilityKey, DEMO_CONTRACTS, HOSPITAL_DEPLOYMENTS, appByName, appStaff, appWebOrigins, compareVersions, DEFAULT_TENANT, existingGrant, HOSPITAL_DATA_SCOPE, HOSPITAL_DEPLOYMENT,
   HOSPITAL_UNIT_CLAIM, internalOrigins, mergeDeploymentUnits, mergeWebClient, namesFor, parseArgs, parseEnv, planGrants,
   portalAppOrigin, PORTAL, portalClient, portalOrigins, PORTAL_APP, providers, publicOrigin, renderAppEnv, ROOT,
   scopedApp, staffPrincipals, supersededGrants, userRepresentation, webClient,
@@ -141,7 +142,7 @@ export async function ensurePatientBindings({ admin, must, sql, tenant, issuer }
 
 const HOSPITAL_UNIT_ATTRIBUTE = "hospital_data_unit";
 
-async function ensureHospitalDataScope({ admin, must }, clientId) {
+async function ensureHospitalDataScope({ admin, must }, clientId, unit) {
   const read = async (path, label) => (await must(await admin(path), [200], label)).json();
   const clients = await read(`clients?clientId=${encodeURIComponent(clientId)}`, "Tìm client backend của Hospital");
   const client = clients.find(client => client.clientId === clientId);
@@ -192,9 +193,9 @@ async function ensureHospitalDataScope({ admin, must }, clientId) {
   const account = await read(`${clientPath}/service-account-user`, "Đọc tài khoản dịch vụ của Hospital");
   // The default DX-OS mapper reads junctura_unit. Keep it empty for the app-wide bearer.
   const { [HOSPITAL_UNIT_CLAIM]: defaultUnit, ...attributes } = account.attributes ?? {};
-  const unit = attributes[HOSPITAL_UNIT_ATTRIBUTE];
-  if (defaultUnit !== undefined || unit?.length !== 1 || unit[0] !== HOSPITAL_DEPLOYMENT.unit) {
-    attributes[HOSPITAL_UNIT_ATTRIBUTE] = [HOSPITAL_DEPLOYMENT.unit];
+  const currentUnit = attributes[HOSPITAL_UNIT_ATTRIBUTE];
+  if (defaultUnit !== undefined || currentUnit?.length !== 1 || currentUnit[0] !== unit) {
+    attributes[HOSPITAL_UNIT_ATTRIBUTE] = [unit];
     await must(await admin(`users/${account.id}`, { ...account, attributes }, "PUT"), [204], "Đặt đơn vị cho tài khoản dịch vụ của Hospital");
   }
 
@@ -224,7 +225,8 @@ export async function ensureApplication(stack, lib, app, owner, approver, out = 
     const enrolled = await lib.enrollApplication(stack, { clientId: app.clientId, origin: app.origin, displayName: app.displayName }, owner, approver);
     appId = enrolled.app.appId; subject = enrolled.subject; clientSecret = enrolled.clientSecret;
   }
-  if (app.name === HOSPITAL_DEPLOYMENT.app) await ensureHospitalDataScope(stack, app.clientId);
+  const hospital = HOSPITAL_DEPLOYMENTS.find(item => item.app === app.name);
+  if (hospital) await ensureHospitalDataScope(stack, app.clientId, hospital.unit);
   await ensureWebClient(stack, webClient(app, await stack.mappersFor(), appWebOrigins(app, domain)));
   secretFile(join(out, `${app.name}.env`), renderAppEnv(app, { baseUrl: stack.base, tenant, appId, clientSecret }));
   if (app.name === PORTAL_APP.name) {
@@ -285,7 +287,7 @@ export async function retireSuperseded(stack, published, edges, owner) {
 
 export async function ensureGrant(stack, grant, enrolled, published, edges, owner, approver) {
   const { api, must } = stack;
-  const provider = enrolled[grant.provider], consumer = enrolled[grant.consumer], capability = published[grant.slug];
+  const provider = enrolled[grant.provider], consumer = enrolled[grant.consumer], capability = published[capabilityKey(grant)];
   const label = `${appByName(grant.provider).key} → ${appByName(grant.consumer).key} (${grant.slug})`;
   if (existingGrant(edges, { providerAppId: provider.appId, consumerAppId: consumer.appId, capabilityId: capability.capabilityId, version: grant.version })) {
     step(`Grant ${label} already present`); return;
@@ -460,8 +462,8 @@ export async function ensureUnitMembers(stack, operator, { unit, members, attemp
   return { added };
 }
 
-export async function ensureHospitalAccess(stack, enrolled, owner, accounts, subjects, operator) {
-  const { app, ownerUnit, unit, role } = HOSPITAL_DEPLOYMENT;
+export async function ensureHospitalAccess(stack, enrolled, owner, accounts, subjects, operator, deployment = HOSPITAL_DEPLOYMENT) {
+  const { app, ownerUnit, unit, role } = deployment;
   const members = appStaff(accounts, app).map(account => {
     const subject = subjects[account.subject];
     if (typeof subject !== "string" || !subject) throw new Error(`Missing Keycloak subject for ${account.username}`);
@@ -473,11 +475,69 @@ export async function ensureHospitalAccess(stack, enrolled, owner, accounts, sub
   if (deployed) await ensureAssignments(stack, appId, owner, { unit, members, role });
 }
 
+export async function ensureDemoConsents(request) {
+  const { options } = await request("/api/options");
+  const planned = plannedConsentOptions(options);
+  let { consents } = await request("/api/consents");
+  const active = ({ option, purposes }) => consents.some(item => item.state === "active" &&
+    (item.optionId === option.id || (option.consumerAppId && option.capabilityId &&
+      item.consumerAppId === option.consumerAppId && item.capabilityId === option.capabilityId &&
+      (!option.unit || item.unit === option.unit))) &&
+    purposes.every(purpose => item.purposes?.includes(purpose)));
+  for (const choice of planned) {
+    if (active(choice)) continue;
+    const response = await request("/api/consents", {
+      optionId: choice.option.id, days: 90, purposes: choice.purposes,
+    });
+    if (response.status === 409) {
+      ({ consents } = await request("/api/consents"));
+      if (active(choice)) continue;
+    }
+    if (response.status !== 201) throw new Error(`Cấp đồng thuận ${choice.option.id}: HTTP ${response.status}`);
+  }
+  return planned.length;
+}
+
+async function setupConsents(options, names, local) {
+  guardOutDir(names.outDir, options.tenant);
+  const myHealth = appByName("junctura-myhealth");
+  const config = readEnv(join(names.outDir, `${myHealth.name}.env`));
+  const password = local.DEMO_PASSWORD ?? readEnv(join(names.outDir, "accounts.env")).DEMO_PASSWORD;
+  if (config.JUNCTURA_TENANT !== options.tenant || !config.JUNCTURA_ISSUER || !password) {
+    throw new Error("Chạy demo:setup cho cùng tenant trước khi cấp đồng thuận.");
+  }
+  const origin = options.domain ? publicOrigin(myHealth.key, options.domain) : `http://127.0.0.1:${myHealth.webPort}`;
+  for (const username of DEMO_CONSENTS.patients) {
+    const token = await webToken(config.JUNCTURA_ISSUER, {
+      clientId: myHealth.webClientId, username: names.username({ username }), password, redirectUri: `${origin}/callback`,
+    });
+    const count = await ensureDemoConsents(async (path, body) => {
+      const headers = { authorization: `Bearer ${token}` };
+      if (body) headers["content-type"] = "application/json";
+      const response = await fetch(new URL(path, origin), { method: body ? "POST" : "GET", headers,
+        body: body && JSON.stringify(body), redirect: "error", signal: AbortSignal.timeout(30_000) });
+      if (body) return response;
+      if (!response.ok) throw new Error(`${path}: HTTP ${response.status}`);
+      return response.json();
+    });
+    step(`${username}: ${count} lựa chọn đồng thuận đang có hiệu lực`);
+  }
+}
+
 async function main() {
   const options = parseArgs(process.argv.slice(2));
-  if (options.help) { console.log(`Usage: npm run demo:setup [-- --tenant ${DEFAULT_TENANT}] [--isolated] [--domain junctura.studio]\nSee demo/README.md.`); return; }
+  if (options.help) { console.log(`Usage: npm run demo:setup [-- --tenant ${DEFAULT_TENANT}] [--isolated] [--domain junctura.studio] [--dry-run | --consents]\nSee demo/README.md.`); return; }
   const names = namesFor(options);
+  if (options.dryRun) {
+    console.log(JSON.stringify({ tenant: options.tenant, apps: APPS.map(app => scopedApp(app, names)),
+      deployments: HOSPITAL_DEPLOYMENTS, grants: planGrants(), consents: DEMO_CONSENTS }, null, 2));
+    return;
+  }
   const local = { ...readEnv(join(ROOT, ".env")), ...process.env };
+  if (options.consents) {
+    await setupConsents(options, names, local);
+    return;
+  }
   const dxos = resolveDxos(local);
   for (const [key, value] of Object.entries(readEnv(join(dxos.directory, ".env")))) process.env[key] ??= value;
   mkdirSync(names.outDir, { recursive: true, mode: 0o700 });
@@ -526,10 +586,12 @@ async function main() {
   writeFileSync(join(appDirectory, "subjects.json"), `${JSON.stringify(subjects, null, 2)}\n`, { mode: 0o644 });
   // Hospital calls DX-OS on behalf of its physicians: delegated token exchange needs
   // the app in a deployment unit and each physician assigned a role there.
-  step(`${appByName(HOSPITAL_DEPLOYMENT.app).displayName}: deployment unit and staff assignments`);
   // Assignments target directory members only; a separate principal holds directory.write.
   const directoryOperator = await stack.human("directory", ["directory.write"]);
-  await ensureHospitalAccess(stack, enrolled, owner, accounts, subjects, directoryOperator);
+  for (const deployment of HOSPITAL_DEPLOYMENTS) {
+    step(`${appByName(deployment.app).displayName}: deployment unit and staff assignments`);
+    await ensureHospitalAccess(stack, enrolled, owner, accounts, subjects, directoryOperator, deployment);
+  }
   // The portal signs staff in with the realm but is not a Junctura application.
   step(PORTAL.displayName);
   await ensurePortalClient(stack, portalOrigins(options.domain));
@@ -540,7 +602,7 @@ async function main() {
   step(`${PORTAL_APP.displayName} (backend)`);
   enrolled[PORTAL_APP.name] = await ensureApplication(stack, lib, { ...PORTAL_APP, clientId: names.clientId(PORTAL_APP), origin: portalAppOrigin(names.isolated ? names.tenant : undefined) }, owner, approver, names.outDir, options.domain);
   const published = {};
-  for (const contract of CONTRACTS) published[contract.slug] = await ensureCapability(stack, contract, enrolled[contract.provider].appId, owner, approver);
+  for (const contract of DEMO_CONTRACTS) published[capabilityKey(contract)] = await ensureCapability(stack, contract, enrolled[contract.provider].appId, owner, approver);
   const graph = await (await stack.must(await stack.api("/v1/trust/graph", approver.token), [200], "Read trust graph")).json();
   for (const grant of planGrants()) await ensureGrant(stack, grant, enrolled, published, graph.edges, owner, approver);
   const latest = await (await stack.must(await stack.api("/v1/trust/graph", approver.token), [200], "Read trust graph")).json();
@@ -550,11 +612,12 @@ async function main() {
   console.log(`  Accounts: ${accounts.length} (${created} new). Shared password: ${local.DEMO_PASSWORD ? "DEMO_PASSWORD from your environment" : join(names.outDir, "accounts.env")}`);
   console.log(`  Application credentials: ${join(names.outDir, "<app>.env")} (private)`);
   console.log(`  Portal: ${options.domain ? publicOrigin(PORTAL.key, options.domain) : `http://localhost:${PORTAL.webPort}`} - sign in with a demo staff account (config: portal/public/config.json)`);
+  console.log("  When MyHealth is running: rerun with --consents and the same tenant, isolation and domain options.");
   console.log(`  Subjects: ${join(names.outDir, "subjects.json")}${moved ? ` - ${moved} differ from the seed; load data with withSubjects()` : " - identical to the seed"}`);
   console.log("\n  To let Junctura call the provider applications, in the Junctura DX-OS directory:");
   console.log(`    npm run provider:pki -- ${providers().map(app => app.key).join(" ")}`);
   console.log(`    add to .env:  C4A_ENABLED=true`);
-  console.log(`                  C4A_INTERNAL_PROVIDER_ORIGINS=${JSON.stringify(internalOrigins(undefined, apps))}`);
+  console.log(`                  C4A_INTERNAL_PROVIDER_ORIGINS=${JSON.stringify(internalOrigins(undefined, providers().map(app => scopedApp(app, names))))}`);
   if (names.isolated) console.log(`  Isolated tenant: provider hosts carry the tenant (${apps.map(app => app.providerHost).join(", ")}); make sure the provider PKI issues a certificate for each of them.`);
   console.log("    docker compose -f compose.yaml -f compose.providers.yaml up -d core");
 }

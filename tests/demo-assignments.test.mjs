@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: Apache-2.0
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { appStaff, HOSPITAL_DEPLOYMENT, mergeDeploymentUnits } from "../demo/plan.mjs";
-import { ensureAssignments, ensureDeployment, ensureHospitalAccess } from "../demo/setup.mjs";
+import { appStaff, HOSPITAL_DEPLOYMENT, HOSPITAL_DEPLOYMENTS, mergeDeploymentUnits } from "../demo/plan.mjs";
+import { ensureAssignments, ensureDemoConsents, ensureDeployment, ensureHospitalAccess } from "../demo/setup.mjs";
 import { loadData } from "../seed/generate.mjs";
 
 const reply = (status, body, headers = {}) => new Response(body === undefined ? null : JSON.stringify(body), { status, headers });
@@ -101,18 +101,54 @@ function fakeAssignments(existing, responses = [], lists = []) {
 
 const desired = { unit: "benh-vien-a", role: "editor" };
 
-test("Hospital access uses the enrolled application and the actual Keycloak subject of seeded staff", async () => {
-  const deployment = fakeDeployment({ ownerUnit: "so-y-te-x", deploymentUnits: ["benh-vien-a"] });
-  const assignments = fakeAssignments([]);
-  const stack = { must, api: (path, ...args) => (path.endsWith("/assignments") ? assignments : deployment).stack.api(path, ...args) };
-  const enrolled = { "junctura-clinic": { appId: "other" }, "junctura-hospital": { appId: APP } };
-  const accounts = loadData("accounts.json").users;
-  const doctor = accounts.find(account => account.username === "bacsi.benhvien");
-  await assert.rejects(ensureHospitalAccess(stack, enrolled, { token: "owner" }, accounts, {}), /Missing Keycloak subject/);
-  assert.deepEqual(deployment.calls, []);
-  await ensureHospitalAccess(stack, enrolled, { token: "owner" }, accounts, { [doctor.subject]: "actual-keycloak-subject" });
-  assert.deepEqual(deployment.calls.map(call => call.method), ["GET"]);
-  assert.deepEqual(assignments.calls, ["GET", { ...desired, targetType: "subject", target: "actual-keycloak-subject" }]);
+for (const config of HOSPITAL_DEPLOYMENTS) {
+  test(`Hospital access assigns only staff of ${config.unit} using their actual Keycloak subject`, async () => {
+    const deployment = fakeDeployment({ ownerUnit: "so-y-te-x", deploymentUnits: [config.unit] });
+    const assignments = fakeAssignments([]);
+    const stack = { must, api: (path, ...args) => (path.endsWith("/assignments") ? assignments : deployment).stack.api(path, ...args) };
+    const enrolled = { [config.app]: { appId: APP } };
+    const accounts = loadData("accounts.json").users;
+    const [doctor] = appStaff(accounts, config.app);
+    const ensure = subjects => ensureHospitalAccess(stack, enrolled, { token: "owner" }, accounts, subjects, undefined, config);
+    await assert.rejects(ensure({}), /Missing Keycloak subject/);
+    assert.deepEqual(deployment.calls, []);
+    await ensure({ [doctor.subject]: "actual-keycloak-subject" });
+    assert.deepEqual(deployment.calls.map(call => call.method), ["GET"]);
+    assert.deepEqual(assignments.calls, ["GET", {
+      unit: config.unit, role: "editor", targetType: "subject", target: "actual-keycloak-subject",
+    }]);
+  });
+}
+
+test("demo consent requires distinct facilities even when the hospitals use the same capability", async () => {
+  const options = [];
+  const add = (recipient, capabilities) => {
+    for (const [slug, purpose] of Object.entries(capabilities)) {
+      options.push({ id: `junctura-${recipient}:${slug}`, capabilityId: `provider:${slug}`, purposes: [{ value: purpose }] });
+    }
+  };
+  const hospital = { "referral-summary": "referral_intake", "allergy-list": "treatment", "transfer-summary": "transfer_intake" };
+  add("clinic", { "pre-visit-summary": "treatment" });
+  add("hospital", hospital);
+  add("pharmacy", { "prescription-verify": "dispensing", "allergy-list": "dispensing", "prescription-dispensed": "dispensing" });
+  const consents = [{ capabilityId: "provider:referral-summary", optionId: "junctura-hospital:referral-summary",
+    purposes: ["referral_intake"], state: "active" }];
+  const posted = [];
+  const ensure = () => ensureDemoConsents(async (path, body) => {
+    if (path === "/api/options") return { options };
+    if (!body) return { consents };
+    posted.push(body.optionId);
+    consents.push({ ...body, state: "active" });
+    return reply(201);
+  });
+  await assert.rejects(ensure, /thiếu lựa chọn đồng thuận cho benh-vien-b/);
+  assert.deepEqual(posted, []);
+  add("hospital-b", hospital);
+  assert.equal(await ensure(), options.length);
+  assert.ok(posted.includes("junctura-hospital-b:referral-summary"));
+  assert.ok(!posted.includes("junctura-hospital:referral-summary"));
+  assert.equal(await ensure(), options.length);
+  assert.equal(posted.length, options.length - 1);
 });
 
 test("assignments are posted only for members that lack one", async () => {

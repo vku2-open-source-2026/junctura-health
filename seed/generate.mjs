@@ -165,6 +165,8 @@ export function generate() {
     { username: "giamdinh.baohiem", displayName: "Giám định viên Đỗ Quốc Hùng", role: "claims-assessor", app: "junctura-insurance" },
     { username: "quantri.soyte", displayName: "Quản trị Sở Y tế", role: "health-admin", app: "junctura-dxos" },
   ].map(user => ({ subject: r.uuid(), ...user }));
+  staff.push({ subject: r.uuid(), username: "bacsi.benhvienb",
+    displayName: "BS. Nguyễn Minh Lan", role: "physician", app: "junctura-hospital-b" });
   const accounts = [...staff, ...patients.map(p => ({ subject: p.subject, username: p.username, displayName: p.patientName, role: "patient", app: "junctura-myhealth" }))];
 
   const strip = ({ username, ...patient }) => patient;

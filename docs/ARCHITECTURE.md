@@ -3,12 +3,12 @@
 
 # Kiến trúc
 
-Junctura Health là gói ngành Y tế ở Tầng 3. Repo này không chạy dịch vụ nào. Repo giữ phần định nghĩa mà các tầng khác cần: hợp đồng năng lực, gói cho Workspace, lược đồ bản ghi, thư viện giao diện, dữ liệu mẫu và công cụ dựng demo. Năm ứng dụng Y tế nằm ở repo riêng và dùng các định nghĩa này.
+Junctura Health là gói ngành Y tế ở Tầng 3. Repo này không chạy dịch vụ nào. Repo giữ phần định nghĩa mà các tầng khác cần: hợp đồng năng lực, gói cho Workspace, lược đồ bản ghi, thư viện giao diện, dữ liệu mẫu và công cụ dựng demo. Sáu ứng dụng Y tế nằm ở repo riêng và dùng các định nghĩa này.
 Tính năng từng ứng dụng nằm trong [APPS.md](APPS.md). Quy tắc thiết kế và an toàn hiển thị nằm trong [DESIGN.md](DESIGN.md). Cách dựng cả bộ nằm trong [SUITE.md](SUITE.md).
 Hợp đồng nền của Tầng 1 nằm trong [CORE_API.md](https://github.com/vku2-open-source-2026/junctura-dxos/blob/main/docs/CORE_API.md) và [CAPABILITIES.md](https://github.com/vku2-open-source-2026/junctura-dxos/blob/main/docs/CAPABILITIES.md). [Mô hình ba tầng](https://github.com/vku2-open-source-2026/junctura-dxos/blob/main/docs/TIER_MODEL.md) mô tả luật gọi giữa các tầng.
 
 <p align="center">
-  <a href="images/architecture.svg"><img src="images/architecture.svg" alt="Kiến trúc Tầng 3 Junctura Health: năm ứng dụng gọi thẳng Tầng 1, gói ngành Y tế gồm hợp đồng, pack, lược đồ và thư viện giao diện, pack được cài vào Workspace" width="100%"></a>
+  <a href="images/architecture.svg"><img src="images/architecture.svg" alt="Kiến trúc Tầng 3 Junctura Health: các ứng dụng gọi thẳng Tầng 1, gói ngành Y tế gồm hợp đồng, pack, lược đồ và thư viện giao diện, pack được cài vào Workspace" width="100%"></a>
 </p>
 
 ## Vị trí của Tầng 3
@@ -17,7 +17,7 @@ Hợp đồng nền của Tầng 1 nằm trong [CORE_API.md](https://github.com/
 | --- | --- | --- |
 | Tầng 1 | Nền tảng headless: định danh, đồng thuận, vé gọi, bản ghi, quy trình, kiểm toán | [junctura-dxos](https://github.com/vku2-open-source-2026/junctura-dxos) |
 | Tầng 2 | Không gian làm việc dùng chung, trung lập ngành, đọc gói ngành | [junctura-workspace](https://github.com/vku2-open-source-2026/junctura-workspace) |
-| **Tầng 3** | **Nghiệp vụ Y tế: gói ngành và năm ứng dụng** | **repo này** và năm repo ứng dụng |
+| **Tầng 3** | **Nghiệp vụ Y tế: gói ngành và sáu ứng dụng** | **repo này** và các repo ứng dụng |
 
 Tầng 3 là nơi duy nhất được dùng từ vựng y tế. Tầng 1 và Tầng 2 không chứa tên ngành, tên ứng dụng hay quy tắc y tế. Khi bỏ Tầng 3, hai tầng dưới vẫn chạy.
 
@@ -34,32 +34,33 @@ Tầng 3 là nơi duy nhất được dùng từ vựng y tế. Tầng 1 và T�
 
 | Thư mục | Nội dung | Ai dùng |
 | --- | --- | --- |
-| `contracts/` | Sáu hợp đồng năng lực, phát hành trên npm với tên `@junctura/health-contracts` | Năm ứng dụng và công cụ dựng demo |
+| `contracts/` | Tám hợp đồng năng lực, phát hành trên npm với tên `@junctura/health-contracts` | Các ứng dụng và công cụ dựng demo |
 | `pack/` | Gói ngành `health` cho Workspace: nhóm, loại đơn vị, loại hồ sơ, biểu mẫu, bước xử lý, đơn vị mẫu, hai BPMN (`chuyentuyen`, `thanhtoan`) | Workspace (cài vào Tầng 1) |
 | `workflows/` | Ba BPMN dùng chung: chuyển tuyến, xác minh đơn thuốc, xác minh chi phí | Tầng 1 qua `WORKFLOW_DEFINITIONS_DIR` hoặc qua Workspace |
-| `schemas/` | 27 lược đồ collection cho `PUT /v2/data-schemas/{collection}`, chia theo `clinic`, `hospital`, `insurance`, `myhealth`, `pharmacy`, `registry` | Năm ứng dụng đăng ký lược đồ ở Tầng 1 |
-| `ui/` | Thư viện React `@junctura/health-ui`: thanh định danh, cảnh báo dị ứng, truy cập cấp cứu, bảng, hàng chờ, dòng thời gian | Năm ứng dụng |
+| `schemas/` | 27 lược đồ collection cho `PUT /v2/data-schemas/{collection}`, chia theo `clinic`, `hospital`, `insurance`, `myhealth`, `pharmacy`, `registry` | Các ứng dụng đăng ký lược đồ ở Tầng 1 |
+| `ui/` | Thư viện React `@junctura/health-ui`: thanh định danh, cảnh báo dị ứng, truy cập cấp cứu, bảng, hàng chờ, dòng thời gian | Các ứng dụng |
 | `seed/` | Bộ sinh dữ liệu mẫu: 50 người bệnh giả lập ở Đà Nẵng. Cùng seed cho cùng kết quả | Công cụ demo và kiểm thử |
 | `demo/` | `demo:setup` và `demo:seed` dựng tài khoản, ứng dụng, năng lực và quyền trên Tầng 1 | Người vận hành |
 | `site/` | Trang giới thiệu tĩnh tại `health.junctura.studio` | Người xem |
-| `suite.json` | Bảng phiên bản của Junctura Suite (Core, Workspace, Health, năm ứng dụng) | Kiểm thử và phát hành |
+| `suite.json` | Bảng phiên bản của Junctura Suite (Core, Workspace, Health, các thành phần đã phát hành) | Kiểm thử và phát hành |
 
 Các định nghĩa chảy theo ba đường:
 
-- **Qua npm.** Năm ứng dụng cài `@junctura/health-contracts` và `@junctura/health-ui`.
+- **Qua npm.** Các ứng dụng cài `@junctura/health-contracts` và `@junctura/health-ui`.
 - **Qua cài đặt.** Người vận hành cài `pack/` vào Workspace. Workspace tạo nhóm và loại đơn vị trong Directory, rồi đưa BPMN xuống Tầng 1.
-- **Qua đăng ký.** Mỗi ứng dụng đăng ký lược đồ của mình ở Tầng 1. Công cụ `demo:setup` đăng ký ứng dụng, công bố sáu năng lực và cấp quyền gọi.
+- **Qua đăng ký.** Mỗi ứng dụng đăng ký lược đồ của mình ở Tầng 1. Công cụ `demo:setup` đăng ký ứng dụng, công bố năng lực theo cơ sở cung cấp và cấp quyền gọi.
 
 ## Sơ đồ triển khai khi chạy
 
-Repo này không có container của riêng nó. Khi dựng cả bộ, bảy thành phần chạy cạnh nhau:
+Repo này không có container của riêng nó. Khi dựng cả bộ, tám thành phần chạy cạnh nhau:
 
 | Thành phần | Cổng cục bộ | Tầng |
 | --- | --- | --- |
 | Cổng API Junctura DX-OS và Console | `:8080`, `:3000` | 1 |
 | Junctura Workspace (dùng gói Y tế) | `:5180` | 2 |
 | Clinic | `:5181` | 3 |
-| Hospital | `:5182` | 3 |
+| Bệnh viện A | `:5182` | 3 |
+| Bệnh viện B | `:5186` (API `:5196`) | 3 |
 | MyHealth | `:5183` | 3 |
 | Pharmacy | `:5184` | 3 |
 | Insurance | `:5185` | 3 |
@@ -67,7 +68,7 @@ Repo này không có container của riêng nó. Khi dựng cả bộ, bảy th�
 ```mermaid
 flowchart LR
   Patient["Người bệnh"] --> MH["MyHealth"]
-  Staff["Nhân viên cơ sở"] --> Apps["Clinic · Hospital<br/>Pharmacy · Insurance"]
+  Staff["Nhân viên cơ sở"] --> Apps["Clinic · Bệnh viện A · Bệnh viện B<br/>Pharmacy · Insurance"]
   Staff --> WS["Workspace<br/>(gói Y tế)"]
   MH --> GW["Cổng API<br/>Tầng 1"]
   Apps --> GW
@@ -79,27 +80,37 @@ flowchart LR
   Core -.->|"HTTPS :8443 · vé một lần"| Apps
 ```
 
-Clinic và Hospital mở thêm một endpoint HTTPS (`:8443`, có chứng chỉ TLS) để Tầng 1 gọi ngược vào khi ứng dụng khác xin năng lực. Các ứng dụng Health hiện không gọi API Workspace. Mỗi ứng dụng có client backend riêng để gọi Tầng 1 và client web (PKCE) cho người dùng. Workspace dùng tên đăng ký cũ `junctura-health-portal`. Tên này được giữ để các tệp `.env.suite.workspace` đã tạo vẫn dùng được.
+Clinic và Bệnh viện A mở địa chỉ HTTPS riêng trên cổng 8443, Bệnh viện B dùng cổng 8447, mỗi địa chỉ có chứng chỉ TLS để Tầng 1 gọi ngược vào khi ứng dụng khác xin năng lực. Các ứng dụng Health hiện không gọi API Workspace. Mỗi ứng dụng có client backend riêng để gọi Tầng 1 và client web (PKCE) cho người dùng. Workspace dùng tên đăng ký cũ `junctura-health-portal`. Tên này được giữ để các tệp `.env.suite.workspace` đã tạo vẫn dùng được.
 
 ## Hợp đồng năng lực
 
 | Năng lực | Bên cung cấp | Bên gọi | Mục đích | Cấp cứu |
 | --- | --- | --- | --- | --- |
-| `pre-visit-summary` | Clinic | Hospital | `treatment` | Có |
-| `allergy-list` | Clinic | Hospital, Pharmacy | `treatment`, `dispensing` | Có |
-| `vaccination-history` | Clinic | Hospital | `treatment` | Không |
-| `referral-summary` | Clinic | Hospital | `referral_intake` | Không |
-| `prescription-verify` | Hospital | Pharmacy | `dispensing` | Không |
-| `claim-verify` | Hospital | Insurance | `claim_review` | Không |
+| `referral-summary` | Clinic | Bệnh viện A và B | Tiếp nhận chuyển tuyến | Không |
+| `allergy-list` | Clinic | Bệnh viện A, B và Pharmacy | Điều trị hoặc phát thuốc | Có |
+| `transfer-summary` | Bệnh viện chuyển đi | Bệnh viện còn lại | Tiếp nhận chuyển viện | Không |
+| `prescription-verify` | Bệnh viện kê đơn | Pharmacy | Xác minh trước khi phát | Không |
+| `prescription-dispensed` | Bệnh viện kê đơn | Pharmacy | Báo đã phát thuốc | Không |
+| `pre-visit-summary` | Clinic | Bệnh viện A | Điều trị | Có |
+| `vaccination-history` | Clinic | Bệnh viện A | Điều trị | Không |
+| `claim-verify` | Bệnh viện A | Insurance | Giám định chi phí | Không |
 
-Mỗi hợp đồng ghi phiên bản, bên cung cấp, bên gọi, mục đích được phép, quyền cấp cứu, lược đồ vào/ra và thời gian chờ. Lược đồ dùng đúng profile payload của Tầng 1: mảng phải có `maxItems`, chuỗi phải có `maxLength`, số phải có `minimum`/`maximum`, đối tượng phải đặt `additionalProperties: false`. Dị ứng luôn đi kèm `allergyState` (`recorded`, `none-known`, `not-recorded`). Mảng `allergies` rỗng với `not-recorded` không có nghĩa là không dị ứng. Xem [contracts/README.md](../contracts/README.md).
+Năm năng lực đầu dùng FHIR R4 với tập resource và trường chọn lọc. Insurance, MyHealth, `claim-verify`, `health-record-view`, `pre-visit-summary` và tiêm chủng chưa dùng FHIR.
+
+## Chuyển tuyến, chuyển viện và phát thuốc
+
+- **A.** Clinic mở phiếu đến A. A xin tóm tắt và dị ứng qua Tầng 1, chọn **Nhận** rồi kê đơn. Pharmacy xác minh với A và xin dị ứng từ Clinic bằng hai vé.
+- **A'.** Clinic mở phiếu đến B. B nhận hồ sơ từ Clinic qua Tầng 1 với đồng thuận riêng cho B và tiếp nhận người bệnh.
+- **B.** Clinic mở phiếu đến A. A chọn **Chuyển viện**, chọn B và ghi lý do. Tầng 1 giữ cùng một ca rồi giao lại bước tiếp nhận cho B. B đọc hồ sơ từ A, xin dị ứng từ Clinic rồi kê đơn. Luồng đảo chiều khi nơi nhận đầu tiên là B và nơi điều trị là A.
+
+Mỗi lần phát thuốc được ghi ở Tầng 1 và báo về bệnh viện kê đơn. Cả bốn cơ sở có đồng thuận riêng. Sở Y tế theo dõi thời gian và nhật ký toàn chuỗi tại Workspace. Xem [trình tự thao tác](../demo/README.md#ba-biến-thể-chuyển-tuyến) và [cách kiểm dữ liệu](FHIR.md).
 
 ## Một lần chia sẻ dữ liệu diễn ra thế nào
 
 ```mermaid
 sequenceDiagram
   participant MH as MyHealth (người bệnh)
-  participant H as Hospital (bên gọi)
+  participant H as Bệnh viện nhận (bên gọi)
   participant J as Junctura (Tầng 1)
   participant C as Clinic (bên cung cấp)
   MH->>J: Cấp đồng thuận (mục đích, thời hạn)

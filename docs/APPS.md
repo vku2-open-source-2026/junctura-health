@@ -33,7 +33,7 @@ Mỗi app phục vụ công việc của một nhóm người dùng và có th�
 **Cung cấp qua Junctura:** `pre-visit-summary`, `allergy-list`, `vaccination-history`, `referral-summary`.
 **Tóm tắt AI:** tóm tắt lịch sử khám trong hồ sơ.
 
-## 3. Hospital: bệnh viện
+## 3. Bệnh viện A và B
 
 **Người dùng:** nhân viên tiếp nhận, bác sĩ.
 
@@ -107,7 +107,7 @@ Mỗi app có landing riêng theo mẫu ở mục 6 của [`DESIGN.md`](DESIGN.m
 | App | Ba điều cần nói với người dùng |
 | --- | --- |
 | Clinic | Ghi lượt khám nhanh · Theo dõi đủ các mũi tiêm · Chuyển tuyến mà không cần nhập lại từ đầu |
-| Hospital | Có sẵn tóm tắt khi tiếp nhận người bệnh · Thấy dị ứng trước khi kê đơn · Truy cập cấp cứu theo quy trình rõ ràng, có rà soát |
+| Bệnh viện A và B | Có sẵn tóm tắt khi tiếp nhận người bệnh · Thấy dị ứng trước khi kê đơn · Truy cập cấp cứu theo quy trình rõ ràng, có rà soát |
 | MyHealth | Bạn chọn ai được xem dữ liệu · Xem ai đã truy cập · Thu hồi đồng thuận bất cứ lúc nào |
 | Pharmacy | Xác minh đơn trong vài giây · Thấy cảnh báo dị ứng trước khi phát thuốc · Không cần xem cả hồ sơ |
 | Insurance | Đối chiếu chi phí nhanh · Không nhận dữ liệu điều trị · Lưu lý do của mỗi quyết định |
@@ -123,20 +123,16 @@ Mỗi app có landing riêng theo mẫu ở mục 6 của [`DESIGN.md`](DESIGN.m
 
 ## 9. Kịch bản demo qua các app
 
-1. **MyHealth:** An cấp đồng thuận cho bệnh viện xem tiền sử để điều trị, có hiệu lực 120 ngày.
-2. **Clinic:** Y sĩ tạo phiếu chuyển tuyến `CT-2026-000123` cho An.
-3. **Hospital:** Nhân viên tiếp nhận An và thấy tóm tắt trước khám từ trạm. Khi bác sĩ kê Amoxicillin, app cảnh báo An dị ứng nặng với Penicillin.
-4. **Pharmacy:** Dược sĩ xác minh đơn `DT-2026-004521`. App hiện cảnh báo dị ứng, sau đó dược sĩ phát thuốc.
-5. **Insurance:** Giám định viên đối chiếu hồ sơ `HS-0L5HE99LTOGN3XSFROHPJ5E9J`. Kết quả khớp và app không hiện chẩn đoán.
-6. **MyHealth:** An xem ai đã truy cập dữ liệu của mình rồi thu hồi đồng thuận đã cấp cho bệnh viện. Bệnh viện thử truy cập lại và bị chặn.
-7. **Cấp cứu (Bình):** Bệnh viện bị chặn vì Bình chưa cấp đồng thuận. Bệnh viện xin truy cập cấp cứu và nêu lý do. Bình thấy lần truy cập đó trong MyHealth.
+Xem [ba biến thể chuyển tuyến](../demo/README.md#ba-biến-thể-chuyển-tuyến). Clinic có thể chuyển thẳng đến A hoặc B. Hai bệnh viện có thể chuyển viện qua lại trong cùng ca và Pharmacy phản hồi cho nơi kê đơn. MyHealth cấp và thu hồi đồng thuận cho từng cơ sở.
+
+Insurance tiếp tục kiểm tra chi phí điều trị với Bệnh viện A qua `claim-verify`. Luồng này chưa dùng FHIR.
 
 ## 10. Mức độ làm
 
 | App | Mức | Ghi chú |
 | --- | --- | --- |
 | Clinic | Sâu | Có nhiều phần nhập liệu nhất và hỗ trợ nhiều trạm |
-| Hospital | Sâu | Luồng tiếp nhận, kê đơn và cấp cứu |
+| Bệnh viện A và B | Sâu | Luồng tiếp nhận, kê đơn và cấp cứu |
 | MyHealth | Sâu | Đồng thuận và nhật ký tạo nên nét riêng của Junctura |
 | Pharmacy | Vừa | Xác minh đơn, phát thuốc và quản lý kho ở mức đơn giản |
 | Insurance | Vừa | Hàng chờ, đối chiếu và báo cáo |
