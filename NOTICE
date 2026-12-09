@@ -13,3 +13,18 @@ Patient data under seed/data/ is synthetic: produced by this project's own
 generator (seed/generate.mjs) from team-written vocabulary. It describes no
 real person. Demo diagnosis codes and labels are authored by Junctura.
 Vaccine codes follow CVX.
+
+Reference codes in the demo catalog (contracts/fhir/demo-codes.json):
+- ATC codes: WHO Collaborating Centre for Drug Statistics Methodology, Oslo,
+  Norway, ATC/DDD Index 2026 (https://atcddd.fhi.no). Only a handful of codes
+  are listed, with labels written by this project. The Centre's terms
+  (https://atcddd.fhi.no/copyright_disclaimer/) require reference to the
+  Centre and do not allow commercial copying or distribution of the material
+  or changing it.
+- ICD-10 codes: World Health Organization, International Statistical
+  Classification of Diseases and Related Health Problems, 10th revision
+  (2019 edition, https://icd.who.int/browse10/2019/en), CC BY-ND 3.0 IGO.
+  Only a handful of codes are listed, with labels written by this project;
+  the WHO text is not reproduced or adapted.
+These codes are for demonstration only. Anyone who redistributes or deploys
+this software commercially must check the terms above first.
